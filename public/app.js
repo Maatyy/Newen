@@ -1023,8 +1023,8 @@ function abrirPago(){
   const a=!!S.annual, precio=a?PRECIO_ANUAL:PRECIO_MENSUAL;
   openSheet('<h3 class="sim-h" id="nwTecTitle">⭐ Newen Pro '+(a?'anual':'mensual')+'</h3>'+
    '<p class="sim-sub"><b>$'+clp(precio)+(a?' al año':' al mes')+'</b>, con cobro automático '+(a?'cada año':'cada mes')+' en Mercado Pago. Puedes cancelar cuando quieras y sigues con Pro hasta el final del período que pagaste.</p>'+
-   '<label class="cy-f"><span>Correo de tu cuenta de Mercado Pago</span><input type="email" id="mpEmail" autocomplete="email" value="'+((Auth.user&&Auth.user.email)||'').replace(/"/g,'')+'"></label>'+
-   '<p class="nw-note" style="text-align:left">Tiene que ser el mismo correo con el que entras a Mercado Pago; si no, Mercado Pago no te deja pagar.</p>'+
+   '<label class="cy-f"><span>Tu correo</span><input type="email" id="mpEmail" autocomplete="email" value="'+((Auth.user&&Auth.user.email)||'').replace(/"/g,'')+'"></label>'+
+   '<p class="nw-note" style="text-align:left">No necesitas cuenta de Mercado Pago: puedes pagar solo con tu tarjeta de crédito o débito. Si sí tienes cuenta, usa el mismo correo con el que entras.</p>'+
    '<p class="nw-err" id="mpErr" role="alert" style="color:#F87171;min-height:1.2em"></p>'+
    '<button type="button" class="btn btn-pro btn-block" id="mpGo" style="margin-top:8px">Ir a pagar a Mercado Pago</button>');
   $('#mpGo').onclick=async()=>{ const b=$('#mpGo'), err=$('#mpErr'), email=$('#mpEmail').value.trim();
