@@ -1,7 +1,7 @@
 {
   "name": "Newen",
   "short_name": "Newen",
-  "description": "Newen: tu plan de gym, paso a paso. Beta N°2.",
+  "description": "Newen: tu plan de entrenamiento armado con tu perfil. Beta N°3.1.",
   "lang": "es",
   "start_url": "/",
   "scope": "/",

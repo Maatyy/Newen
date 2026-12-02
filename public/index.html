@@ -3,20 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Newen · Beta N°2</title>
+<title>Newen · Beta N°3.1</title>
 <meta name="theme-color" content="#121417">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Newen">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Tu plan simple de 12 semanas para empezar en el gym: rutina, hábitos y avisos.">
+<meta name="description" content="Tu plan de gym armado con tu perfil: rutina, hábitos y avisos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
 <style>
   :root {
     --accent: #A3E635;
@@ -222,7 +225,7 @@
   .tz-note, .started-info { font-size: .82rem; color: var(--ink-soft); margin-top: 12px; }
   .started-info:empty { display: none; }
   .today-banner { margin-bottom: 16px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--dark-grad); border-left: 4px solid var(--accent); color: #fff; font-size: .95rem; }
-  .today-banner b { color: var(--accent); font-weight: 600; }
+  .today-banner b { color: var(--accent-ink); font-weight: 600; }
   .mini-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-sm); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
   .mini-bar[hidden] { display: none; }
   .mini-bar b { display: block; font-weight: 600; }
@@ -588,12 +591,12 @@
 
   /* ---------- Barra: la pestaña activa sube en una burbuja ---------- */
   .nav-btn span { filter: grayscale(1); opacity: .6; transition: transform .2s, margin .2s, background .2s; }
-  .nav-btn[aria-current="page"] { background: transparent; color: var(--accent); font-weight: 700; }
+  .nav-btn[aria-current="page"] { background: transparent; color: var(--accent-ink); font-weight: 700; }
   .nav-btn[aria-current="page"] span { filter: none; opacity: 1; }
   .nav-btn:not(.nav-home)[aria-current="page"] span { width: 44px; height: 44px; margin-top: -24px; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem; background: var(--accent); box-shadow: 0 0 0 4px var(--surface), 0 6px 16px -4px color-mix(in srgb, var(--accent) 70%, transparent); }
   .nav-btn.nav-home:not([aria-current="page"]) { margin-top: -8px; }
   .nav-btn.nav-home:not([aria-current="page"]) span { width: 46px; height: 46px; font-size: 1.25rem; background: #22272C; border-color: #3A4148; box-shadow: 0 0 0 4px var(--surface); }
-  .nav-btn.nav-home[aria-current="page"] { color: var(--accent); font-weight: 700; }
+  .nav-btn.nav-home[aria-current="page"] { color: var(--accent-ink); font-weight: 700; }
   .seg3 button { font-size: .86rem; }
   .seg-tu button { font-size: .78rem; padding-left: 2px; padding-right: 2px; }
   .tips-bar .wrap { padding-top: 0; }
@@ -617,7 +620,7 @@
   .pl-segs i.p2 { background: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); }
   .pl-labs { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 6px; font-size: .7rem; color: var(--ink-soft); }
   .pl-labs span:nth-child(2) { text-align: center; } .pl-labs span:last-child { text-align: right; }
-  .pl-labs span.on { color: var(--accent); font-weight: 700; }
+  .pl-labs span.on { color: var(--accent-ink); font-weight: 700; }
   .pl-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 14px; text-align: center; font-size: .7rem; color: var(--ink-soft); }
   .pl-week i { display: grid; place-items: center; width: 34px; height: 34px; margin: 4px auto 0; border-radius: 50%; font-style: normal; font-size: .8rem; font-weight: 600; background: var(--surface-2); color: var(--ink); }
   .pl-week .done i { background: var(--accent); color: var(--on-accent); }
@@ -627,7 +630,7 @@
   .pl-week .today i { box-shadow: 0 0 0 2px var(--accent) inset; }
   .pl-msg { margin-top: 10px; text-align: center; font-size: .82rem; color: var(--ink-soft); }
   .pl-msg b { color: var(--ink); }
-  .pl-cal { display: block; width: 100%; margin-top: 10px; padding: 8px; border: 0; background: transparent; color: var(--accent); font: 600 .88rem "Outfit", system-ui, sans-serif; cursor: pointer; }
+  .pl-cal { display: block; width: 100%; margin-top: 10px; padding: 8px; border: 0; background: transparent; color: var(--accent-ink); font: 600 .88rem "Outfit", system-ui, sans-serif; cursor: pointer; }
   .next-meal { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); text-decoration: none; color: var(--ink); box-shadow: var(--shadow-sm); }
   .next-meal .nm-ic { width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 1.35rem; }
   .next-meal small { display: block; font-size: .7rem; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
@@ -635,7 +638,7 @@
   .next-meal span.nm-d { display: block; font-size: .8rem; color: var(--ink-soft); margin-top: 2px; }
   .next-meal > i { margin-left: auto; font-style: normal; color: var(--ink-soft); font-size: 1.2rem; }
   .first-card { margin-bottom: 14px; padding: 16px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); box-shadow: var(--shadow-sm); }
-  .first-card .first-k { font-size: .68rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--accent); }
+  .first-card .first-k { font-size: .68rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--accent-ink); }
   .first-card > b { display: block; font-size: 1.05rem; margin-top: 4px; }
   .first-card > p:not(.first-k) { font-size: .84rem; color: var(--ink-soft); margin-top: 4px; }
   .first-l { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
@@ -708,7 +711,7 @@
   .level-block { padding-top: 18px !important; }
   .level-mini { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, border-color .2s; }
   .level-mini:active { transform: scale(.98); }
-  .level-mini .lv-hint { display: block; margin-top: 4px; font-size: .66rem; color: var(--accent); font-weight: 600; }
+  .level-mini .lv-hint { display: block; margin-top: 4px; font-size: .66rem; color: var(--accent-ink); font-weight: 600; }
   .lv-sum { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); }
   .lv-sum .lv-b { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.7rem; background: var(--gold-grad); }
   .lv-sum small { display: block; font-size: .78rem; color: var(--ink-soft); }
@@ -724,11 +727,15 @@
   .ttl-row button:disabled { opacity: .45; cursor: not-allowed; }
   .ttl-row button small { font-weight: 500; opacity: .8; margin-left: 4px; }
   .acc-btn .lock { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); font-size: .58rem; font-weight: 700; padding: 1px 5px; border-radius: 99px; background: var(--surface); color: var(--ink-soft); white-space: nowrap; }
-  .hero-tag { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 12px; border-radius: 999px; font-size: .82rem; font-weight: 600; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .hero-tag { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 12px; border-radius: 999px; font-size: .82rem; font-weight: 600; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-ink); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
   .card-prev { margin-top: 12px; display: grid; place-items: center; }
-  .card-prev img { width: 168px; aspect-ratio: 9 / 16; border-radius: 14px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.7); background: var(--surface-2); }
+  .card-prev img { width: 210px; aspect-ratio: 9 / 16; border-radius: 14px; box-shadow: 0 10px 24px -10px rgba(0,0,0,.7); background: var(--surface-2); }
+  .card-prev img.clear { background-color: #8b9299; background-image: linear-gradient(45deg,#6b7178 25%,transparent 25%,transparent 75%,#6b7178 75%),linear-gradient(45deg,#6b7178 25%,transparent 25%,transparent 75%,#6b7178 75%); background-size: 16px 16px; background-position: 0 0, 8px 8px; }
+  .sh-scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; } .sh-scroll button { white-space: nowrap; flex: none; }
+  .sh-field { margin-top: 4px; } .sh-field .rw-label { display: block; } .sh-field input { width: 100%; }
+  .share-row .btn.sh-dia { grid-column: 1 / -1; }
   .hero .wrap { position: relative; }
-  .hero-share { position: absolute; top: 4px; right: 16px; font: 600 .82rem "Outfit", system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); cursor: pointer; }
+  .hero-share { position: absolute; top: 4px; right: 16px; font: 600 .82rem "Outfit", system-ui, sans-serif; padding: 8px 14px; border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-ink); cursor: pointer; }
   .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
   .share-row .btn { padding: 10px 8px; font-size: .84rem; min-height: 0; }
   /* ---------- Inicio en 2×2 ---------- */
@@ -739,12 +746,12 @@
   .home-grid > .today-card { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 18%, var(--surface)), var(--surface) 70%); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
   .home-grid > .today-card::before, .home-grid > .today-card::after { display: none; }
   .tk { font-size: .64rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); }
-  .tk.a { color: var(--accent); }
+  .tk.a { color: var(--accent-ink); }
   .tile h4 { font-size: 1.12rem; line-height: 1.15; margin-top: 6px; font-weight: 600; }
   .tile .tp { font-size: .76rem; color: var(--ink-soft); margin-top: 4px; line-height: 1.3; }
   .tile .tp b { color: var(--ink); font-weight: 600; }
   .tile .te { font-size: 1.6rem; line-height: 1; margin-top: 8px; }
-  .tgo { margin-top: auto; padding: 8px 0 0; border: 0; background: none; font: 700 .78rem "Outfit", system-ui, sans-serif; color: var(--accent); text-align: left; cursor: pointer; }
+  .tgo { margin-top: auto; padding: 8px 0 0; border: 0; background: none; font: 700 .78rem "Outfit", system-ui, sans-serif; color: var(--accent-ink); text-align: left; cursor: pointer; }
   .tgo.btn-in { align-self: flex-start; margin-top: auto; padding: 8px 14px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
   .tbar { height: 5px; border-radius: 9px; background: var(--surface-2); margin-top: 8px; overflow: hidden; } .tbar i { display: block; height: 100%; background: var(--accent); }
   .tfl { display: flex; align-items: center; gap: 6px; margin-top: 8px; } .tfl b { font-size: 1.45rem; color: #FBBF24; line-height: 1; } .tfl span { font-size: .7rem; color: #FCD34D; line-height: 1.15; }
@@ -789,7 +796,7 @@
   .install-card.strip-card .nudge-actions { margin: 0; }
   /* ---------- Gráficos ---------- */
   #chartCard h3 small { font-size: .62rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-soft); vertical-align: 2px; }
-  #shareSheet .seg { display: grid; grid-template-columns: repeat(3, 1fr); } #shareSheet .seg button { font-size: .8rem; padding-left: 2px; padding-right: 2px; white-space: nowrap; }
+  #shareSheet .seg { display: grid; grid-template-columns: repeat(4, 1fr); } #shareSheet .seg button { font-size: .8rem; padding-left: 2px; padding-right: 2px; white-space: nowrap; }
   #chTabs { flex-wrap: nowrap; gap: 5px; } #chTabs button { flex: 1; padding: 7px 4px; font-size: .72rem; white-space: nowrap; }
   .ch-cap { margin-top: 12px; font-size: .84rem; color: var(--ink-soft); min-height: 1.3em; }
   .ch-cap b { color: var(--ink); }
@@ -807,7 +814,7 @@
   .ch-box .hit { fill: transparent; cursor: pointer; }
   .ch-box .sel { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
   .ch-rem { display: block; margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: color-mix(in srgb, #FBBF24 10%, var(--surface-2)); border: 1px solid color-mix(in srgb, #FBBF24 35%, transparent); color: var(--ink); font-size: .8rem; line-height: 1.4; }
-  .ch-rem .reset { display: inline; margin: 0 0 0 2px; padding: 0; font-size: .8rem; color: var(--accent); text-decoration: underline; }
+  .ch-rem .reset { display: inline; margin: 0 0 0 2px; padding: 0; font-size: .8rem; color: var(--accent-ink); text-decoration: underline; }
   .ch-empty { padding: 26px 10px; text-align: center; font-size: .86rem; color: var(--ink-soft); }
   .weigh-strip { flex-wrap: wrap; }
   .weigh-strip .strip-t { min-width: 140px; }
@@ -817,7 +824,7 @@
   .brand-row { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
   .brand-row .logo-wrap { margin-bottom: 0 !important; }
   .brand b { display: block; font: 600 1.7rem/1 "Oswald", "Arial Narrow", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
-  .brand small { display: block; margin-top: 4px; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); opacity: .85; }
+  .brand small { display: block; margin-top: 4px; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); opacity: .85; }
   .hero.compact .brand-row { margin-bottom: 14px; }
   .hero.compact .brand b { font-size: 1.35rem; }
   /* ---------- Premium ---------- */
@@ -968,6 +975,17 @@
   .fg-plate { stroke: var(--ink-soft); stroke-width: 4; }
   .fg-w { fill: var(--gold); stroke: #14171A; stroke-width: 1.2; }
   .fg-w2 { opacity: .7; }
+  .fig .fg-bag { fill: #2FB5A8; stroke: #14171A; stroke-width: 1; }
+  .fig .fg-bag-pocket { fill: #7DE0D5; stroke: #14171A; stroke-width: .7; }
+  .fig .fg-bag-strap { fill: none; stroke: #14171A; stroke-width: 1.6; stroke-linecap: round; }
+  .fig .fg-bb { fill: #2A2F35; stroke: var(--gold); stroke-width: 1.6; }
+  .fig .fg-bb-hub { fill: var(--gold); }
+  .fig .fg-bb-bar { stroke: #6B7680; stroke-width: 2; }
+  .fig .fg-bar { stroke: #8A949E; stroke-width: 2.2; stroke-linecap: round; }
+  .fig .fg-ball { fill: #F4F1EA; stroke: #14171A; stroke-width: 1; }
+  .fig .fg-ball-ln { fill: none; stroke: #14171A; stroke-width: .6; }
+  .fig .fg-band { stroke: #FF7A45; stroke-width: 2.6; }
+  .fig .fg-cush { fill: color-mix(in srgb, var(--gold) 55%, transparent); }
   .fig .fg-db-bar { stroke: #6B7680; stroke-linecap: round; }
   .fig .fg-db-end { stroke: var(--gold); stroke-dasharray: 2.8 4.4 2.8; stroke-linecap: butt; }
   .ex-fig .fig { padding: 3px; }
@@ -979,6 +997,10 @@
   .sheet-panel { position: relative; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 28px 28px 0 0; padding: 18px 20px calc(22px + env(safe-area-inset-bottom, 0px)); transform: translateY(30px); transition: transform .22s ease; box-shadow: 0 -10px 40px -10px rgba(0,0,0,.35); }
   .ex-sheet.on .sheet-panel { transform: none; }
   body.sheet-open { overflow: hidden; }
+  .pill-off { cursor: not-allowed; } .pill-off span { opacity: .35; text-decoration: line-through; }
+  .ex-sheet { overscroll-behavior: contain; touch-action: none; }
+  .ex-sheet .sheet-panel { overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  body.scroll-lock { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
   .sheet-x { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--surface-2); color: var(--ink); font-size: 1rem; cursor: pointer; z-index: 2; }
   .sh-fig { background: linear-gradient(160deg, #23282D, #121417); border-radius: 22px; padding: 14px 20px 6px; display: grid; place-items: center; }
   .sh-fig .fig { width: min(280px, 72vw); height: auto; aspect-ratio: 1.1; }
@@ -1048,7 +1070,7 @@
   .bag button { font: inherit; font-size: .82rem; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 4px; border-radius: 16px; border: 1.5px solid var(--petal); background: var(--surface-2); color: var(--ink-soft); cursor: pointer; position: relative; }
   .bag button i { font-style: normal; font-size: 1.5rem; }
   .bag button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--ink); }
-  .bag button[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 6px; right: 8px; color: var(--accent); font-weight: 700; font-size: .8rem; }
+  .bag button[aria-pressed="true"]::after { content: "✓"; position: absolute; top: 6px; right: 8px; color: var(--accent-ink); font-weight: 700; font-size: .8rem; }
   .fd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
   .fd-tiles div { padding: 12px; border-radius: 16px; background: var(--surface-2); display: flex; flex-direction: column; gap: 2px; }
   .fd-tiles i { font-style: normal; font-size: 1.5rem; }
@@ -1209,7 +1231,7 @@
   .rest-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 80; width: min(520px, calc(100% - 20px)); display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-radius: 18px; background: #0B0D0F; border: 1.5px solid var(--accent); box-shadow: 0 12px 30px -10px rgba(0,0,0,.8); overflow: hidden; color: #fff; }
   .rest-fill { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accent); transition: width .25s linear; }
   .rest-label { flex: 1; min-width: 0; font-size: .85rem; color: #C9D1D8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rest-time { font: 700 1.5rem "Oswald", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .rest-time { font: 700 1.5rem "Oswald", "Arial Narrow", sans-serif; font-variant-numeric: tabular-nums; color: var(--accent-ink); }
   .rest-bar button { flex: none; min-width: 40px; height: 38px; border-radius: 10px; border: 1px solid #2B3238; background: #1C2024; color: #fff; font: 600 .85rem "Outfit", system-ui, sans-serif; cursor: pointer; }
   .rest-bar.done { background: var(--accent); }
   .rest-bar.done .rest-label, .rest-bar.done .rest-time { color: var(--on-accent); font-weight: 700; }
@@ -1364,10 +1386,223 @@
   .plan-more[open] summary::before { content: "▾ "; }
   /* Chapitas: solo las próximas */
   .pins-more { display: block; margin: 10px auto 0; }
-</style>
-</head>
-<body>
+/* ===== Preview: mejoras nuevas (usan los tokens de Newen) ===== */
+.nw-new{display:inline-block;font:700 .62rem "Outfit",system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);vertical-align:middle}
+.nw-7d{display:inline-block;font:700 .6rem "Outfit",system-ui,sans-serif;letter-spacing:.3px;padding:2px 6px;border-radius:999px;background:#2A2550;color:#C9C1FF;border:1px solid #5B4BD6;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.nw-betabar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:14px 0 18px;padding:10px 14px;border-radius:var(--radius-md);background:#2A2550;color:#E4DFFF;border:1px solid #5B4BD6;font-size:.88rem;line-height:1.4}
+.nw-betabar[hidden]{display:none}
+.nw-betabar b{color:#fff}
+.nw-betabar .nw-link{color:#C9C1FF}
+.nw-pro{display:inline-block;font:700 .62rem "Outfit",system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#2A2550;color:#C9C1FF;border:1px solid #5B4BD6;vertical-align:middle}
+.nw-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nw-hr{display:inline-flex;align-items:center;gap:8px}
+.nw-x{width:32px;height:32px;flex:none;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font-size:.85rem;line-height:1;cursor:pointer}
+.nw-promini{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.92rem}
+.nw-promini .nw-link{margin:0;flex:none}
+.nw-procard-min{padding-top:12px!important;padding-bottom:12px!important}
+.nw-msgtabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.nw-msgtabs button{font:600 .8rem "Outfit",system-ui,sans-serif;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-soft);padding:7px 12px;border-radius:999px;cursor:pointer}
+.nw-msgtabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.nw-msg{font-size:.92rem;margin-top:10px;line-height:1.5}
+.nw-more{font-size:.88rem;color:var(--ink-soft);margin-top:6px;line-height:1.5}
+.nw-link{margin-top:8px;align-self:flex-start;background:none;border:0;color:var(--fuchsia-deep);font:600 .85rem "Outfit",system-ui,sans-serif;cursor:pointer;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+.nw-sports{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.nw-sport{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:16px;background:var(--surface-2);border:1.5px solid var(--line);color:var(--ink);font:600 .78rem "Outfit",system-ui,sans-serif;cursor:pointer;min-height:84px;justify-content:center}
+.nw-sport i{font-style:normal;font-size:1.5rem;line-height:1}
+.nw-sport[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface-2))}
+.nw-sport small{font-size:.6rem;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--accent-ink)}
+.nw-sport small.p{color:#C9C1FF}
+.nw-7tag{font-style:normal;font-size:.58rem;font-weight:700;padding:1px 6px;border-radius:999px;background:#2A2550;color:#C9C1FF;border:1px solid #5B4BD6;white-space:nowrap}
+.nw-7note{margin-top:14px;text-align:left;color:#C9C1FF}
+html[data-tone="light"] .nw-7tag{background:#EEEBFF;color:#5B4BD6}
+html[data-tone="light"] .nw-7note{color:#5B4BD6}
+.bottom-nav{transition:transform .2s ease,opacity .2s ease}
+html.kb-open .bottom-nav{transform:translateY(120%);opacity:0;pointer-events:none}
+html.kb-open #nwDemo{display:none}
+.nw-mysp{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.nw-mine-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 .9rem "Outfit",system-ui,sans-serif;cursor:pointer}
+.nw-mine-pill i{font-style:normal;font-size:1.15rem;line-height:1}
+.nw-mine-pill[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface-2))}
+.nw-change{margin-top:12px;width:100%;padding:11px;border-radius:14px;border:1.5px dashed var(--line);background:none;color:var(--ink);font:600 .88rem "Outfit",system-ui,sans-serif;cursor:pointer}
+.nw-prohint{display:block;margin-bottom:6px;color:#C9C1FF}
+.nw-prohint b{color:#C9C1FF}
+.nw-scan{position:relative;margin-top:14px;height:190px;border-radius:var(--radius-md);background:#0B0D0F;border:1.5px solid var(--line);overflow:hidden}
+.nw-scan-plate{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:#EDEFF1;box-shadow:inset 0 0 0 10px #D5D9DD;display:grid;grid-template-columns:1fr 1fr;place-items:center;font-size:2rem;padding:18px}
+.nw-scan-plate span:last-child{grid-column:1/3}
+.nw-scan-line{position:absolute;left:0;right:0;top:0;height:3px;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:nwScan 4.5s ease-in-out infinite}
+.nw-scan-tag{position:absolute;font:600 .72rem "Outfit",system-ui,sans-serif;padding:4px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);opacity:0;animation:nwTag 4.5s ease infinite}
+.nw-scan-tag.t1{left:8px;top:22px;animation-delay:.9s}
+.nw-scan-tag.t2{right:8px;top:70px;animation-delay:1.5s}
+.nw-scan-tag.t3{left:12px;bottom:20px;animation-delay:2.1s}
+@keyframes nwScan{0%{top:0;opacity:1}45%{top:calc(100% - 3px);opacity:1}55%,100%{top:calc(100% - 3px);opacity:0}}
+@keyframes nwTag{0%{opacity:0;transform:translateY(4px)}10%,75%{opacity:1;transform:none}90%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.nw-scan-line{display:none}.nw-scan-tag{animation:none;opacity:1}}
+.nw-demo{cursor:pointer}
+.nw-tp-row{margin-top:14px}
+.nw-tp-row>p{font:600 .85rem "Outfit",system-ui,sans-serif;color:var(--ink-soft)}
+.nw-sinfo{font-size:.86rem;color:var(--ink-soft);margin-top:10px;line-height:1.45}
+.nw-tec{white-space:nowrap;margin-top:10px;display:inline-flex;align-items:center;gap:6px;font:600 .8rem "Outfit",system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;border:1.5px solid #5B4BD6;background:#2A2550;color:#C9C1FF}
+.nw-tec.ok{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface-2));color:var(--accent-ink)}
+.nw-cal h3{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:500;font-size:1.35rem}
+.nw-kcal{font-family:"Oswald","Arial Narrow",sans-serif;font-size:2rem;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.nw-kcal span{font-family:"Outfit",sans-serif;font-size:.9rem;font-weight:400;color:var(--ink-soft)}
+.nw-bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden;margin-top:8px;border:1px solid var(--line)}
+.nw-bar i{display:block;height:100%;background:var(--gold-grad);border-radius:999px;transition:width .5s}
+.nw-cam{margin-top:16px;height:200px;border-radius:var(--radius-md);background:#0B0D0F;border:1.5px dashed var(--rose);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink-soft);position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px}
+.nw-cam i{font-style:normal;font-size:2.2rem}
+.nw-cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nw-cam .nw-over{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--ink);font-weight:600}
+.nw-spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--surface-2);border-top-color:var(--accent);animation:nwspin .9s linear infinite}
+@keyframes nwspin{to{transform:rotate(360deg)}}
+.nw-note{font-size:.8rem;color:var(--ink-soft);text-align:center;margin-top:8px}
+.nw-ia{font-size:.85rem;font-weight:600;color:var(--accent-ink);margin-top:14px}
+.nw-food{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px dashed color-mix(in srgb,var(--rose) 70%,transparent)}
+.nw-food:last-of-type{border-bottom:0}
+.nw-food .t{flex:1;min-width:0}
+.nw-food .t b{display:block;font-weight:600}
+.nw-food .t small{color:var(--ink-soft);font-size:.82rem}
+.nw-food .k{font-weight:600;color:var(--fuchsia);min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.nw-step{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--rose);background:var(--surface-2);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.nw-total{margin-top:10px;padding:14px 16px;border-radius:var(--radius-md);background:var(--blush);display:flex;flex-direction:column;gap:4px}
+.nw-total div{display:flex;justify-content:space-between;font-weight:600;font-size:1.05rem}
+.nw-total small{color:var(--ink-soft);font-size:.82rem}
+.nw-row{display:flex;gap:10px;margin-top:14px}
+.nw-row .btn{flex:1;justify-content:center}
+.nw-procard{border:1.5px solid #7B6CF0 !important}
+.nw-plan{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;padding:5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+.nw-plan button{font:600 .9rem "Outfit",system-ui,sans-serif;border:0;border-radius:999px;padding:10px 8px;background:transparent;color:var(--ink-soft);cursor:pointer}
+.nw-plan button[aria-pressed="true"]{background:#5B4BD6;color:#fff}
+.nw-price{font-family:"Oswald","Arial Narrow",sans-serif;font-size:2.4rem;font-weight:600;margin-top:12px;line-height:1}
+.nw-price span{font-family:"Outfit",sans-serif;font-size:.95rem;font-weight:400;color:var(--ink-soft)}
+.nw-pnote{font-size:.85rem;color:#C9C1FF;font-weight:600;margin-top:6px}
+.nw-perks{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.nw-perks li{display:flex;gap:10px;align-items:center;font-size:.95rem}
+.nw-perks li::before{content:"✓";width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:#2A2550;color:#C9C1FF;font-weight:700;font-size:.8rem}
+.btn-pro{background:#5B4BD6;color:#fff;box-shadow:var(--shadow)}
+.nw-free{margin-top:12px;font-size:.85rem;color:var(--ink-soft);line-height:1.5}
+.nw-skel{margin-top:14px;height:270px;border-radius:var(--radius-md);background:#0B0D0F;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.nw-tstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.nw-tstats div{background:var(--surface-2);border-radius:14px;padding:10px 12px;border:1px solid var(--line)}
+.nw-tstats small{display:block;color:var(--ink-soft);font-size:.78rem}
+.nw-tstats b{font-family:"Oswald","Arial Narrow",sans-serif;font-size:1.4rem;font-weight:600;font-variant-numeric:tabular-nums}
+.nw-fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:.92rem;line-height:1.45;background:color-mix(in srgb,var(--accent) 14%,var(--surface-2));color:var(--ink)}
+.nw-fb.warn{background:#3A2418;color:#FFC9A3}
+.nw-demo{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(10px,env(safe-area-inset-right,0px));z-index:40;font:600 .72rem "Outfit",system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);color:var(--ink-soft)}
+.nw-demo b{color:var(--accent-ink)}
+@media (prefers-reduced-motion:reduce){.nw-spin{animation:none}.nw-bar i{transition:none}}
+.nw-src{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.nw-src p{font-size:.9rem;line-height:1.45}
+.nw-src a{display:block;margin-top:6px;font-size:.78rem;color:var(--fuchsia-deep);line-height:1.4;word-break:break-word}
+.nw-srcbtn{cursor:pointer;color:#fff;font:inherit;font-size:.8rem}
+.nw-inl{color:var(--fuchsia-deep);font-weight:600;white-space:nowrap}
+.nw-cmp{width:100%;border-collapse:collapse;margin-top:16px;font-size:.85rem}
+.nw-cmp th{font-size:.68rem;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-soft);text-align:center;padding:6px 4px;font-weight:700}
+.nw-cmp th:first-child{text-align:left}
+.nw-cmp td{padding:9px 4px;border-top:1px solid var(--line);text-align:center;color:var(--ink-soft)}
+.nw-cmp td:first-child{text-align:left;color:var(--ink)}
+.nw-cmp td.p{color:#C9C1FF;font-weight:700}
+.nw-save{font-size:.68rem;font-weight:700;margin-left:4px;padding:2px 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
+.nw-plan button[aria-pressed="true"] .nw-save{background:rgba(255,255,255,.2);color:#fff}
+#nwProgWrap{margin-top:16px}
+.nw-moresp{grid-column:1/-1;justify-self:center;margin-top:4px;font:600 .82rem "Outfit",system-ui,sans-serif;padding:8px 16px;border-radius:999px;border:1.5px dashed color-mix(in srgb,var(--accent) 60%,transparent);background:transparent;color:var(--accent-ink);cursor:pointer;min-height:40px}
+#nwProg,#nwSportGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.nw-shortbtn{margin-top:12px;font:600 .8rem "Outfit",system-ui,sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-soft);cursor:pointer}
+html.nw-short .block .sub, html.nw-short .hero .lead, html.nw-short .coach-note, html.nw-short .food-note, html.nw-short .sum-note,
+html.nw-short .ex-tip, html.nw-short .how-row, html.nw-short .rut-help small, html.nw-short .hand-grid span, html.nw-short .nw-txt,
+html.nw-short .ess p, html.nw-short .food-card p, html.nw-short .plate-card > p,
+html.nw-short .help-link small{display:none !important}
+/* Ver menos texto: se ocultan las explicaciones y quedan los títulos, botones y datos */
+html.nw-short :is(.sum-note,.sim-sub,.nw-note,.sub,.step-why,.tip-note,.ds-cap,.nw-sinfo,.lead,.home-note,.menu-sub,.prog-hint,.ch-cap,.body-why,.lv-how,.pin-hint,.ios-why,.tz-note,.legend-hint,.why,.ex-tip,.sh-cue,.nw-free,.hm-st,.why-list,.plan-more,.rk-how,.started-info,.phase-info p,.nw-src p,.nw-goalnote:not(.err),.strip-t small,.tip-card summary small,.starter > p,.nw-more,#nwMsgBtn){display:none !important}
+html.nw-short .tip-card li:has(> b:first-child){font-size:0;line-height:0;margin-bottom:8px}
+html.nw-short .tip-card li:has(> b:first-child) > b{font-size:.92rem;line-height:1.35}
+html.nw-short .tip-card :is(p:not(.sx-secret),li:not(:has(> b:first-child))){display:none !important}
+html.nw-short .tip-card ul, html.nw-short .tip-card ol{margin-top:6px}
+.nw-sport.mine{border-color:var(--accent)}
+.cy-card{margin:12px 0 4px;padding:14px;border-radius:18px;background:var(--surface-2);border:1px solid var(--petal)}
+.cy-card.mal{border-color:#E58FB4}
+.cy-top{display:flex;gap:10px;align-items:flex-start}
+.cy-top>div{flex:1}
+.cy-top b{display:block;font-size:.98rem}
+.cy-top small{display:block;color:var(--ink-soft);font-size:.82rem;margin-top:2px}
+.cy-ic{font-size:1.4rem;line-height:1}
+.cy-tip{margin:10px 0 0;font-size:.9rem;line-height:1.45}
+.cy-q{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.9rem}
+.cy-q .pills{margin:0}
+.cy-acts{display:flex;gap:12px;align-items:center;margin-top:12px}
+.cy-link{appearance:none;background:none;border:0;padding:6px 0;color:var(--fuchsia);font:inherit;font-size:.86rem;font-weight:600;cursor:pointer;min-height:36px}
+.cy-card>.cy-link{margin-top:6px}
+.cy-f{display:block;margin-top:14px}
+.cy-f span{display:block;font-size:.9rem;margin-bottom:6px}
+.cy-f input,.cy-f select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--petal);background:var(--surface-2);color:inherit}
+.cy-pf{display:none}
+fieldset:has(input[name="sex"][value="m"]:checked) .cy-pf{display:inline-block}
+.cy-note{font-size:.8rem;color:var(--ink-soft);margin-top:10px}
+.nw-mine{margin-top:14px}
+.nw-wk{list-style:none;padding:8px 14px 14px;display:flex;flex-direction:column}
+.nw-wk-day{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px 4px;border-bottom:1px dashed color-mix(in srgb,var(--rose) 70%,transparent);align-items:start}
+.nw-wk-day:last-child{border-bottom:0}
+.nw-wk-n{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:600;font-size:1.05rem;color:var(--ink-soft);padding-top:8px}
+.nw-wk-items{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nw-wk-it{display:block;text-align:left;width:100%;padding:9px 12px;border-radius:14px;font:500 .9rem "Outfit",system-ui,sans-serif;color:var(--ink);background:var(--surface-2);border:1px solid var(--line)}
+.nw-wk-it small{display:block;font-size:.78rem;color:var(--ink-soft);margin-top:2px}
+.nw-wk-it.play{border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 10%,var(--surface-2))}
+.nw-wk-it.str{cursor:pointer}
+.nw-wk-it.rest{color:var(--ink-soft);background:transparent;border-style:dashed}
+.nw-wk-warn{margin:0 14px 12px;padding:10px 12px;border-radius:12px;background:#3A2418;color:#FFC9A3;font-size:.85rem}
+.nw-pf .field-group{margin-top:16px}
+.nw-pf legend{font-weight:600;margin-bottom:8px}
+.nw-hint{font-weight:400;font-size:.8rem;color:var(--ink-soft);margin-left:6px}
+.nw-goalnote{margin-top:8px;font-size:.85rem;color:var(--accent-ink);min-height:1em}
+.nw-goalnote.err{color:#FCA5A5}
+.nw-wm{margin:14px 14px 0}
+.nw-sel select{width:100%;font:600 .92rem "Outfit",system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;min-height:42px}
+.nw-sel select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.nw-wm{margin:14px 14px 0}
+.nw-sel select{width:100%;font:600 .92rem "Outfit",system-ui,sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;min-height:42px}
+.nw-sel select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.nw-nd{margin:14px 14px 0;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.nw-nd-q{font-weight:600}
+.nw-nd-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
+.nw-nd-row button{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 1rem "Outfit",system-ui,sans-serif;cursor:pointer}
+.nw-nd-row button[aria-pressed="true"]{background:#5B4BD6;border-color:#5B4BD6;color:#fff}
+.nw-nd-msg{margin-top:10px;font-size:.86rem;color:var(--ink-soft);line-height:1.45}
+.nw-wk-err{margin:8px 14px 0;font-size:.85rem;color:#FCA5A5;min-height:0}
+.nw-wk-err:empty{display:none}
+.u-wrap{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:var(--radius-sm);background:var(--surface-2);padding-left:12px}
+.field > span.u-wrap{display:flex;margin-bottom:0;font-weight:400}
+.u-wrap b{color:var(--ink-soft);font-weight:600}
+.u-wrap input{border:0!important;background:transparent!important;box-shadow:none!important;padding-left:4px!important;min-width:0;flex:1}
+.u-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.u-box{margin-top:6px;font-size:.82rem;line-height:1.5;min-height:1.2em}
+.u-st{color:var(--ink-soft)}.u-st.ok{color:#86EFAC;font-weight:600}.u-st.bad{color:#FCA5A5;font-weight:600}
+.u-sug{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:4px;vertical-align:middle}
+.u-sug button{font:600 .8rem "Outfit",system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface-2));color:var(--ink);cursor:pointer}
+.nw-lock{position:relative;border-radius:14px;overflow:hidden}
+.nw-lock-blur{filter:blur(6px);opacity:.55;pointer-events:none;user-select:none}
+.nw-lock-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:16px;text-align:center;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 20%,transparent),color-mix(in srgb,var(--surface) 75%,transparent))}
+.nw-lock-msg span{font-size:1.6rem}.nw-lock-msg b{font-size:1rem}.nw-lock-msg small{font-size:.82rem;color:var(--ink-soft);max-width:30ch}
+.pw-meter{margin-top:-4px}
+.pw-bar{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.pw-meter{--h:0}
+.pw-bar i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,hsl(calc(var(--h) * 1deg - 25deg) 85% 55%),hsl(calc(var(--h) * 1deg) 80% 52%));
+  box-shadow:0 0 10px -2px hsl(calc(var(--h) * 1deg) 80% 50% / .6);
+  transition:width .6s cubic-bezier(.22,1.2,.36,1),box-shadow .6s ease}
+.pw-txt{margin-top:6px;font-size:.8rem;color:var(--ink-soft);line-height:1.35}
+.pw-meter[data-n="0"] .pw-txt b{color:#FCA5A5}.pw-meter[data-n="1"] .pw-txt b{color:#FDE047}.pw-meter[data-n="2"] .pw-txt b{color:#BEF264}.pw-meter[data-n="3"] .pw-txt b{color:#86EFAC}
+@media (prefers-reduced-motion:reduce){.pw-bar i{transition:none}}
+html:not(.nw-short) .day-head p.nw-txt{display:block}
+.nw-shortbtn{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--ink)}
+#cardDesigns button small{margin-left:4px}
+.set-row.nw-lg{grid-template-columns:26px 1fr 14px 1fr}
+.set-row.nw-lg.bw{grid-template-columns:26px 1fr}
+#chTabs{display:block}
+#chEx2 button small{font-size:.7rem}
+.nw-sel select option{color:#14171A}
 
+</style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
@@ -1379,24 +1614,34 @@
 </svg>
 
 <header class="hero" data-sec="inicio">
+  <div class="nw-snow" aria-hidden="true"></div>
   <div class="wrap">
     <div class="brand-row">
       <div class="logo-wrap"><img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyQjMyMzgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjE0MTciLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0ibCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0Q5Rjk5RCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzY1QTMwRCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMjU2IiByPSIyMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0EzRTYzNSIgc3Ryb2tlLXdpZHRoPSIxMCIgb3BhY2l0eT0iLjkiLz48cmVjdCB4PSIxNTAiIHk9IjIzOCIgd2lkdGg9IjIxMiIgaGVpZ2h0PSIzNiIgcng9IjEwIiBmaWxsPSIjQzlEMUQ4Ii8+PHJlY3QgeD0iOTIiIHk9IjE2OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjE3NiIgcng9IjE0IiBmaWxsPSJ1cmwoI2wpIiBzdHJva2U9IiMwQjBEMEYiIHN0cm9rZS13aWR0aD0iNiIvPjxyZWN0IHg9IjEzOCIgeT0iMTk2IiB3aWR0aD0iMzAiIGhlaWdodD0iMTIwIiByeD0iMTAiIGZpbGw9IiM4NENDMTYiIHN0cm9rZT0iIzBCMEQwRiIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHJlY3QgeD0iMzcyIiB5PSIxNjgiIHdpZHRoPSI0OCIgaGVpZ2h0PSIxNzYiIHJ4PSIxNCIgZmlsbD0idXJsKCNsKSIgc3Ryb2tlPSIjMEIwRDBGIiBzdHJva2Utd2lkdGg9IjYiLz48cmVjdCB4PSIzNDQiIHk9IjE5NiIgd2lkdGg9IjMwIiBoZWlnaHQ9IjEyMCIgcng9IjEwIiBmaWxsPSIjODRDQzE2IiBzdHJva2U9IiMwQjBEMEYiIHN0cm9rZS13aWR0aD0iNiIvPjxwYXRoIGQ9Ik0yMjYgMTUwIEwyOTIgMTUwIEwyNzAgMjA2IEwzMDQgMjA2IEwyMjIgMzAwIEwyNDIgMjI4IEwyMDggMjI4IFoiIGZpbGw9IiNBM0U2MzUiIG9wYWNpdHk9IjAiLz48L3N2Zz4=" alt="Logo: una mancuerna" width="96" height="96"><span class="logo-acc" id="logoAcc" aria-hidden="true"></span></div>
-      <div class="brand"><b>Newen</b><small>Beta N°2</small></div>
+      <div class="brand"><b>Newen</b><small>Beta N°3</small></div>
     </div>
-    <h1 class="serif">Bienvenido a <em>Newen</em></h1>
+    <div class="nw-betabar" id="nwBetaBar" role="status" hidden></div>
+    <button type="button" class="nw-dic-tag" id="nwDicTag" data-level hidden><img src="data:image/webp;base64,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" alt=""><span><b>Diciembre en Newen</b>Ya es tuyo el avatar de jengibre: queda en tu cuenta para siempre y después de diciembre nadie más podrá obtenerlo. Toca para equiparlo ›</span></button>
+    <h1 class="serif" id="heroH1">Te damos la bienvenida a <em>Newen</em></h1>
     <p class="hero-tag" id="heroTag" hidden></p>
     <button class="hero-share" type="button" data-share="progreso" hidden>📤 Compartir</button>
     <p class="lead">Tu plan de gym, paso a paso. Newen significa fuerza en mapudungun.</p>
     <div class="level-card level-mini" role="button" tabindex="0" data-level aria-label="Ver tu nivel, chapitas y recompensas">
-      <div class="level-badge" id="levelBadge" aria-hidden="true">🌱</div>
-      <div class="level-info">
-        <p class="lv-line"><span class="level-num" id="levelNum">Nivel 1</span> · <b id="levelName">Principiante</b></p>
-        <div class="xp-bar" id="xpBar" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="xpFill"></i></div>
-        <small class="lv-hint">Toca para ver tus chapitas ›</small>
-      </div>
-      <p class="xp-text" id="xpText"></p>
+  <button type="button" class="level-badge avp-btn" id="levelBadge" data-avpick aria-label="Cambiar avatar">🌱</button>
+  <div class="level-info">
+    <p class="lv-line">
+      <span class="level-num" id="levelNum">Nivel 1</span> · <b id="levelName">Semilla</b>
+    </p>
+    <div class="xp-bar" id="xpBar" role="progressbar" aria-label="Progreso al siguiente nivel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <i id="xpFill"></i>
     </div>
+    <small class="lv-hint" id="lvMiniHint">Toca para ver tus chapitas ›</small>
+  </div>
+  <div class="lv-right">
+    <p class="xp-text" id="xpText">0 XP</p>
+    <span class="streak-chip" id="streakMini">🔥 0/2 esta sem</span>
+  </div>
+</div>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#perfil">Armar mi plan</a>
       <a class="btn btn-ghost" href="#rutina">Ver mi rutina</a>
@@ -1438,6 +1683,15 @@
         <button type="button" class="strip-x" data-wlater aria-label="Hoy no">Hoy no</button>
       </div>
       <div class="home-grid">
+      <div class="tile wide hm-cal" id="homeCal"></div>
+      <div class="tile nw-sp-mini" id="nwSports">
+        <div class="nw-head"><span class="tk a">Tu deporte</span></div>
+        <div class="nw-mysp" id="nwSportGrid"></div>
+        <p class="nw-sinfo" id="nwSportInfo"></p>
+        <button type="button" class="nw-change" id="nwSportMore">Cambiar ›</button>
+      </div>
+      <div class="tile hm-am" id="homeAmigos"></div>
+
       <section class="today-card tile" id="todayCard" aria-labelledby="todayTitle"></section>
       <div class="plan-card tile" id="phaseCard" hidden></div>
       <div class="habits-card habits-home tile" id="habitsHome">
@@ -1512,10 +1766,11 @@
   <!-- Rutina -->
   <section class="block" id="rutina" aria-labelledby="h-rutina" data-sec="rutina">
     <div class="wrap">
-      <h2 class="serif" id="h-rutina">Tu rutina de 3 días</h2>
+      <h2 class="serif" id="h-rutina">Tu rutina</h2>
       <div class="gold-rule"></div>
       <div class="how-row" id="howRow" aria-label="Cómo usar la rutina"><span><i>👆</i>Toca el dibujo para ver cómo se hace</span><span><i>🏋️</i>Anota tu peso</span><span><i>✓</i>Marca al terminar</span></div>
       <div class="share-row">
+        <button type="button" class="btn btn-primary sh-dia" data-share="dia">🏋️ Compartir mi día</button>
         <button type="button" class="btn btn-ghost" data-share="rutina">📤 Compartir rutina</button>
         <button type="button" class="btn btn-ghost" data-share="progreso">📈 Compartir progreso</button>
       </div>
@@ -1565,7 +1820,9 @@
         </div>
       </div>
 
-      <div class="mode-switch compact" role="group" aria-label="Dónde entrenas">
+            <div id="nwProgWrap"><div class="nw-head"><span class="tk a">Mis deportes · hasta 2</span><span class="nw-new">Nuevo</span></div><p class="nw-sinfo" id="nwMineNote"></p><div class="nw-sports" id="nwProg"></div><div class="nw-msgtabs nw-mine" id="nwMine" role="tablist" aria-label="Ver rutina de"></div></div>
+
+<div class="mode-switch compact" role="group" aria-label="Dónde entrenas">
         <button type="button" class="mode-btn" data-mode="gym" aria-pressed="true">🏋️ Gym</button>
         <button type="button" class="mode-btn" data-mode="casa" aria-pressed="false">🏠 En casa</button>
       </div>
@@ -1578,7 +1835,7 @@
       <article class="day-card" id="dayPanel" role="tabpanel" aria-live="polite"></article>
       <datalist id="exCatalog"></datalist>
 
-      <div class="coach-note"><strong>⬆ ¿Cuándo subir de peso?</strong> Si logras todas las reps 2 veces seguidas, sube 1 a 2,5 kg. La app te avisa sola. Los ejercicios cambian cada 4 semanas.</div>
+      <div class="coach-note"><strong>⬆ ¿Cuándo subir de peso?</strong> Anota tus series con el botón 🏋️ de cada ejercicio. Si completas todas en el tope del rango (por ejemplo 3 × 12 en un 8–12), Newen te sugiere subir 1 a 2,5 kg y volver al mínimo.</div>
       <div class="rut-help">
         <a class="help-link pain" href="#pro" data-tips-pain><span aria-hidden="true">🩹</span><div><b>¿Te duele algo o sentiste un tirón?</b><small>Qué es normal, cuándo parar y cómo saber si hiciste mal un ejercicio</small></div><i aria-hidden="true">›</i></a>
         <a class="help-link" href="#esencial"><span aria-hidden="true">🔥</span><div><b>Calentar, entrenar y estirar</b><small>Los 3 pasos de cada sesión</small></div><i aria-hidden="true">›</i></a>
@@ -1587,26 +1844,66 @@
   </section>
 
   <!-- Comida -->
-  <section class="block" id="comida" aria-labelledby="h-comida" data-sec="comidas">
+  <section class="block rec-head" aria-labelledby="h-comida" data-sec="comidas">
     <div class="wrap">
       <h2 class="serif" id="h-comida">Comidas</h2>
       <div class="gold-rule"></div>
       <p class="sub">Sin dietas estrictas: tu menú del día, medido con tu mano y con lo que te gusta.</p>
+      <div class="seg" role="tablist" aria-label="Comidas">
+        <button type="button" role="tab" data-sub-go="menu" aria-selected="true">🍽️ Menú y consejos</button>
+        <button type="button" role="tab" data-sub-go="escaner" aria-selected="false">📸 Escáner <span class="nw-pro" id="scanTabPro">Pro</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="block rec-sub" id="comida" aria-label="Menú y consejos" data-sec="comidas" data-sub="menu">
+    <div class="wrap">
 
       <div class="food-sum">
         <div><b>Tus preferencias</b><span id="prefSummary">Como de todo</span></div>
         <a href="#perfil">Editar en tu perfil</a>
       </div>
+      <div class="tile wide" id="foodMsgs" style="margin-top:14px;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line)">
+        <div class="nw-head"><span class="tk a">Avisos de comida</span><span class="nw-new">Nuevo</span></div>
+        <p class="nw-msg">📸 Ahora puedes registrar tus comidas con una foto (Newen Pro). <button type="button" class="nw-link" style="margin:0;padding:0" data-sub-go="escaner">Ir al escáner ›</button></p>
+        <p class="nw-msg">💧 Toma entre 2,5 y 3 litros de agua al día, y más si sudas mucho.</p>
+      </div>
       <div class="food-alert" id="slotNote" hidden></div>
+
 
       <div class="menu-card" id="menuCard"></div>
 
-      <details class="menu-card shop">
-        <summary>🛒 Lista de compras de la semana <small id="shopCount"></small></summary>
-        <div id="shopBody"></div>
-      </details>
 
-      <div class="menu-card food-tips" id="foodTips"></div>
+      <div class="menu-card food-tips" id="foodTips">
+        <h3>💡 Consejos de comida</h3>
+        <p class="menu-sub">Toca cada tema para abrirlo.</p>
+        <div class="tips" style="margin-top:12px">
+        <details class="tip-card" data-goal="bajar">
+          <summary><span class="tip-ic" aria-hidden="true">🔥</span><span><b>Si estás bajando grasa</b><small>Cuánto comer para bajar sin perder músculo ni energía.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>Déficit moderado:</b> apunta a bajar 0,5 a 1&nbsp;% de tu peso por semana (unos 0,4 a 0,8 kg si pesas 80 kg). Más rápido suele costar músculo y energía.</li><li><b>Sube la proteína:</b> en déficit conviene la parte alta, cerca de 2 g por kilo. Es lo que más protege tu músculo y la que más quita el hambre.</li><li><b>Come con volumen:</b> verduras, sopas, fruta y proteína magra llenan mucho con pocas calorías.</li><li><b>Mira el promedio, no el día:</b> el peso sube y baja 1 a 2 kg por agua, sal o carbohidratos. Pésate en la mañana y compara el promedio de la semana.</li><li><b>El fin de semana cuenta:</b> 2 días de comer libre pueden borrar el déficit de los otros 5.</li><li><b>Pausas:</b> después de 8 a 12 semanas de déficit, 1 o 2 semanas comiendo para mantener ayudan a descansar la cabeza y el cuerpo.</li></ul><p class="tip-note">Evita dietas muy bajas en calorías sin supervisión de un profesional.</p>
+        </details>
+        <details class="tip-card" data-goal="ganar">
+          <summary><span class="tip-ic" aria-hidden="true">💪</span><span><b>Si quieres ganar músculo</b><small>Cuánto comer para crecer sin sumar grasa de más.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>Superávit pequeño:</b> unas 200 a 300 calorías sobre lo que necesitas. Subir 0,25 a 0,5&nbsp;% de tu peso por semana basta; más rápido suele ser más grasa, no más músculo.</li><li><b>Proteína todos los días:</b> 1,6 a 2,2 g por kilo, repartida en 3 a 5 comidas de unos 25 a 40 g cada una.</li></ul>
+        </details>
+        <details class="tip-card" data-goal="all">
+          <summary><span class="tip-ic" aria-hidden="true">🧂</span><span><b>Hidratación y electrolitos</b><small>Lo que no te dicen del agua y la sal.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>Al sudar pierdes sobre todo sodio</b>, no solo agua. En sesiones largas (más de 60 a 90 minutos), con mucho calor o si sudas mucho, solo agua puede no bastar.</li><li><b>Cómo saber si te falta agua:</b> orina color amarillo claro es buena señal; oscura, toma más.</li><li><b>Antes:</b> un vaso grande de agua 1 a 2 horas antes de entrenar.</li><li><b>Después:</b> si te pesas antes y después, toma alrededor de 1,25 a 1,5 litros por cada kilo que bajaste.</li><li><b>Electrolitos caseros:</b> 500 ml de agua + una pizca de sal + jugo de medio limón. O una bebida isotónica en sesiones largas.</li><li><b>En déficit o comiendo muy “limpio”</b> se consume menos sal: si te sientes mareado o sin fuerzas entrenando, puede ser falta de sodio y agua.</li><li><b>Calambres:</b> no siempre son electrolitos; la fatiga muscular también influye.</li></ul><p class="tip-note">Si tienes presión alta, enfermedad renal o del corazón, consulta con tu médico antes de agregar sal.</p>
+        </details>
+        <details class="tip-card" data-goal="all">
+          <summary><span class="tip-ic" aria-hidden="true">💊</span><span><b>Suplementos que sí tienen evidencia</b><small>Pocos funcionan. Estos sí, y nada reemplaza la comida.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>Creatina monohidrato:</b> 3 a 5 g todos los días, a cualquier hora, sin “fase de carga”. Ayuda a la fuerza y al músculo. Puede subir 1 a 2 kg de agua dentro del músculo: no es grasa. Muy útil si eres vegetariano.</li><li><b>Cafeína:</b> unos 3 mg por kilo de peso, 30 a 60 minutos antes de entrenar, mejora el rendimiento. No pases de 400 mg al día.</li><li><b>Proteína en polvo:</b> no es mágica, es comida práctica. Úsala solo si te cuesta llegar a tu proteína.</li><li><b>Vitamina D:</b> solo si tienes déficit (examen de sangre). Habla con tu médico.</li><li><b>No gastes en:</b> quemadores de grasa, “detox”, BCAA (si ya comes suficiente proteína) ni fórmulas con muchos ingredientes secretos.</li></ul><p class="tip-note">Si tienes alguna enfermedad (por ejemplo renal) o tomas medicamentos, consulta antes de usar cualquier suplemento.</p>
+        </details>
+        <details class="tip-card" data-goal="bajar ganar">
+          <summary><span class="tip-ic" aria-hidden="true">🍺</span><span><b>Alcohol, comida fuera y vida social</b><small>Puedes tener vida social y avanzar igual.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>Alcohol:</b> empeora el sueño y la recuperación, y tiene muchas calorías (una cerveza grande ronda las 250 a 300). Si tomas, mejor poco y no el día de piernas.</li><li><b>Comida fuera:</b> elige primero una proteína (pollo, carne, pescado), suma verduras y deja los carbohidratos a tu porción.</li><li><b>Asados:</b> prioriza la carne magra y la ensalada; ojo con el pan, los embutidos y las bebidas.</li><li><b>Un mal día no arruina nada:</b> al día siguiente vuelves a tu plan normal, sin “compensar” dejando de comer.</li></ul>
+        </details>
+        <details class="tip-card" data-goal="all">
+          <summary><span class="tip-ic" aria-hidden="true">🧠</span><span><b>Mitos de la comida</b><small>Cosas que se escuchan mucho y no son ciertas.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>“Comer de noche engorda”:</b> lo que cuenta son las calorías del día, no la hora.</li><li><b>“Mucha proteína daña los riñones”:</b> en personas sanas no hay evidencia de eso con las cantidades que recomendamos. Si tienes enfermedad renal, consulta.</li><li><b>“Hay que comer cada 3 horas”:</b> da lo mismo 3 o 5 comidas si llegas a tus calorías y proteína.</li></ul>
+        </details>
+        </div>
+      </div>
 
       <details class="menu-card">
         <summary>✋ Cómo medir con tu mano</summary>
@@ -1668,16 +1965,39 @@
     </div>
   </section>
 
+  <!-- Comidas: escáner -->
+  <section class="block rec-sub sub-off" id="escaner" aria-label="Escáner de comidas" data-sec="comidas" data-sub="escaner">
+    <div class="wrap">
+      <p class="sub" style="margin-top:0">Saca una foto a tu plato y Newen estima calorías, proteínas, carbohidratos y grasas.</p>
+      <div class="menu-card nw-cal" id="nwCal">
+        <div class="nw-head"><h3>📸 Diario de calorías</h3><span class="nw-new">Nuevo</span></div>
+        <p class="nw-kcal" id="nwKcal">820 <span>de 2.000 kcal hoy</span></p>
+        <div class="nw-bar" role="progressbar" aria-label="Calorías del día" aria-valuemin="0" aria-valuemax="100" id="nwBarWrap"><i id="nwBar" ></i></div>
+        <div id="nwCalBody"></div>
+      </div>
+      <input type="file" id="nwPhoto" accept="image/*" hidden>
+      <div class="menu-card" id="mealList"></div>
+      <details class="menu-card">
+        <summary>📷 Cómo sacar una buena foto</summary>
+        <ul class="trend-list" style="margin-top:8px">
+          <li>Desde arriba, con todo el plato a la vista.</li>
+          <li>Con buena luz, sin flash ni sombras fuertes.</li>
+          <li>Una foto por plato. Si hay pan o bebida aparte, que salgan en la foto.</li>
+          <li>Revisa las porciones antes de guardar: la IA estima, no pesa.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
   <!-- Consejos -->
   <section class="block rec-head tips-bar" id="tipsBar" data-sec="consejos">
     <div class="wrap">
       <h2 class="serif" id="h-rec">Consejos</h2>
       <div class="gold-rule"></div>
-      <div class="seg seg4 seg-tips" role="tablist" aria-label="Tipo de consejo">
+      <div class="seg seg3 seg-tips" role="tablist" aria-label="Tipo de consejo">
         <button type="button" role="tab" data-sub-go="primer" aria-selected="false">🎒 1.er día</button>
         <button type="button" role="tab" data-sub-go="esencial" aria-selected="true">📋 Básico</button>
         <button type="button" role="tab" data-sub-go="pro" aria-selected="false">💡 Pro</button>
-        <button type="button" role="tab" data-tips-dolor aria-selected="false">🩹 Dolor</button>
       </div>
     </div>
   </section>
@@ -1786,31 +2106,23 @@
     <div class="wrap">
       <h2 class="serif" id="h-pro">Consejos que marcan la diferencia</h2>
       <div class="gold-rule"></div>
-      <p class="sub">Lo que no es tan obvio. Toca cada tema para abrirlo; los marcados con ⭐ son para tu objetivo.</p>
+      <p class="sub">Entrenamiento, sueño y dolor. Los consejos de comida están en Comidas.</p>
       <div class="tips" id="tipsList">
         <details class="tip-card" data-goal="all">
           <summary><span class="tip-ic" aria-hidden="true">🏗️</span><span><b>Qué priorizar (y qué no)</b><small>El 90&nbsp;% del resultado sale de 5 cosas. Los suplementos van al final.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>1. Constancia:</b> el mejor plan es el que puedes seguir meses. 3 días a la semana sin fallar le gana a 6 días por 2 semanas.</li><li><b>2. Calorías totales:</b> deciden si bajas, mantienes o subes de peso. Ningún alimento “engorda” o “quema” por sí solo.</li><li><b>3. Proteína:</b> 1,6 a 2,2 g por kilo de peso al día, repartida en 3 a 5 comidas.</li><li><b>4. Sueño:</b> 7 a 9 horas. Es cuando el músculo se recupera.</li><li><b>5. Progresión:</b> más peso o más reps con buena técnica, semana a semana.</li><li><b>Lo último:</b> suplementos, horarios exactos de comida, “ventana anabólica” y ejercicios “secretos”.</li></ul>
+          <ul><li><b>1. Constancia:</b> el mejor plan es el que puedes seguir meses. 3 días a la semana sin fallar le gana a 6 días por 2 semanas.</li><li><b>2 y 3. Calorías y proteína:</b> lo que comes decide si bajas, mantienes o subes de peso. Los detalles están en <b>Comidas → Consejos de comida</b>.</li><li><b>4. Sueño:</b> 7 a 9 horas. Es cuando el músculo se recupera.</li><li><b>5. Progresión:</b> más peso o más reps con buena técnica, semana a semana.</li><li><b>Lo último:</b> suplementos, horarios exactos de comida, “ventana anabólica” y ejercicios “secretos”.</li></ul>
         </details>
         <details class="tip-card" data-goal="bajar">
-          <summary><span class="tip-ic" aria-hidden="true">🔥</span><span><b>Si estás en déficit (bajando grasa)</b><small>Cómo bajar grasa sin perder músculo ni energía.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>Déficit moderado:</b> apunta a bajar 0,5 a 1&nbsp;% de tu peso por semana (unos 0,4 a 0,8 kg si pesas 80 kg). Más rápido suele costar músculo y energía.</li><li><b>Sube la proteína:</b> en déficit conviene la parte alta, cerca de 2 g por kilo. Es lo que más protege tu músculo y la que más quita el hambre.</li><li><b>No cambies a “pesos livianos para definir”:</b> sigue entrenando pesado. Es la señal que le dice al cuerpo que conserve el músculo. Si estás muy cansado, baja series, no el peso.</li><li><b>Camina:</b> en déficit el cuerpo se mueve menos sin que lo notes. 7.000 a 10.000 pasos al día ayudan más que sumar cardio intenso.</li><li><b>Come con volumen:</b> verduras, sopas, fruta y proteína magra llenan mucho con pocas calorías.</li><li><b>Mira el promedio, no el día:</b> el peso sube y baja 1 a 2 kg por agua, sal o carbohidratos. Pésate en la mañana y compara el promedio de la semana.</li><li><b>El fin de semana cuenta:</b> 2 días de comer libre pueden borrar el déficit de los otros 5.</li><li><b>Es normal</b> que la fuerza se estanque un poco. Si mantienes tus pesos, vas muy bien.</li><li><b>Pausas:</b> después de 8 a 12 semanas de déficit, 1 o 2 semanas comiendo para mantener ayudan a descansar la cabeza y el cuerpo.</li></ul><p class="tip-note">Evita dietas muy bajas en calorías sin supervisión de un profesional.</p>
+          <summary><span class="tip-ic" aria-hidden="true">🔥</span><span><b>Si estás bajando grasa: cómo entrenar</b><small>Para no perder músculo mientras bajas.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
+          <ul><li><b>No cambies a “pesos livianos para definir”:</b> sigue entrenando pesado. Es la señal que le dice al cuerpo que conserve el músculo. Si estás muy cansado, baja series, no el peso.</li><li><b>Camina:</b> en déficit el cuerpo se mueve menos sin que lo notes. 7.000 a 10.000 pasos al día ayudan más que sumar cardio intenso.</li><li><b>Es normal</b> que la fuerza se estanque un poco. Si mantienes tus pesos, vas muy bien.</li><li><b>La comida del déficit</b> (cuánto bajar, proteína, volumen) está en <b>Comidas</b>.</li></ul>
         </details>
         <details class="tip-card" data-goal="ganar">
           <summary><span class="tip-ic" aria-hidden="true">💪</span><span><b>Si quieres ganar músculo</b><small>Lo que de verdad hace crecer, y cuánto esperar.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>Superávit pequeño:</b> unas 200 a 300 calorías sobre lo que necesitas. Subir 0,25 a 0,5&nbsp;% de tu peso por semana basta; más rápido suele ser más grasa, no más músculo.</li><li><b>Proteína todos los días:</b> 1,6 a 2,2 g por kilo, repartida en 3 a 5 comidas de unos 25 a 40 g cada una.</li><li><b>Series efectivas:</b> unas 10 a 20 series por músculo a la semana, terminando cada serie con 0 a 3 repeticiones en reserva.</li><li><b>Progresión:</b> si no sube el peso o las reps en varias semanas, no estás creciendo. Para eso está el registro de la app.</li><li><b>Paciencia:</b> en el primer año, un hombre puede ganar en torno a 0,5 a 1 kg de músculo al mes en buenas condiciones. Después es más lento.</li><li><b>El cardio no “mata” las ganancias</b> si es moderado. Mejor después de las pesas o en otro momento del día.</li></ul>
-        </details>
-        <details class="tip-card" data-goal="all">
-          <summary><span class="tip-ic" aria-hidden="true">🧂</span><span><b>Hidratación y electrolitos</b><small>Lo que no te dicen del agua y la sal.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>Al sudar pierdes sobre todo sodio</b>, no solo agua. En sesiones largas (más de 60 a 90 minutos), con mucho calor o si sudas mucho, solo agua puede no bastar.</li><li><b>Cómo saber si te falta agua:</b> orina color amarillo claro es buena señal; oscura, toma más.</li><li><b>Antes:</b> un vaso grande de agua 1 a 2 horas antes de entrenar.</li><li><b>Después:</b> si te pesas antes y después, toma alrededor de 1,25 a 1,5 litros por cada kilo que bajaste.</li><li><b>Electrolitos caseros:</b> 500 ml de agua + una pizca de sal + jugo de medio limón. O una bebida isotónica en sesiones largas.</li><li><b>En déficit o comiendo muy “limpio”</b> se consume menos sal: si te sientes mareado o sin fuerzas entrenando, puede ser falta de sodio y agua.</li><li><b>Calambres:</b> no siempre son electrolitos; la fatiga muscular también influye.</li></ul><p class="tip-note">Si tienes presión alta, enfermedad renal o del corazón, consulta con tu médico antes de agregar sal.</p>
+          <ul><li><b>Series efectivas:</b> unas 10 a 20 series por músculo a la semana, terminando cada serie con 0 a 3 repeticiones en reserva.</li><li><b>Progresión:</b> si no sube el peso o las reps en varias semanas, no estás creciendo. Para eso está el registro de la app.</li><li><b>Paciencia:</b> en el primer año, un hombre puede ganar en torno a 0,5 a 1 kg de músculo al mes en buenas condiciones. Después es más lento.</li><li><b>El cardio no “mata” las ganancias</b> si es moderado. Mejor después de las pesas o en otro momento del día.</li><li><b>Cuánto comer</b> para ganar músculo está en <b>Comidas</b>.</li></ul>
         </details>
         <details class="tip-card" data-goal="all">
           <summary><span class="tip-ic" aria-hidden="true">😴</span><span><b>Sueño y recuperación</b><small>Sin dormir bien, el plan rinde la mitad.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
           <ul><li><b>7 a 9 horas:</b> dormir poco baja tu fuerza, sube el hambre y, en déficit, hace que pierdas más músculo y menos grasa.</li><li><b>Mismo horario</b> para acostarte y levantarte, también el fin de semana.</li><li><b>Cafeína:</b> evítala 6 a 8 horas antes de dormir (café, bebidas energéticas, pre-entrenos).</li><li><b>Pieza oscura, fresca y sin pantallas</b> la última media hora.</li><li><b>Dolor muscular (agujetas):</b> no significa que el entreno fue mejor. Desaparece a medida que te acostumbras.</li><li><b>Descarga:</b> cada 6 a 12 semanas, una semana con la mitad de series y algo menos de peso. Vuelves más fuerte.</li></ul>
-        </details>
-        <details class="tip-card" data-goal="all">
-          <summary><span class="tip-ic" aria-hidden="true">💊</span><span><b>Suplementos que sí tienen evidencia</b><small>Pocos funcionan. Estos sí, y nada reemplaza la comida.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>Creatina monohidrato:</b> 3 a 5 g todos los días, a cualquier hora, sin “fase de carga”. Ayuda a la fuerza y al músculo. Puede subir 1 a 2 kg de agua dentro del músculo: no es grasa. Muy útil si eres vegetariano.</li><li><b>Cafeína:</b> unos 3 mg por kilo de peso, 30 a 60 minutos antes de entrenar, mejora el rendimiento. No pases de 400 mg al día.</li><li><b>Proteína en polvo:</b> no es mágica, es comida práctica. Úsala solo si te cuesta llegar a tu proteína.</li><li><b>Vitamina D:</b> solo si tienes déficit (examen de sangre). Habla con tu médico.</li><li><b>No gastes en:</b> quemadores de grasa, “detox”, BCAA (si ya comes suficiente proteína) ni fórmulas con muchos ingredientes secretos.</li></ul><p class="tip-note">Si tienes alguna enfermedad (por ejemplo renal) o tomas medicamentos, consulta antes de usar cualquier suplemento.</p>
         </details>
         <details class="tip-card" data-goal="all">
           <summary><span class="tip-ic" aria-hidden="true">🏋️</span><span><b>Técnica y entrenamiento inteligente</b><small>Detalles que separan a quien progresa de quien se estanca.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
@@ -1818,11 +2130,7 @@
         </details>
         <details class="tip-card" data-goal="all">
           <summary><span class="tip-ic" aria-hidden="true">🧠</span><span><b>Mitos comunes</b><small>Cosas que se escuchan mucho y no son ciertas.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>“Abdominales para bajar la guata”:</b> no se puede quemar grasa de una sola zona. Baja con déficit; los abdominales fortalecen, no queman ahí.</li><li><b>“Tonificar” es distinto a ganar músculo:</b> no. Tonificar es ganar algo de músculo y perder algo de grasa.</li><li><b>“Comer de noche engorda”:</b> lo que cuenta son las calorías del día, no la hora.</li><li><b>“Sudar más = quemar más grasa”:</b> sudar es perder agua; la recuperas al tomar.</li><li><b>“Mucha proteína daña los riñones”:</b> en personas sanas no hay evidencia de eso con las cantidades que recomendamos. Si tienes enfermedad renal, consulta.</li><li><b>“Hay que comer cada 3 horas”:</b> da lo mismo 3 o 5 comidas si llegas a tus calorías y proteína.</li></ul>
-        </details>
-        <details class="tip-card" data-goal="bajar ganar">
-          <summary><span class="tip-ic" aria-hidden="true">🍺</span><span><b>Alcohol, comida fuera y vida social</b><small>Puedes tener vida social y avanzar igual.</small></span><em class="tip-mine">⭐ Para ti</em></summary>
-          <ul><li><b>Alcohol:</b> empeora el sueño y la recuperación, y tiene muchas calorías (una cerveza grande ronda las 250 a 300). Si tomas, mejor poco y no el día de piernas.</li><li><b>Comida fuera:</b> elige primero una proteína (pollo, carne, pescado), suma verduras y deja los carbohidratos a tu porción.</li><li><b>Asados:</b> prioriza la carne magra y la ensalada; ojo con el pan, los embutidos y las bebidas.</li><li><b>Un mal día no arruina nada:</b> al día siguiente vuelves a tu plan normal, sin “compensar” dejando de comer.</li></ul>
+          <ul><li><b>“Abdominales para bajar la guata”:</b> no se puede quemar grasa de una sola zona. Baja con déficit; los abdominales fortalecen, no queman ahí.</li><li><b>“Tonificar” es distinto a ganar músculo:</b> no. Tonificar es ganar algo de músculo y perder algo de grasa.</li><li><b>“Sudar más = quemar más grasa”:</b> sudar es perder agua; la recuperas al tomar.</li></ul>
         </details>
       </div>
       <h3 class="tips-h" id="dolor">🩹 Dolor, molestias y técnica</h3>
@@ -1856,26 +2164,55 @@
   <!-- Tú: perfil y avance -->
   <section class="block rec-head" aria-labelledby="h-tu" data-sec="tu">
     <div class="wrap">
-      <h2 class="serif" id="h-tu">Tu espacio</h2>
+      <div class="acct-row"><h2 class="serif" id="h-tu">Tu espacio</h2><button type="button" class="acct-pill" id="acctPill" aria-expanded="false" aria-controls="acctBody"></button></div>
       <div class="gold-rule"></div>
-      <div class="seg seg3" role="tablist" aria-label="Tu espacio">
+      <div class="seg seg4" role="tablist" aria-label="Tu espacio">
         <button type="button" role="tab" data-sub-go="perfil" aria-selected="true">👤 Perfil</button>
         <button type="button" role="tab" data-sub-go="avance" aria-selected="false">📏 Avance</button>
+        <button type="button" role="tab" data-sub-go="amigos" aria-selected="false">👥 Amigos</button>
         <button type="button" role="tab" data-sub-go="ajustes" aria-selected="false">⚙️ Ajustes</button>
       </div>
     </div>
   </section>
   <!-- Recomendaciones -->
-  <!-- Tú: ajustes (antes en Inicio) -->
+    <section class="block" id="nwProSec" data-sec="tu">
+    <div class="wrap">
+      <div id="acctBody" hidden>
+      <div class="rw-card" id="cuentaCard" style="margin-top:12px;margin-bottom:16px"></div>
+      <div class="menu-card nw-procard" id="nwPro"></div>
+      </div>
+    </div>
+  </section>
+
+<!-- Tú: ajustes (antes en Inicio) -->
   <section class="block rec-sub sub-off" id="ajustes" aria-labelledby="h-ajustes" data-sec="tu" data-sub="ajustes">
     <div class="wrap">
       <h2 class="serif" id="h-ajustes">Ajustes</h2>
       <div class="gold-rule"></div>
-      <p class="sub">Avisos al teléfono, guía de la app y respaldo de tu progreso.</p>
-      <div class="rw-card" id="remCard" style="margin-top:22px">
+      <p class="sub">Tus mensajes, fondo de la app, avisos al teléfono, guía de la app y respaldo de tu progreso.</p>
+      <div class="rw-card" id="nwMsgs" style="margin-top:22px">
+        <div class="nw-head"><h3>Tus mensajes <small>💬</small></h3></div>
+        <div class="nw-msgtabs" role="tablist" aria-label="Tipo de mensaje">
+          <button type="button" role="tab" data-nwmsg="0" aria-selected="true">💬 Mensajes</button>
+          <button type="button" role="tab" data-nwmsg="1" aria-selected="false">🔔 Avisos</button>
+          <button type="button" role="tab" data-nwmsg="2" aria-selected="false">💡 Tips</button>
+        </div>
+        <p class="nw-msg" id="nwMsgTxt"></p>
+        <p class="nw-more" id="nwMsgMore" hidden></p>
+        <button type="button" class="nw-link" id="nwMsgBtn" aria-expanded="false">Mostrar más</button>
+      </div>
+      <div class="rw-card" id="bgCard">
+        <h3>Fondo de la app <small>🎨</small></h3>
+        <p class="sum-note" style="margin-top:6px">Elige cómo se ve Newen. Se guarda en este teléfono.</p>
+        <div class="bg-row" id="bgRow" role="group" aria-label="Fondo de la app"></div>
+      </div>
+      <div class="rw-card" id="remCard">
         <h3>Recordatorios <small>🔔</small></h3>
         <label class="rem-row"><span>Día de entrenamiento<small>Si es tu día y no has marcado tu sesión</small></span><span class="switch"><input type="checkbox" id="remTrain" checked><i></i></span></label>
         <label class="rem-row"><span>Hábitos del día<small>Si te faltan hábitos por marcar</small></span><span class="switch"><input type="checkbox" id="remHab" checked><i></i></span></label>
+        <label class="rem-row"><span>Racha 🔥<small>Si tu racha está en riesgo y cuando la mantienes. El descanso no la corta</small></span><span class="switch"><input type="checkbox" id="remRacha" checked><i></i></span></label>
+        <label class="rem-row"><span>Desafíos ⚔️<small>Cuando te desafían, te pasan, el último día y el desafío de cada lunes</small></span><span class="switch"><input type="checkbox" id="remDes" checked><i></i></span></label>
+        <label class="rem-row"><span>Tus deportes 🏅<small>Newen Pro · Calentamiento antes de jugar y recuperación al día siguiente</small></span><span class="switch"><input type="checkbox" id="remSport" checked><i></i></span></label>
         <label class="rem-row"><span>Hora del primer aviso<small>Si no marcas nada, te recuerda otra vez 2 horas después</small></span>
           <select class="rem-time" id="remTime"><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19" selected>19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></label>
         <p class="sum-note" id="remNote"></p>
@@ -1889,9 +2226,10 @@
         <button class="btn btn-ghost btn-block" type="button" id="simOpen" style="margin-top:10px">📱 Ver un aviso de ejemplo</button>
       </div>
 
+      <div class="rw-card" id="nubeCard"></div>
       <div class="rw-card" id="backupCard">
-        <h3>Respaldo de tu progreso <small>💾</small></h3>
-        <p class="sum-note" style="margin-top:6px">Tu progreso se guarda solo en este teléfono. Descarga un respaldo de vez en cuando para no perderlo si cambias de celular o borras el navegador.</p>
+        <h3>Respaldo <small>💾</small></h3>
+        <p class="sum-note" style="margin-top:6px">El respaldo incluye todo: perfil, series, hábitos y comidas del día, amigos y desafíos, avisos y fondo. Con tu cuenta se guarda solo después de cada cambio. Sin cuenta queda solo en este teléfono: descarga una copia de vez en cuando.</p>
         <div class="sum-actions">
           <button class="btn btn-primary" type="button" id="bkDown">⬇ Descargar respaldo</button>
           <button class="btn btn-ghost" type="button" id="bkUpBtn">⬆ Recuperar</button>
@@ -1946,6 +2284,15 @@
         <h3>🏆 Tus récords <small id="prCount"></small></h3>
         <div id="prList"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- Tú: amigos -->
+  <section class="block rec-sub sub-off" id="amigos" aria-labelledby="h-amigos" data-sec="tu" data-sub="amigos">
+    <div class="wrap">
+      <h2 class="serif" id="h-amigos">Amigos</h2>
+      <div class="gold-rule"></div>
+      <div id="amigosBody"></div>
     </div>
   </section>
 
@@ -2141,6 +2488,8 @@
             <label class="field"><span>Estatura (cm)</span><input type="number" id="pHeight" inputmode="numeric" min="120" max="220" placeholder="Ej. 176" required aria-describedby="bodyWhy"></label>
             <label class="field"><span>Cintura (cm) <em>opcional</em></span><input type="number" id="pWaist" inputmode="decimal" min="40" max="200" step="0.5" placeholder="Ej. 88"></label>
           </div>
+          <fieldset class="field-group" style="margin-top:14px"><legend>¿Qué sexo eres?<small class="legend-hint">Para calcular tus calorías y ajustar tu rutina</small></legend><div class="pills"><label class="pill"><input type="radio" name="sex" value="h" checked><span>Hombre</span></label><label class="pill"><input type="radio" name="sex" value="m"><span>Mujer</span></label></div><p class="sx-secret">🔒 <b>Esto nadie lo sabrá.</b> No aparece en tu perfil y no se lo mostramos a nadie: solo lo usa la app para ajustar tu plan. El cuerpo que ven tus amigos lo eliges aparte, en Amigos.</p><button type="button" class="cy-link cy-pf" data-cy="set">🌙 Ajuste por ciclo (opcional)</button></fieldset>
+          <fieldset class="field-group" style="margin-top:14px"><legend>¿Qué género eres?<small class="legend-hint">Para hablarte como prefieras. También es privado.</small></legend><div class="pills"><label class="pill"><input type="radio" name="gen" value="mujer"><span>Mujer</span></label><label class="pill"><input type="radio" name="gen" value="hombre"><span>Hombre</span></label><label class="pill"><input type="radio" name="gen" value="nobinario"><span>No binario</span></label><label class="pill"><input type="radio" name="gen" value="otro"><span>Otro</span></label><label class="pill"><input type="radio" name="gen" value="nodecir" checked><span>Prefiero no decirlo</span></label></div></fieldset>
           <p class="body-why" id="bodyWhy">🔒 Edad, peso y estatura son para calcular tus calorías y tu proteína. Se guardan solo en tu teléfono.</p>
         </div>
 
@@ -2202,6 +2551,11 @@
           <fieldset class="field-group">
             <legend>¿A qué hora sueles entrenar?</legend>
             <div class="pills"><label class="pill"><input type="radio" name="pslot" value="manana"><span>Mañana</span></label><label class="pill"><input type="radio" name="pslot" value="tarde" checked><span>Tarde</span></label><label class="pill"><input type="radio" name="pslot" value="noche"><span>Noche</span></label></div>
+          </fieldset>
+
+          <fieldset class="field-group">
+          <legend>¿Dónde vas a entrenar?</legend>
+          <div class="pills"><label class="pill"><input type="radio" name="loc" value="gym" checked><span>🏋️ En el gym</span></label><label class="pill"><input type="radio" name="loc" value="casa"><span>🏠 En casa</span></label><label class="pill"><input type="radio" name="loc" value="ambos"><span>Los dos</span></label></div>
           </fieldset>
 
           <fieldset class="field-group">
@@ -2329,10 +2683,13 @@
     <div class="sim-ctrl">
       <p>¿Qué día?</p>
       <div class="pills" data-sim="day">
-        <label class="pill"><input type="radio" name="simDay" value="train" checked><span>Día de gym</span></label>
+        <label class="pill"><input type="radio" name="simDay" value="train" checked><span>Gym</span></label>
+        <label class="pill"><input type="radio" name="simDay" value="sport"><span>Deporte</span></label>
+        <label class="pill"><input type="radio" name="simDay" value="post"><span>Día después</span></label>
         <label class="pill"><input type="radio" name="simDay" value="rest"><span>Descanso</span></label>
         <label class="pill"><input type="radio" name="simDay" value="mon"><span>Lunes</span></label>
       </div>
+      <div id="simSportRow" hidden><p>¿Qué deporte?</p><select class="rem-time" id="simSport" name="simSport" aria-label="Deporte de la simulación"></select></div>
       <p>Tu sesión</p>
       <div class="pills" data-sim="sess">
         <label class="pill"><input type="radio" name="simSess" value="never" checked><span>No la marco</span></label>
@@ -2344,6 +2701,13 @@
         <label class="pill"><input type="radio" name="simHab" value="none" checked><span>Ninguno</span></label>
         <label class="pill"><input type="radio" name="simHab" value="some"><span>1 de 3</span></label>
         <label class="pill"><input type="radio" name="simHab" value="all"><span>Los 3</span></label>
+      </div>
+      <p>Desafío con amigos</p>
+      <div class="pills" data-sim="des">
+        <label class="pill"><input type="radio" name="simDes" value="none" checked><span>Ninguno</span></label>
+        <label class="pill"><input type="radio" name="simDes" value="new"><span>Me desafían</span></label>
+        <label class="pill"><input type="radio" name="simDes" value="behind"><span>Me pasan</span></label>
+        <label class="pill"><input type="radio" name="simDes" value="last"><span>Último día</span></label>
       </div>
     </div>
     <div class="sim-phone" aria-live="polite">
@@ -2374,42 +2738,76 @@
 <div class="ex-sheet" id="levelSheet" hidden role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="sheet-panel">
     <button class="sheet-x" type="button" data-close aria-label="Cerrar">✕</button>
-    <h3 id="lvTitle" class="sim-h">🏅 Tu nivel</h3>
+    <h3 id="lvTitle" class="sim-h">🏅 Tu progreso</h3>
+
+    <!-- Resumen de nivel + desglose de XP -->
     <div class="lv-sum" id="lvSum"></div>
-    <p class="lv-how">💪 <b>+10 XP</b> por cada ejercicio · 💧 <b>+5 XP</b> por cada hábito. Al subir de nivel desbloqueas colores, frases y chapitas.</p>
+    <div class="xp-pills" id="xpBreakdown"></div>
+
+    <!-- Tarjeta de racha semanal y escudos -->
+    <div class="streak-card" id="streakCard"></div>
+
+    <p class="lv-how">
+      💪 <b>+10 XP</b> ejercicio · 💧 <b>+5 XP</b> hábito · 🏅 <b>+25 a +150 XP</b> por chapita · 🔥 <b>+0.1x</b> por cada semana en que cumples los días de tu plan (máx. x2.0). Cada 4 semanas ganas un 🛡️ escudo que salva una semana floja.
+    </p>
+
+    <!-- Chapitas con filtros -->
     <div class="rw-card">
       <h3>Tus chapitas <small id="pinCount"></small></h3>
+      <div class="pin-filters" id="pinFilters">
+        <button type="button" class="pf-btn on" data-pf="all">Todas</button>
+        <button type="button" class="pf-btn" data-pf="got">Ganadas</button>
+        <button type="button" class="pf-btn" data-pf="lock">Por ganar</button>
+      </div>
       <div class="pins" id="pins"></div>
       <button class="reset pins-more" type="button" id="pinsMore" aria-expanded="false">Ver todas</button>
-      <p class="pin-hint" id="pinHint" aria-live="polite">Toca una chapita para ver cómo se gana.</p>
+      <div class="pin-hint" id="pinHint" aria-live="polite">Toca una chapita para ver su rareza y cómo ganarla. Las que ganas quedan guardadas para siempre.</div>
     </div>
 
+    <!-- Recompensas equipables -->
     <div class="rw-card">
-      <h3>Tus recompensas <small id="rwCount"></small></h3>
-      <p class="rw-label">Tu avatar</p>
+      <h3>Personalización <small id="rwCount"></small></h3>
+      <p class="rw-label">Tu avatar <small>(toca para equipar · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:inherit" data-avpick>ver en grande</button>)</small></p>
       <div class="rw-row" id="avatars"></div>
-      <p class="rw-label">Tu título</p>
+
+      <p class="rw-label">Tu título <small>(se muestra en tu perfil)</small></p>
       <div class="ttl-row" id="titles"></div>
+
       <p class="rw-label">Frase de hoy</p>
       <div class="phrase" id="phrase"></div>
       <p class="phrase-meta" id="phraseMeta"></p>
     </div>
   </div>
 </div>
+<div class="confetti-box" id="confettiBox" aria-hidden="true"></div>
 <div class="ex-sheet" id="shareSheet" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="sheet-panel">
     <button class="sheet-x" type="button" data-close aria-label="Cerrar">✕</button>
     <h3 id="shTitle" class="sim-h">📤 Compartir</h3>
     <div class="seg" role="tablist" aria-label="Qué compartir" style="margin-top:12px">
-      <button type="button" role="tab" data-shmode="progreso" aria-selected="true">📈 Mi progreso</button>
-      <button type="button" role="tab" data-shmode="rutina" aria-selected="false">🏋️ Mi rutina</button>
-      <button type="button" role="tab" data-shmode="graficos" aria-selected="false">📊 Gráficos</button>
+      <button type="button" role="tab" data-shmode="dia" aria-selected="true">🏋️ Mi día</button>
+      <button type="button" role="tab" data-shmode="progreso" aria-selected="false">📈 Progreso</button>
+      <button type="button" role="tab" data-shmode="rutina" aria-selected="false">📋 Rutina</button>
+      <button type="button" role="tab" data-shmode="graficos" aria-selected="false">📊 Gráfico</button>
     </div>
     <p class="sum-note" id="shNote" style="margin-top:10px"></p>
-    <p class="rw-label">Diseño <small style="font-weight:500">· se desbloquean más al subir de nivel</small></p>
-    <div class="ttl-row" id="cardDesigns"></div>
     <div class="card-prev"><img id="cardPrev" alt="Vista previa de la imagen"></div>
-    <div class="sum-actions"><button class="btn btn-primary" type="button" id="cardShare">📤 Compartir</button><button class="btn btn-ghost" type="button" id="cardSave">⬇ Guardar imagen</button></div>
+    <div id="shDayBox">
+      <p class="rw-label">Día</p>
+      <div class="ttl-row sh-scroll" id="shDates"></div>
+      <div class="field sh-field"><label for="shTitleIn" class="rw-label">Título</label><input id="shTitleIn" type="text" maxlength="28" autocomplete="off" placeholder="Día de piernas"></div>
+      <p class="rw-label" id="shTopsL">Destacar</p>
+      <div class="ttl-row sh-scroll" id="shTops"></div>
+      <div class="ttl-row" id="shLadoRow" style="margin-top:8px"><button type="button" data-shlado aria-pressed="true">Peso por lado (sin barra de 20 kg)</button></div>
+      <p class="rw-label">Plantilla</p>
+      <div class="ttl-row" id="shTpls"></div>
+    </div>
+    <p class="rw-label">Fondo</p>
+    <div class="ttl-row" id="cardDesigns"></div>
+    <div class="ttl-row" id="shInkRow" style="margin-top:8px"><button type="button" data-shink="claro">Texto claro</button><button type="button" data-shink="oscuro">Texto oscuro</button><button type="button" id="shPhotoBtn">📷 Cambiar foto</button></div>
+    <input type="file" id="shPhotoIn" accept="image/*" hidden>
+    <p class="sum-note" id="shHint"></p>
+    <div class="sum-actions"><button class="btn btn-primary" type="button" id="cardShare">📤 Compartir</button><button class="btn btn-ghost" type="button" id="cardSave">⬇ Guardar imagen</button><button class="btn btn-ghost" type="button" id="cardCopy" hidden>📋 Copiar sticker</button></div>
   </div>
 </div>
 <div class="ex-sheet" id="calSheet" hidden role="dialog" aria-modal="true" aria-labelledby="calTitle">
@@ -2442,7 +2840,16 @@
     <div class="tour-actions"><button class="btn btn-ghost" type="button" data-tour="prev">Atrás</button><button class="btn btn-primary" type="button" data-tour="next">Siguiente</button></div>
   </div>
 </div>
+<div class="tour" id="authGate" hidden role="dialog" aria-modal="true" aria-label="Tu cuenta"><div class="tour-box" id="authBox" style="max-height:92vh;overflow-y:auto"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="ex-sheet" id="nwTecSheet" hidden role="dialog" aria-modal="true" aria-labelledby="nwTecTitle">
+  <div class="sheet-panel">
+    <button class="sheet-x" type="button" data-nwclose aria-label="Cerrar">✕</button>
+    <div id="nwTecBody"></div>
+  </div>
+</div>
+<button type="button" class="nw-demo" id="nwDemo" aria-haspopup="dialog">🧪 Pruebas · <b id="nwPlanTxt">Gratis</b> · <span id="nwExpTag"></span></button>
 
 <footer data-sec="inicio">
   <div class="wrap">
@@ -2450,7 +2857,407 @@
     <small>Guía orientativa. Con lesión o condición médica, consulta a tu médico antes de empezar.</small>
   </div>
 </footer>
-
 <script src="/app.js"></script>
-</body>
-</html>
+
+
+<style>
+.am-hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* Tú: cuenta y plan en un círculo */
+#nwProSec:has(#acctBody[hidden]){padding:0!important;margin:0!important;min-height:0!important;border:0!important}
+#nwProSec:has(#acctBody[hidden]) .wrap{padding-top:0!important;padding-bottom:0!important}
+.acct-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.acct-pill{flex:none;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;line-height:0}
+.acct-av{position:relative;flex:none;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font:700 1.2rem "Outfit",system-ui,sans-serif;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--line)}
+.acct-av.pro{box-shadow:0 0 0 2px var(--surface),0 0 0 4px #A78BFA}
+.acct-av.anon{background:var(--surface-2);color:var(--ink-soft)}
+.acct-av em{position:absolute;right:-4px;bottom:-4px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.7rem;background:var(--surface);border:1.5px solid #A78BFA;line-height:1}
+.acct-pill[aria-expanded="true"] .acct-av{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+#acctBody{transform-origin:top right;will-change:clip-path,opacity}
+.acct-av{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.acct-pill[aria-expanded="true"] .acct-av{transform:scale(1.08)}
+.acct-pop .acct-av{animation:acctPop .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes acctPop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1.04)}}
+@media (prefers-reduced-motion: reduce){.acct-pop .acct-av{animation:none}}
+.sx-secret{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.88rem;line-height:1.35;color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,transparent);border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+.sx-secret b{font-weight:800}
+.why-list{margin:10px 0 0;padding-left:18px;display:grid;gap:6px;font-size:.88rem;line-height:1.35}
+.why-list b{color:var(--ink)}
+.am-cuerpo{flex-wrap:wrap;gap:10px}
+.am-cuerpo .pills{display:flex;gap:8px}
+.am-cu-btn{min-height:40px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 .88rem "Outfit",system-ui,sans-serif;cursor:pointer}
+.am-cu-btn[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--surface-2))}
+.tabs.many{border-radius:22px}
+/* Inicio: calendario */
+.hm-cal .hc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hm-cal .tfl{margin-top:6px}
+.hm-cal .wk7{gap:5px;margin-top:10px}
+.hm-cal .wk7 i{height:auto;padding:6px 0;border-radius:10px;font-size:.62rem;display:flex;flex-direction:column;gap:2px;align-items:center}
+.hm-cal .wk7 i b{font-size:.9rem;font-weight:700}
+.hm-cal .hc-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px}
+.hm-cal .hc-row p{font-size:.78rem;color:var(--ink-soft);line-height:1.3}
+.hm-cal .hc-row p b{color:var(--ink)}
+.hc-go{flex:none;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 .8rem "Outfit",system-ui,sans-serif;cursor:pointer}
+/* Inicio: deporte compacto + amigos */
+.home-grid>.nw-sp-mini{min-height:0}
+.nw-sp-mini .nw-mysp{gap:6px;margin-top:10px}
+.nw-sp-mini .nw-mine-pill{width:40px;height:40px;padding:0;justify-content:center;gap:0}
+.nw-sp-mini .nw-mine-pill i{font-size:1.25rem}
+.nw-sp-mini .nw-sinfo{font-size:.78rem;margin-top:8px;line-height:1.35;flex:1}
+.nw-sp-mini .nw-spn{display:block;color:var(--ink);font-size:1.02rem;font-weight:600;margin-bottom:2px}
+.nw-sp-mini .nw-prohint{margin:0 0 4px;font-size:.72rem}
+.nw-sp-mini .nw-inl{display:inline-block;margin-top:2px}
+.nw-sp-mini .nw-change{margin-top:8px;padding:8px;font-size:.8rem;border-radius:12px}
+.hm-am{gap:0}
+.hm-am .hm-on{display:inline-flex;align-items:center;gap:5px;font-size:.66rem;font-weight:700;color:#4ADE80}
+.hm-dot{width:7px;height:7px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 3px color-mix(in srgb,#4ADE80 25%,transparent);flex:none}
+.hm-avs{display:flex;align-items:center;margin-top:10px;padding:0;border:0;background:none;cursor:pointer;color:inherit;text-align:left}
+.hm-avs .am-av{width:30px;height:30px;font-size:.72rem;margin-right:4px;position:relative}
+.hm-avs .am-av.on::after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#4ADE80;border:2px solid var(--surface)}
+.hm-avs .am-av.off{filter:grayscale(.6);opacity:.55}
+.hm-st{font-size:.72rem;color:var(--ink-soft);margin-top:6px;line-height:1.3;min-height:1.9em}
+.hm-st b{color:var(--ink);font-weight:600}
+.hm-ds{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 .72rem "Outfit",system-ui,sans-serif;cursor:pointer;text-align:left}
+.hm-ds .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-ds .am-st{font-size:.62rem;padding:1px 6px}
+.hm-dsh{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.64rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--ink-soft)}
+.hm-dsh button{background:none;border:0;padding:0;color:var(--accent-ink);font:700 .64rem "Outfit",system-ui,sans-serif;letter-spacing:.6px;text-transform:uppercase;cursor:pointer}
+.hm-go{margin-top:auto;padding-top:8px;background:none;border:0;color:var(--accent-ink);font:600 .78rem "Outfit",system-ui,sans-serif;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.am-av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;color:#14171A;font-weight:700;font-size:.8rem;flex:none;border:2px solid var(--surface)}
+.am-avs{display:flex;margin-top:8px}.am-avs .am-av{width:26px;height:26px;font-size:.68rem;margin-right:-7px}
+.am-chip{appearance:none;border:1.5px solid var(--accent);background:transparent;color:var(--accent-ink);font:600 .85rem "Outfit",sans-serif;padding:7px 14px;border-radius:99px;cursor:pointer;flex:none}
+.am-inv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px;margin-top:12px;border-radius:16px;background:color-mix(in srgb,var(--accent) 12%,var(--surface-2));border:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.am-inv .t{flex:1;min-width:150px;display:flex;flex-direction:column}.am-inv small{color:var(--ink-soft)}.am-inv-b{display:flex;gap:8px;align-items:center}
+.am-ds{appearance:none;width:100%;text-align:left;font:inherit;color:inherit;display:flex;gap:12px;align-items:flex-start;padding:14px;margin-top:10px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer}
+.am-ds:hover{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
+.am-ds .t{flex:1;min-width:0;display:flex;flex-direction:column}.am-ds small{color:var(--ink-soft)}
+.am-ds-ic{font-size:1.5rem;line-height:1.2}
+.am-ds-n{text-align:right;display:flex;flex-direction:column;flex:none}.am-ds-n b{font-family:"Oswald",sans-serif;font-weight:600;font-size:1.6rem;line-height:1;color:var(--accent-ink)}
+.am-bar{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.am-bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.am-done{margin-top:12px}.am-done summary{cursor:pointer;color:var(--ink-soft);font-size:.9rem;padding:6px 0}
+.am-pick{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);margin-top:8px;cursor:pointer;background:var(--surface-2)}
+.am-pick .t{flex:1;display:flex;flex-direction:column;min-width:0}.am-pick small{color:var(--ink-soft)}
+.am-pick:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface-2))}
+.am-pick input{width:20px;height:20px;accent-color:var(--accent);flex:none}
+.am-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.am-tile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:12px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface-2);cursor:pointer}
+.am-tile input{position:absolute;opacity:0;pointer-events:none}.am-tile span{font-size:1.4rem}.am-tile b{font-size:.85rem;line-height:1.2}.am-tile small{color:var(--ink-soft);font-size:.75rem}
+.am-tile:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface-2))}
+.am-tile:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.am-search{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);margin-top:6px}
+.am-ds-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.am-st{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap;flex:none}
+.am-st.w{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-ink)}.am-st.l{background:color-mix(in srgb,#F87171 22%,transparent);color:#FCA5A5}
+.am-vs{display:flex;align-items:center;gap:8px;margin-top:10px}.am-vs .am-av{width:26px;height:26px;font-size:.68rem}
+.am-vs b{font-family:"Oswald",sans-serif;font-weight:600;font-size:1.05rem;min-width:30px;text-align:center;white-space:nowrap}
+.am-split{flex:1;display:block;height:8px;border-radius:99px;background:color-mix(in srgb,#F87171 55%,var(--line));overflow:hidden}.am-split i{display:block;height:100%;background:var(--accent)}
+.am-off{opacity:.6;cursor:not-allowed}.am-off small{color:#FCD34D}
+.ds-vis{margin:12px 0 8px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.ds-lbl{font-weight:600;font-size:.92rem;margin-bottom:8px}
+.ds-map{display:block;width:100%;height:auto;border-radius:12px}
+.ds-km{font:600 8px "Outfit",system-ui,sans-serif;fill:#9AA4AD;text-anchor:middle}
+.ds-flag{font-size:16px;text-anchor:middle}
+.ds-replay{flex:none;font:600 .75rem "Outfit",system-ui,sans-serif;padding:5px 11px;border-radius:99px;border:1.5px solid var(--accent);background:transparent;color:var(--accent-ink);cursor:pointer}
+.ds-run circle{animation:dsBob .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes dsBob{to{transform:translateY(-2.5px) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.ds-run circle{animation:none}}
+.ds-mkt{font:700 8.5px "Outfit",system-ui,sans-serif;fill:#14171A;text-anchor:middle}
+.ds-cap{margin-top:8px;font-size:.85rem;color:var(--ink-soft);line-height:1.45}.ds-cap b{color:var(--ink)}
+.ds-leg{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:.75rem;color:var(--ink-soft);margin-top:8px}
+.ds-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ds-leg i.l3{background:var(--accent)}.ds-leg i.l2{background:color-mix(in srgb,var(--accent) 70%,#111)}.ds-leg i.l1{background:color-mix(in srgb,var(--accent) 40%,#111)}.ds-leg i.up{background:#EF4444}
+.bdy{position:relative;width:100%;max-width:150px;margin:0 auto}.bdy img{display:block;width:100%;height:100%}
+.bdy-m{position:absolute;inset:0;background:var(--accent);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.bdy-m.l1{opacity:.4}.bdy-m.l2{opacity:.7}.bdy-m.up{background:#EF4444}
+.rk-board{margin:12px 0 4px;padding:14px 10px 12px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.rk-top{display:flex;align-items:flex-start;justify-content:space-around;gap:2px;margin-top:24px}
+.rk-p{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.rk-p b{font-size:.76rem;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-ring{position:relative;display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;padding:4px;flex:none}
+.rk-ring>.am-av{width:100%;height:100%;font-size:1.05rem;border:3px solid var(--surface)}
+.rk-emb{position:absolute;top:-16px;left:50%;transform:translateX(-50%);line-height:0}
+.rk-vs{align-self:center;font:italic 800 1.3rem "Oswald",sans-serif;color:var(--ink-soft);transform:skewX(-10deg);margin-top:4px;padding:0 2px}
+.rk-bods{display:grid;gap:6px;margin-top:16px;align-items:end}
+.rk-col{text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center}
+.rk-nm{font-weight:700;font-size:.85rem;margin:6px 0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk-bdy{max-width:120px}
+.rk-m{background:linear-gradient(160deg,var(--a) 0%,var(--b) 28%,var(--c) 50%,var(--b) 70%,var(--a) 100%)}
+.rk-m.dim{opacity:.3}
+.rk-tag{display:inline-block;margin-top:6px;font:800 .7rem/1 "Outfit",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.rk-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 0;margin-top:16px;padding:12px 4px;border-radius:16px;border:1px solid var(--line)}
+.rk-leg span{width:20%;display:flex;flex-direction:column;align-items:center;gap:2px}
+.rk-leg small{font:800 .56rem/1.1 "Outfit",system-ui,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.rk-how summary{cursor:pointer;font-weight:600;font-size:.85rem;color:var(--accent-ink);margin-top:12px}
+.rk-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.rk-row .t{flex:1;min-width:0;display:flex;flex-direction:column;font-size:.85rem}.rk-row small{color:var(--ink-soft);font-size:.74rem}.rk-row .k{font-size:.72rem;color:var(--ink-soft);text-align:right;max-width:44%}
+.rk-duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:center;margin-top:26px}
+.ds-lblrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ds-tg{display:flex;gap:2px;padding:3px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
+.ds-tg button{font:600 .75rem "Outfit",system-ui,sans-serif;border:0;background:transparent;color:var(--ink-soft);padding:5px 10px;border-radius:99px;cursor:pointer}
+.ds-tg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.ds-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;align-items:end}.ds-per{text-align:center;min-width:0}
+.ds-pn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font-size:.85rem}.ds-pn .am-av{width:22px;height:22px;font-size:.55rem}
+.ds-up{display:inline-block;margin-top:4px;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--surface);color:var(--ink-soft)}.ds-up.on{background:rgba(239,68,68,.18);color:#FCA5A5}
+.ds-wk{display:grid;gap:4px;align-items:center}
+.ds-wk .am-av{width:26px;height:26px;font-size:.6rem}
+.ds-h{font-size:.62rem;color:var(--ink-soft);text-align:center;line-height:1.2}
+.ds-c{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:.72rem;font-weight:700;background:var(--surface);border:1px solid var(--line);color:var(--on-accent)}
+.ds-c.on{background:var(--accent);border-color:var(--accent)}.ds-c.fut{border-style:dashed;opacity:.55}.ds-c.today{box-shadow:0 0 0 2px var(--ink-soft)}
+.ds-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.ds-tot div{background:var(--surface);border-radius:12px;padding:8px 4px;text-align:center;font-size:.72rem;color:var(--ink-soft)}
+.ds-tot b{display:block;font-family:"Oswald",sans-serif;font-size:1.25rem;color:var(--ink)}
+
+/* ---------- Fondos de la app ---------- */
+:root{--accent-ink:var(--accent)}
+html[data-tone="light"]{--accent-ink:color-mix(in srgb,var(--accent) 52%,#000)}
+:root[data-bg="noche"]:not([data-x]):not([data-y]){--blush:#0F172A;--surface:#1E293B;--surface-2:#253349;--petal:#2E3D55;--rose:#3B4C66;--line:#4B5D78;--ink:#E2E8F0;--ink-soft:#94A3B8;--dark-grad:linear-gradient(160deg,#27385A 0%,#0F172A 100%)}
+:root[data-bg="bosque"]:not([data-x]):not([data-y]){--blush:#0F1A14;--surface:#17241C;--surface-2:#1E2E24;--petal:#26392D;--rose:#31473A;--line:#43604D;--ink:#E7F0EA;--ink-soft:#9BB3A3;--dark-grad:linear-gradient(160deg,#25402F 0%,#0F1A14 100%)}
+:root[data-bg="claro"]:not([data-x]):not([data-y]){--blush:#F2F4F7;--surface:#FFFFFF;--surface-2:#EDF0F3;--petal:#DCE2E8;--rose:#C9D1D9;--line:#8C97A3;--ink:#14171A;--ink-soft:#56616B}
+:root[data-bg="celeste"]:not([data-x]):not([data-y]){--blush:#E3F2FC;--surface:#FFFFFF;--surface-2:#EDF6FD;--petal:#D0E6F5;--rose:#B9D7EC;--line:#7B9FB8;--ink:#0F2233;--ink-soft:#466177}
+:root[data-bg="lavanda"]:not([data-x]):not([data-y]){--blush:#F1EEFB;--surface:#FFFFFF;--surface-2:#F4F1FD;--petal:#E2DCF5;--rose:#CFC6EE;--line:#968BC4;--ink:#1E1838;--ink-soft:#5B5380}
+:root[data-bg="menta"]:not([data-x]):not([data-y]){--blush:#E4F5EB;--surface:#FFFFFF;--surface-2:#EEF9F2;--petal:#D2ECDD;--rose:#BCE0CA;--line:#7DA88F;--ink:#10261A;--ink-soft:#47634F}
+:root[data-bg="pistacho"]:not([data-x]):not([data-y]){--blush:#DCEDBE;--surface:#FBFEF3;--surface-2:#EBF5D7;--petal:#D2E7AC;--rose:#C1DB92;--line:#88A06A;--ink:#1D2611;--ink-soft:#56643F}
+:root[data-bg="arena"]:not([data-x]):not([data-y]){--blush:#F6F0E6;--surface:#FFFDF8;--surface-2:#F2EADD;--petal:#E5D9C6;--rose:#D7C6AD;--line:#A48F72;--ink:#2A2118;--ink-soft:#6A5B48}
+html[data-tone="light"]:not([data-x]):not([data-y]){color-scheme:light;--fuchsia:var(--accent-ink);--fuchsia-deep:var(--accent-ink);--gold:var(--accent-ink);--shadow:0 10px 28px -14px rgba(15,23,42,.22);--shadow-sm:0 4px 14px -8px rgba(15,23,42,.2)}
+html[data-tone="light"] .nav-btn.nav-home:not([aria-current="page"]) span{background:var(--surface-2);border-color:var(--line)}
+html[data-tone="light"] .nav-btn.nav-home span{border-color:var(--surface)}
+html[data-tone="light"] .bottom-nav{box-shadow:0 -8px 24px -16px rgba(15,23,42,.25)}
+html[data-tone="light"] .nw-sport small.p,html[data-tone="light"] .nw-prohint,html[data-tone="light"] .nw-prohint b,html[data-tone="light"] .nw-pnote,html[data-tone="light"] .nw-cmp td.p{color:#5B4BD6}
+html[data-tone="light"] .u-st.ok,html[data-tone="light"] .tip-card li b.ok{color:#15803D}
+html[data-tone="light"] .tip-card li b.warn{color:#A16207}
+html[data-tone="light"] .u-st.bad,html[data-tone="light"] .tip-card li b.bad,html[data-tone="light"] .nw-goalnote.err,html[data-tone="light"] .nw-wk-err,html[data-tone="light"] .ds-up.on,html[data-tone="light"] .am-st.l,html[data-tone="light"] #ctaErr,html[data-tone="light"] #ctaBorrar{color:#B91C1C!important}
+html[data-tone="light"] .am-off small{color:#92400E}
+html[data-tone="light"] .tfl b{color:#D97706} html[data-tone="light"] .tfl span{color:#92400E}
+html[data-tone="light"] .pw-meter[data-n="0"] .pw-txt b{color:#B91C1C} html[data-tone="light"] .pw-meter[data-n="1"] .pw-txt b{color:#A16207} html[data-tone="light"] .pw-meter[data-n="2"] .pw-txt b,html[data-tone="light"] .pw-meter[data-n="3"] .pw-txt b{color:#15803D}
+html[data-tone="light"] .preview-flag,html[data-tone="light"] .hero-share{color:var(--accent-ink)}
+html[data-tone="light"] .day-head .chip,html[data-tone="light"] .today-card .chip{color:#fff}
+.bg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.bg-opt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:600 .78rem "Outfit",system-ui,sans-serif;cursor:pointer}
+.bg-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.bg-sw{position:relative;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(128,128,128,.45)}
+.bg-sw i{position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid var(--surface-2)}
+  .level-block { padding-top: 18px !important; }
+  .level-card { display: flex; align-items: center; gap: 16px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+  .level-badge { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.9rem; background: var(--gold-grad); box-shadow: 0 6px 18px -6px rgba(132,204,22,.55); }
+  .level-badge.pop { animation: pop .6s ease; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.25) rotate(-8deg); } 100% { transform: scale(1); } }
+  .level-info { flex: 1; min-width: 0; }
+  .level-num { font-size: .85rem; color: var(--ink-soft); }
+
+  /* Barra de XP con efecto shimmer */
+  .xp-bar { position: relative; margin-top: 10px; height: 10px; border-radius: 999px; background: var(--petal); overflow: hidden; }
+  .xp-bar i { position: relative; display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #D9F99D); border-radius: 999px; transition: width .6s cubic-bezier(.3,.7,.3,1); overflow: hidden; }
+  .xp-bar i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); animation: shimmer 2.2s infinite; }
+  @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+  /* Tarjeta mini */
+  .level-mini { margin-top: 14px; padding: 10px 12px; gap: 10px; border-radius: 14px; box-shadow: none; background: color-mix(in srgb, var(--surface) 85%, transparent); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, border-color .2s; }
+  .level-mini:active { transform: scale(.98); }
+  .level-mini .level-badge { width: 38px; height: 38px; font-size: 1.15rem; box-shadow: 0 2px 8px -2px rgba(0,0,0,.2); }
+  .level-mini .lv-line { font-size: .8rem; color: var(--ink-soft); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .level-mini .lv-line b { color: var(--ink); font-weight: 600; }
+  .level-mini .level-num { font-size: .78rem; }
+  .level-mini .xp-bar { margin-top: 5px; height: 6px; }
+  .level-mini .xp-text { margin: 0; font-size: .72rem; font-weight: 600; color: var(--ink-soft); }
+  .level-mini .lv-hint { display: block; margin-top: 4px; font-size: .66rem; color: var(--accent-ink); font-weight: 600; }
+  .lv-right { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .streak-chip { font-size: .68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--petal); white-space: nowrap; }
+  .streak-chip.hot { background: linear-gradient(135deg, #F97316, #EF4444); color: #fff; border-color: transparent; }
+
+  /* Resumen en el modal */
+  .lv-sum { display: flex; gap: 14px; align-items: center; margin-top: 10px; padding: 14px; border-radius: 16px; background: var(--surface-2); }
+  .lv-sum .lv-b { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; background: var(--gold-grad); box-shadow: 0 4px 14px -4px rgba(0,0,0,.25); }
+  .lv-sum small { display: block; font-size: .76rem; color: var(--ink-soft); }
+  .lv-sum b { display: block; font-size: 1.15rem; }
+  .lv-sum .xp-bar { margin-top: 8px; height: 8px; }
+  .lv-sum p { margin-top: 5px; font-size: .76rem; color: var(--ink-soft); }
+
+  /* Desglose de XP */
+  .xp-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .xp-pill { flex: 1; min-width: 88px; background: var(--surface-2); border: 1px solid var(--petal); border-radius: 10px; padding: 6px 8px; text-align: center; font-size: .72rem; color: var(--ink-soft); }
+  .xp-pill b { display: block; font-size: .88rem; color: var(--ink); }
+  .lv-how { margin-top: 10px; font-size: .78rem; color: var(--ink-soft); line-height: 1.35; }
+  .lv-how b { color: var(--ink); }
+
+  /* Tarjeta de racha semanal y escudos */
+  .streak-card { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--petal); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .streak-card.hot { border-color: color-mix(in srgb, #F97316 55%, transparent); background: color-mix(in srgb, #F97316 10%, var(--surface-2)); }
+  .streak-main { min-width: 0; }
+  .streak-main b { display: block; font-size: .92rem; color: var(--ink); }
+  .streak-main small { display: block; margin-top: 2px; font-size: .74rem; color: var(--ink-soft); line-height: 1.3; }
+  .streak-meta { display: flex; align-items: center; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
+  .streak-dots { display: flex; gap: 5px; }
+  .streak-dot { width: 18px; height: 6px; border-radius: 999px; background: var(--petal); }
+  .streak-dot.on { background: #F97316; }
+  .shields { display: inline-flex; align-items: center; gap: 3px; font-size: .78rem; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--petal); }
+  .shields i { font-style: normal; opacity: .25; filter: grayscale(1); }
+  .shields i.on { opacity: 1; filter: none; }
+  .streak-mult { flex: none; padding: 6px 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--petal); text-align: center; }
+  .streak-mult strong { display: block; font-size: 1.05rem; color: #F97316; line-height: 1.1; }
+  .streak-mult span { font-size: .64rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+
+  /* Tarjetas internas */
+  .rw-card { margin-top: 14px; background: var(--surface); border-radius: var(--radius-lg); padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+  #levelSheet .rw-card { box-shadow: none; }
+  .rw-card h3 { margin: 0; font-size: 1.02rem; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .rw-card h3 small { font-weight: 500; font-size: .8rem; color: var(--ink-soft); }
+  .rw-label { margin: 14px 0 8px; font-size: .82rem; font-weight: 600; color: var(--ink-soft); }
+  .rw-label small { font-weight: 400; opacity: .8; }
+
+  /* Filtros de chapitas */
+  .pin-filters { display: flex; gap: 6px; margin-top: 10px; }
+  .pf-btn { flex: 1; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--petal); background: var(--surface-2); color: var(--ink-soft); font-size: .74rem; font-weight: 600; cursor: pointer; }
+  .pf-btn.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+  /* Chapitas y Rarezas */
+  .pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 14px 10px; margin-top: 14px; justify-items: center; }
+  .pin { width: 56px; height: 56px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; position: relative; display: grid; place-items: center; font-size: 1.55rem; -webkit-tap-highlight-color: transparent;
+    background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.75), transparent 40%), var(--pc, #65A30D);
+    box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), inset 0 0 0 3px rgba(255,255,255,.35), 0 0 0 2.5px var(--rc, var(--gold)), 0 6px 12px -4px rgba(0,0,0,.3); transition: transform .15s; }
+  .pin:active { transform: scale(.92); }
+  .pin::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.5); }
+  .pin:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+  .pin[data-r="comun"] { --rc: #94A3B8; }
+  .pin[data-r="rara"] { --rc: #38BDF8; }
+  .pin[data-r="epica"] { --rc: #C084FC; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 0 0 2.5px #C084FC, 0 0 12px rgba(192,132,252,.5); }
+  .pin[data-r="legendaria"] { --rc: #FACC15; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 0 0 3px #FACC15, 0 0 16px rgba(250,204,21,.65); animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+  .pin.locked { background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--petal); font-size: 1.05rem; color: var(--ink-soft); animation: none; }
+  .pin.locked::after { border-color: var(--petal); }
+  .pin-hint { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: .82rem; color: var(--ink-soft); text-align: center; line-height: 1.35; }
+  .pin-hint b { color: var(--ink); }
+  .pins-more { display: block; margin: 10px auto 0; }
+
+  /* Avatares y Títulos equipables */
+  .rw-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .acc-btn { position: relative; width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid transparent; cursor: pointer; display: grid; place-items: center; font-size: 1.35rem; background: var(--surface-2); padding: 0; -webkit-tap-highlight-color: transparent; transition: transform .15s; }
+  .acc-btn[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); transform: scale(1.06); }
+  .acc-btn:disabled { cursor: not-allowed; filter: grayscale(1); opacity: .45; }
+  .acc-btn .lock { position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%); font-size: .58rem; font-weight: 700; padding: 1px 5px; border-radius: 99px; background: var(--surface); color: var(--ink-soft); border: 1px solid var(--petal); white-space: nowrap; }
+
+  .ttl-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ttl-btn { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--petal); background: var(--surface-2); color: var(--ink); font-size: .78rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; -webkit-tap-highlight-color: transparent; }
+  .ttl-btn[aria-pressed="true"] { background: var(--gold-grad); color: #14171A; border-color: var(--gold); }
+  .ttl-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ttl-btn small { font-size: .65rem; opacity: .75; }
+
+  /* Frase */
+  .phrase { margin-top: 6px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--surface-2); font-family: "Oswald", "Arial Narrow", sans-serif; font-size: 1.08rem; line-height: 1.35; border-left: 3px solid var(--gold); }
+  .phrase-meta { margin-top: 6px; font-size: .76rem; color: var(--ink-soft); }
+
+  /* Toast y Confeti */
+  .toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 24px); opacity: 0; pointer-events: none; background: #14171A; color: #fff; padding: 12px 20px; border-radius: 999px; font-weight: 600; font-size: .88rem; border: 1.5px solid #D9F99D; box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); z-index: 40; transition: opacity .25s, transform .25s; max-width: calc(100% - 32px); text-align: center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .confetti-box { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+  .cf { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: fall 1.8s ease-out forwards; }
+  @keyframes fall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(540deg); opacity: 0; } }
+
+  /* Movimiento reducido: sin brillos, shimmer ni confeti */
+  @media (prefers-reduced-motion: reduce) {
+    .xp-bar i { transition: none; }
+    .xp-bar i::after, .pin[data-r="legendaria"], .level-badge.pop { animation: none; }
+    .cf { display: none; }
+  }
+
+  /* Perfiles públicos (3.1) */
+  .pp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
+  .pp-t small { color: var(--ink-soft); }
+  .pp-row { width: 100%; font: inherit; color: inherit; text-align: left; }
+  .pp-row .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .pp-row .t small { color: var(--ink-soft); font-size: .78rem; }
+  .pp-mini { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 1.2rem; background: var(--gold-grad); }
+  .pp-go { color: var(--ink-soft); font-size: 1.2rem; }
+  .pp { text-align: center; }
+  .pp-av { width: 88px; height: 88px; margin: 6px auto 0; border-radius: 50%; display: grid; place-items: center; font-size: 2.7rem; background: var(--gold-grad); box-shadow: 0 8px 24px -10px rgba(132,204,22,.6); }
+  .pp .sim-h { margin-top: 10px; padding: 0; text-align: center; }
+  .pp-handle { font-size: .85rem; color: var(--ink-soft); }
+  .pp-ttl { display: inline-block; margin-top: 8px; padding: 4px 12px; border-radius: 999px; background: var(--gold-grad); color: #14200A; font-size: .8rem; font-weight: 700; }
+  .pp-lv { max-width: 300px; margin: 14px auto 0; text-align: left; }
+  .pp-lv small { font-size: .78rem; color: var(--ink-soft); }
+  .pp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .pp-stats div { background: var(--surface-2); border: 1px solid var(--petal); border-radius: 12px; padding: 8px 6px; }
+  .pp-stats b { display: block; font-size: 1.05rem; }
+  .pp-stats span { font-size: .72rem; color: var(--ink-soft); }
+  .pp-acc { margin-top: 14px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .pp-ok { font-weight: 700; font-size: .9rem; }
+  .pp-pins-h { margin-top: 18px; text-align: left; font-size: .9rem; font-weight: 700; }
+  .pp-pins-h small { font-weight: 500; color: var(--ink-soft); }
+
+  /* ---------- Avatares ilustrados (3.1) ---------- */
+  .av-img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .level-badge:has(.av-img), .lv-b:has(.av-img), .pp-av:has(.av-img), .pp-mini:has(.av-img) { background: none; padding: 0; }
+  .acc-btn.acc-img { padding: 0; background: none; }
+  .acc-btn.acc-img .av-img { width: 100%; height: 100%; }
+  .acc-btn .lock.dic { background: #B91C1C; color: #FFF7ED; border-color: #B91C1C; }
+  .acc-btn.acc-dic { box-shadow: 0 0 0 2px #F4C95D55; }
+
+  /* ---------- Diseño de diciembre 2026 (se apaga solo el 1 de enero 2027) ---------- */
+  .nw-snow, .nw-dic-tag { display: none; }
+  .nw-dic .hero {
+    --ink: #FFF8EC; --ink-soft: #D8CDBB;
+    background:
+      radial-gradient(70% 55% at 100% 0%, rgba(185,28,28,.55) 0%, transparent 70%),
+      radial-gradient(80% 60% at 0% 100%, rgba(21,128,61,.5) 0%, transparent 70%),
+      linear-gradient(180deg, #0B1A14 0%, #13241B 100%);
+  }
+  .nw-dic .hero h1 em { color: #F4C95D; }
+  .nw-dic .hero::after {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #EF4444 0 14px, transparent 14px 26px, #F4C95D 26px 40px, transparent 40px 52px, #22C55E 52px 66px, transparent 66px 78px);
+    filter: drop-shadow(0 0 6px rgba(244,201,93,.7));
+    animation: nwLuces 2.4s steps(2) infinite;
+  }
+  @keyframes nwLuces { 50% { filter: drop-shadow(0 0 2px rgba(244,201,93,.3)); opacity: .75; } }
+  .nw-dic .nw-snow {
+    display: block; position: absolute; inset: 0; pointer-events: none; opacity: .75;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%),
+      radial-gradient(3px 3px at 90px 140px, #fff 50%, transparent 51%),
+      radial-gradient(2px 2px at 160px 80px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 230px 190px, #fff 50%, transparent 51%),
+      radial-gradient(2.5px 2.5px at 60px 210px, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 200px 20px, #fff 50%, transparent 51%);
+    background-size: 260px 240px;
+    animation: nwNieve 14s linear infinite;
+  }
+  @keyframes nwNieve { to { background-position: 40px 240px; } }
+  @media (prefers-reduced-motion: reduce) { .nw-dic .nw-snow, .nw-dic .hero::after { animation: none; } }
+  .nw-dic .level-badge { box-shadow: 0 0 0 2px #0B1A14, 0 0 0 4px #F4C95D, 0 6px 18px -6px rgba(239,68,68,.6); }
+  .nw-dic .nw-dic-tag {
+    display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin: 4px 0 18px; padding: 10px 14px 10px 10px;
+    border-radius: 18px; border: 1px solid rgba(244,201,93,.45); cursor: pointer; text-align: left;
+    background: linear-gradient(135deg, rgba(185,28,28,.35), rgba(21,128,61,.3)); color: #FFF8EC;
+    font: 400 .82rem/1.35 "Outfit", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  }
+  .nw-dic .nw-dic-tag[hidden] { display: none; }
+  .nw-dic-tag img { width: 48px; height: 48px; border-radius: 50%; flex: none; }
+  .nw-dic-tag b { display: block; font: 600 .95rem/1.2 "Oswald", "Arial Narrow", sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #F4C95D; margin-bottom: 2px; }
+  .nw-dic .hero .wrap { position: relative; z-index: 1; }
+
+  /* ---------- Selector de avatar ---------- */
+  .avp-btn { position: relative; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent; }
+  .avp-pen { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: .6rem; font-style: normal; background: var(--surface); border: 1.5px solid var(--line); }
+  .level-mini .avp-pen { width: 16px; height: 16px; font-size: .5rem; right: -4px; bottom: -4px; }
+  .avp-me { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 1.6rem; background: var(--gold-grad); margin-right: 12px; }
+  .avp-me:has(.av-img) { background: none; }
+  .avp-cur { display: flex; align-items: center; gap: 14px; padding: 12px; margin: 14px 0 16px; border-radius: 18px; background: var(--surface-2); }
+  .avp-big { width: 72px; height: 72px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 2.2rem; background: var(--gold-grad); }
+  .avp-big:has(.av-img) { background: none; }
+  .avp-cur small { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+  .avp-cur b { font-size: 1.15rem; }
+  .avp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
+  .avp { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; padding: 0; -webkit-tap-highlight-color: transparent; }
+  .avp-c { position: relative; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 1.9rem; background: var(--surface-2); border: 2.5px solid transparent; }
+  .avp-c:has(.av-img) { background: none; }
+  .avp[aria-pressed="true"] .avp-c { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
+  .avp.dic .avp-c { box-shadow: 0 0 0 2px #F4C95D88; }
+  .avp[aria-pressed="true"].dic .avp-c { box-shadow: 0 0 0 3px #F4C95D; }
+  .avp small { font-size: .72rem; color: var(--ink-soft); text-align: center; line-height: 1.2; }
+  .avp:disabled { cursor: not-allowed; }
+  .avp-e { display: contents; font-weight: 400; }
+  .avp:disabled .avp-e .av-img { filter: grayscale(1); opacity: .35; }
+  .avp:disabled .avp-c { color: transparent; text-shadow: 0 0 0 color-mix(in srgb, var(--ink) 25%, transparent); }
+  .avp:disabled .avp-c i { text-shadow: none; color: var(--ink); }
+  .avp-c i { position: absolute; font-style: normal; font-size: 1.1rem; }
+</style>
+
+</body></html>

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Newen · Beta N°2 (versión hombre) con avisos push en Netlify",
+  "description": "Newen · Beta N°3.1 con cuentas (Supabase), amigos y avisos push en Netlify",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "vapid": "web-push generate-vapid-keys"
