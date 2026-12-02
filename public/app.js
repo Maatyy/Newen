@@ -590,13 +590,13 @@ function pickEx(slot,ctx,used,rot){
 function fmtEx(c,slot,i,g,tired){
   const comp=COMPOUND.includes(slot), core=/^core/.test(slot)||(slot==='safe'&&!/rotación externa/i.test(c[0])), n=c[0];
   let sets=g.exp==='nunca'?2:3;
-  if(comp&&i<2&&g.goals.includes('gluteos')&&g.exp!=='nunca'&&g.ptime>=45) sets=4;
+  if(comp&&i<2&&(g.goals.includes('gluteos')||g.goals.includes('gluteo'))&&g.exp!=='nunca'&&g.ptime>=45) sets=4;
   if(tired&&!(comp&&i<2)) sets=Math.max(2,sets-1);
   if(g.parq.length) sets=Math.min(sets,3);
   const uni=/zancada|búlgara|step-up|a una pierna/i.test(n)?' c/pierna':/remo con mancuerna|curl femoral con banda|pallof|perro de caza|plancha lateral|bicho/i.test(n)?' c/lado':'';
   let reps;
   if(core) reps=/^Plancha$/.test(n)?(g.exp==='nunca'?'20–30 s':'30–45 s'):/plancha lateral/i.test(n)?'20–30 s':/bicho|perro|pallof/i.test(n)?'8–10':'8–12';
-  else if(comp) reps=(i===0&&g.exp==='si'&&g.goals.includes('gluteos'))?'6–10':/zancada|búlgara|step-up/i.test(n)?'8–10':'8–12';
+  else if(comp) reps=(i===0&&g.exp==='si'&&(g.goals.includes('gluteos')||g.goals.includes('gluteo')))?'6–10':/zancada|búlgara|step-up/i.test(n)?'8–10':'8–12';
   else reps=/talones/i.test(n)||g.goals.includes('bajar')?'12–15':'10–15';
   const rest=core?'45 s':comp?((i===0&&g.exp==='si')?'2 min':'90 s'):'60 s';
   return [n,sets+' × '+reps+uni,c[1],rest];
@@ -620,6 +620,7 @@ function buildGym(g){
       let slots=TPL[tk][1].slice(); const legDay=/^l/.test(tk);
       if(g.goals.includes('tonificar')&&!legDay){ slots=slots.filter(s=>s!=='bi'&&s!=='tri'); slots.splice(Math.min(3,slots.length),0,'tri','bi'); }
       if(g.goals.includes('cintura')&&!slots.slice(0,nEx).includes('core2')) slots.splice(Math.min(nEx-1,slots.length),0,'core2');
+      if(g.goals.includes('gluteo')&&(legDay||/^f/.test(tk))){ slots=slots.filter(s=>s!=='glute'); slots.splice(legDay?0:1,0,'glute'); }
       const used=new Set(), ex=[];
       for(const s of slots){ if(ex.length>=nEx) break; const c=pickEx(s,{where,pain:g.pain,lvl},used,rot); if(!c) continue; used.add(c[0]); ex.push(fmtEx(c,c.fb?'safe':s,ex.length,g,tired)); }
       if(g.age>=65) ex.push(['Equilibrio en un pie','2 × 30 s c/pierna','Cerca de una pared por si pierdes el equilibrio.','30 s']);
@@ -632,7 +633,7 @@ function buildGym(g){
     '<b>Tiempo:</b> '+tTxt+' → '+nEx+' ejercicios por sesión.',
     '<b>Experiencia:</b> '+({nunca:'empiezas con 2 series y ejercicios simples.',poco:'3 series y ejercicios conocidos.',si:lvl>=2?'3 a 4 series y ejercicios con barra.':'3 series; la barra llega cuando lleves más de 6 meses.'}[g.exp]||''),
     '<b>Dónde:</b> '+where+(g.loc!=='gym'?(g.equip.length?' con '+g.equip.map(x=>x==='db'?'mancuernas':'bandas').join(' y ')+'.':' sin equipo.'):'.')];
-  const gl=[]; if(g.goals.includes('gluteos')) gl.push(g.exp!=='nunca'&&g.ptime>=45?'más series en los primeros ejercicios para ganar músculo':'subes de peso cada vez que completas el rango, para ganar músculo'); if(g.goals.includes('bajar')) gl.push('repeticiones un poco más altas'+(cardio?' y cardio al final':'')); if(g.goals.includes('energia')&&cardio&&!g.goals.includes('bajar')) gl.push('cardio suave al final'); if(g.goals.includes('cintura')) gl.push('un ejercicio de core extra'); if(g.goals.includes('tonificar')) gl.push('bíceps y tríceps antes en la sesión');
+  const gl=[]; if(g.goals.includes('gluteos')) gl.push(g.exp!=='nunca'&&g.ptime>=45?'más series en los primeros ejercicios para ganar músculo':'subes de peso cada vez que completas el rango, para ganar músculo'); if(g.goals.includes('bajar')) gl.push('repeticiones un poco más altas'+(cardio?' y cardio al final':'')); if(g.goals.includes('energia')&&cardio&&!g.goals.includes('bajar')) gl.push('cardio suave al final'); if(g.goals.includes('gluteo')) gl.push('hip thrust o puente de glúteo al inicio de tus días de pierna'); if(g.goals.includes('cintura')) gl.push('un ejercicio de core extra'); if(g.goals.includes('tonificar')) gl.push('bíceps y tríceps antes en la sesión');
   if(gl.length) why.push('<b>Objetivos:</b> '+gl.join(', ')+'.');
   if(g.pain.length) why.push('<b>Molestias:</b> cambiamos los ejercicios que cargan tu '+g.pain.map(p=>PAIN_TXT[p]).join(' y ')+'.');
   if(tired) why.push('<b>Sueño y estrés:</b> una serie menos en los ejercicios secundarios.');
@@ -1186,13 +1187,35 @@ const DEMO={sex:'h',gen:'hombre',loc:'gym',name:'Diego',age:31,weight:82,height:
   meas:[{f:diasAtras(13),w:83.4,c:92},{f:diasAtras(6),w:82.6,c:91},{f:diasAtras(0),w:82,c:90}],demo:true};
 function pfLoad(){ try{ const x=JSON.parse(localStorage.getItem(PF_KEY)); if(x&&x.name!==undefined) return x; if(localStorage.getItem(DEMO_OFF)) return null; }catch(e){} return MODO_PREVIEW?JSON.parse(JSON.stringify(DEMO)):null; }
 function pfSave(){ try{ localStorage.setItem(PF_KEY,JSON.stringify(S.user)); }catch(e){} }
-const GOALS_TXT={bajar:'Bajar de peso',gluteos:'Ganar músculo',cintura:'Abdomen marcado',tonificar:'Brazos y pecho',energia:'Más energía',nose:'Probar'};
+const GOALS_TXT={bajar:'Bajar de peso',gluteos:'Ganar músculo',cintura:'Abdomen marcado',tonificar:'Brazos y pecho',energia:'Más energía',nose:'Probar',gluteo:'Glúteos más grandes'};
+const GOALS_TXT_M={cintura:'Menos cintura',tonificar:'Brazos firmes'};
+const goalName=(g,u)=>(((u||S.user||{}).sex==='m'&&GOALS_TXT_M[g])||GOALS_TXT[g]||g);
+/* Objetivos según sexo (los valores mueven la rutina; solo cambian los textos y "glúteos") */
+const GOAL_SET={
+  h:[['bajar','🔥','Bajar de peso','Perder grasa'],['gluteos','💪','Ganar músculo','Más volumen y fuerza'],['cintura','🎯','Abdomen marcado','Core fuerte y firme'],['tonificar','🦾','Brazos y pecho','Más tren superior'],['energia','🔋','Más energía','Sentirme mejor'],['nose','🤔','Todavía no sé','Quiero probar']],
+  m:[['gluteo','🍑','Glúteos más grandes','Levantar y dar forma'],['cintura','⏳','Menos cintura','Abdomen y cintura firmes'],['bajar','🔥','Bajar de peso','Perder grasa'],['tonificar','💪','Brazos firmes','Tonificar brazos y espalda'],['energia','🔋','Más energía','Sentirme mejor'],['nose','🤔','Todavía no sé','Quiero probar']]
+};
+const GOAL_MAX=3;
+function goalCount(){ const box=$('#goalsBox'); if(!box) return; const all=$$('#goalsBox input[name="goal"]'), n=all.filter(x=>x.checked).length;
+  all.forEach(x=>{ x.disabled=!x.checked&&n>=GOAL_MAX; });
+  const c=$('#goalCount'); if(c){ c.textContent=n>=GOAL_MAX?'Listo: elegiste 3 de 3. Para cambiar uno, primero desmarca otro.':'Elige hasta 3 · '+n+' de 3'; c.classList.toggle('full',n>=GOAL_MAX); } }
+function renderGoals(sex,keep){ const box=$('#goalsBox'); if(!box) return;
+  const prev=keep||$$('#goalsBox input[name="goal"]:checked').map(x=>x.value), set=GOAL_SET[sex==='m'?'m':'h'];
+  const conv=prev.map(v=>sex==='m'&&v==='gluteos'?'gluteo':sex!=='m'&&v==='gluteo'?'gluteos':v).filter(v=>set.some(o=>o[0]===v)).slice(0,GOAL_MAX);
+  box.innerHTML=set.map(([v,ic,t,d])=>'<label class="goal"><input type="checkbox" name="goal" value="'+v+'"'+(conv.includes(v)?' checked':'')+'><span><i aria-hidden="true">'+ic+'</i><b>'+t+'</b><small>'+d+'</small></span></label>').join('');
+  goalCount(); }
+document.addEventListener('change',e=>{ if(!e.target.matches('#goalsBox input[name="goal"]')) return;
+  const n=$$('#goalsBox input[name="goal"]:checked').length;
+  if(n>GOAL_MAX){ e.target.checked=false; toast('Puedes elegir hasta 3 objetivos'); }
+  goalCount(); });
+document.addEventListener('change',e=>{ if(e.target.matches('#profileForm input[name="sex"]')) renderGoals(e.target.value); });
+setTimeout(()=>{ try{ if(!$$('#goalsBox input').length) renderGoals((S.user&&S.user.sex)||S.sexPrev||'h',(S.user&&S.user.goals)||[]); }catch(e){ console.error(e); } },0);
 const SLOT_TXT={manana:'mañana',tarde:'tarde',noche:'noche'};
 const FOOD_TXT={lactosa:'lactosa',gluten:'gluten',frutos:'frutos secos',huevo:'huevo',pescado:'pescados',soya:'soya',pollo:'pollo',roja:'carne roja',legumbres:'legumbres',palta:'palta',platano:'plátano',avena:'avena',brocoli:'brócoli'};
 const fechaLarga=iso=>{ const d=new Date(iso+'T12:00:00'); return d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'}).replace(',',''); };
 function calc(u){ // Mifflin-St Jeor (con ajuste por sexo)
   const bmr=10*u.weight+6.25*u.height-5*u.age+(u.sex==='m'?-161:5), act=u.freq<=2?1.375:u.freq<=4?1.55:1.725;
-  const b=u.goals.includes('bajar'), g=u.goals.includes('gluteos'), adj=b&&g?-250:b?-500:g?250:0;
+  const b=u.goals.includes('bajar'), g=u.goals.includes('gluteos')||(u.goals.includes('gluteo')&&!u.goals.includes('cintura')), adj=b&&g?-250:b?-500:g?250:0;
   return {kcal:Math.round((bmr*act+adj)/50)*50, prot:Math.round(u.weight*1.8)};
 }
 function pfFill(u){
@@ -1203,7 +1226,10 @@ function pfFill(u){
   const radio=(n,v)=>{ const el=f.querySelector('input[name="'+n+'"][value="'+v+'"]'); if(el) el.checked=true; };
   ['sex','exp','expTime','split','freq','ptime','pslot','sleep','stress','fStyle'].forEach(n=>radio(n,u[n])); radio('gen',u.gen||'nodecir'); radio('loc',u.loc||'gym');
   const checks=(n,arr)=>f.querySelectorAll('input[name="'+n+'"]').forEach(el=>el.checked=(arr||[]).map(String).includes(el.value));
-  ['equip','goals','pain','fAllergy','fDislike','parq','sched'].forEach(n=>checks(n==='goals'?'goal':n,u[n]));
+  renderGoals(u.sex||'h',u.goals||[]);
+  ['equip','pain','fAllergy','fDislike','parq','sched'].forEach(n=>checks(n,u[n]));
+  radio('pfCy',CY.on&&!CY.off?'si':'no'); setV('pfCyIni',CY.ini||''); setV('pfCyLen',CY.len||28); setV('pfCyPer',CY.per||5);
+  const ci=$('#pfCyIni'); if(ci) ci.max=hoyISO();
 }
 function pfRead(){
   const f=$('#profileForm'), v=n=>{ const el=f.querySelector('input[name="'+n+'"]:checked'); return el?el.value:''; }, vs=n=>Array.from(f.querySelectorAll('input[name="'+n+'"]:checked')).map(x=>x.value);
@@ -1223,7 +1249,7 @@ function renderPerfil(){
   if(!u||S.pfEdit){ if(form) form.hidden=false; if(card) card.hidden=true; if(mini) mini.hidden=true; renderTiles(); return; }
   const c=calc(u), days=u.sched.slice().sort().map(d=>WD[d]).join(', ');
   card.innerHTML='<span class="pl-tag">'+(u.demo?'Perfil de prueba':'Tu plan')+'</span><h3>'+(u.name||'Tu')+', tu plan está listo</h3>'+
-    '<p class="plan-goal">Objetivo: <b>'+(u.goals.map(g=>GOALS_TXT[g]).join(' + ')||'Empezar')+'</b></p>'+
+    '<p class="plan-goal">Objetivo: <b>'+(u.goals.map(g=>goalName(g,u)).join(' + ')||'Empezar')+'</b></p>'+
     '<ul class="plan-list"><li>'+u.freq+' días: '+days+' · '+(u.ptime===60?'1 hora':u.ptime+' min')+' · '+SLOT_TXT[u.pslot]+'</li>'+
     '<li>Rutina: '+ensureGym().info+'</li>'+
     '<li>Calorías estimadas: <b>~'+clp(c.kcal)+' kcal</b> al día</li><li>Proteína: <b>'+c.prot+' g</b> al día (1,8 g por kilo)</li>'+(u.sex==='m'?'<li>Rutina ajustada para mujer: descansos un poco más cortos y más trabajo de cadera y rodilla</li>':'')+
@@ -1246,7 +1272,11 @@ document.addEventListener('submit',e=>{
   const u=pfRead(), err=$('#formError');
   if(!u.age||!u.weight||!u.height){ err.textContent='Completa edad, peso y estatura para calcular tus calorías.'; return; }
   if(!u.goals.length){ err.textContent='Elige al menos un objetivo.'; return; }
-  if(u.goals.length>3){ err.textContent='Elige hasta 3 objetivos.'; return; }
+  if(u.goals.length>GOAL_MAX){ err.textContent='Elige hasta 3 objetivos.'; return; }
+  const f=$('#profileForm'), cyOn=u.sex==='m'&&(f.querySelector('input[name="pfCy"]:checked')||{}).value==='si';
+  if(cyOn){ const ini=$('#pfCyIni').value; if(!ini||ini>hoyISO()){ err.textContent='Elige el día en que empezó tu última regla (o marca “No, gracias”).'; return; }
+    CY=Object.assign(CY,{on:true,off:false,ini,len:Math.min(40,Math.max(21,+$('#pfCyLen').value||28)),per:Math.min(8,Math.max(2,+$('#pfCyPer').value||5))}); cySave(CY); }
+  else if(u.sex==='m'&&CY.on){ CY.on=false; CY.off=true; cySave(CY); }
   if(u.sched.length) u.freq=Math.min(6,u.sched.length); else u.sched=(PATTERN[u.freq]||[0,2,4]).slice();
   if(u.sched.length>6){ err.textContent='Deja al menos 1 día de descanso a la semana.'; return; }
   S.day=0;

@@ -2488,7 +2488,16 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
             <label class="field"><span>Estatura (cm)</span><input type="number" id="pHeight" inputmode="numeric" min="120" max="220" placeholder="Ej. 176" required aria-describedby="bodyWhy"></label>
             <label class="field"><span>Cintura (cm) <em>opcional</em></span><input type="number" id="pWaist" inputmode="decimal" min="40" max="200" step="0.5" placeholder="Ej. 88"></label>
           </div>
-          <fieldset class="field-group" style="margin-top:14px"><legend>¿Qué sexo eres?<small class="legend-hint">Para calcular tus calorías y ajustar tu rutina</small></legend><div class="pills"><label class="pill"><input type="radio" name="sex" value="h" checked><span>Hombre</span></label><label class="pill"><input type="radio" name="sex" value="m"><span>Mujer</span></label></div><p class="sx-secret">🔒 <b>Esto nadie lo sabrá.</b> No aparece en tu perfil y no se lo mostramos a nadie: solo lo usa la app para ajustar tu plan. El cuerpo que ven tus amigos lo eliges aparte, en Amigos.</p><button type="button" class="cy-link cy-pf" data-cy="set">🌙 Ajuste por ciclo (opcional)</button></fieldset>
+          <fieldset class="field-group" style="margin-top:14px"><legend>¿Qué sexo eres?<small class="legend-hint">Para calcular tus calorías y ajustar tu rutina</small></legend><div class="pills"><label class="pill"><input type="radio" name="sex" value="h" checked><span>Hombre</span></label><label class="pill"><input type="radio" name="sex" value="m"><span>Mujer</span></label></div><p class="sx-secret">🔒 <b>Esto nadie lo sabrá.</b> No aparece en tu perfil y no se lo mostramos a nadie: solo lo usa la app para ajustar tu plan. El cuerpo que ven tus amigos lo eliges aparte, en Amigos.</p></fieldset>
+          <fieldset class="field-group pf-cy"><legend>🌙 Tu ciclo menstrual<small class="legend-hint">Opcional. Ajusta tu rutina los días con molestias y te da un consejo para cada fase</small></legend>
+            <div class="pills"><label class="pill"><input type="radio" name="pfCy" value="si"><span>Sí, quiero registrarlo</span></label><label class="pill"><input type="radio" name="pfCy" value="no" checked><span>No, gracias</span></label></div>
+            <div class="pf-cy-f">
+              <label class="field"><span>¿Qué día empezó tu última regla?</span><input type="date" id="pfCyIni"></label>
+              <label class="field"><span>¿Cada cuántos días te llega?</span><input type="number" id="pfCyLen" inputmode="numeric" min="21" max="40" value="28"><small class="why">Si no sabes, deja 28</small></label>
+              <label class="field"><span>¿Cuántos días te dura?</span><input type="number" id="pfCyPer" inputmode="numeric" min="2" max="8" value="5"><small class="why">Si no sabes, deja 5</small></label>
+            </div>
+            <p class="sx-secret">🔒 <b>Esto se queda solo en este teléfono.</b> No se sube a tu cuenta y nadie lo ve. Es una guía, no un consejo médico.</p>
+          </fieldset>
           <fieldset class="field-group" style="margin-top:14px"><legend>¿Qué género eres?<small class="legend-hint">Para hablarte como prefieras. También es privado.</small></legend><div class="pills"><label class="pill"><input type="radio" name="gen" value="mujer"><span>Mujer</span></label><label class="pill"><input type="radio" name="gen" value="hombre"><span>Hombre</span></label><label class="pill"><input type="radio" name="gen" value="nobinario"><span>No binario</span></label><label class="pill"><input type="radio" name="gen" value="otro"><span>Otro</span></label><label class="pill"><input type="radio" name="gen" value="nodecir" checked><span>Prefiero no decirlo</span></label></div></fieldset>
           <p class="body-why" id="bodyWhy">🔒 Edad, peso y estatura son para calcular tus calorías y tu proteína. Se guardan solo en tu teléfono.</p>
         </div>
@@ -2571,14 +2580,8 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
           <h3><span class="num">3</span>Tus objetivos</h3>
           <fieldset class="field-group">
           <legend>¿Qué quieres lograr con el ejercicio?<small class="legend-hint">Hasta 3</small></legend>
-          <div class="goals">
-            <label class="goal"><input type="checkbox" name="goal" value="bajar"><span><i aria-hidden="true">🔥</i><b>Bajar de peso</b><small>Perder grasa</small></span></label>
-            <label class="goal"><input type="checkbox" name="goal" value="gluteos"><span><i aria-hidden="true">💪</i><b>Ganar músculo</b><small>Más volumen y fuerza</small></span></label>
-            <label class="goal"><input type="checkbox" name="goal" value="cintura"><span><i aria-hidden="true">🎯</i><b>Abdomen marcado</b><small>Core fuerte y firme</small></span></label>
-            <label class="goal"><input type="checkbox" name="goal" value="tonificar"><span><i aria-hidden="true">🦾</i><b>Brazos y pecho</b><small>Más tren superior</small></span></label>
-            <label class="goal"><input type="checkbox" name="goal" value="energia"><span><i aria-hidden="true">🔋</i><b>Más energía</b><small>Sentirme mejor</small></span></label>
-            <label class="goal"><input type="checkbox" name="goal" value="nose"><span><i aria-hidden="true">🤔</i><b>Todavía no sé</b><small>Quiero probar</small></span></label>
-          </div>
+          <div class="goals" id="goalsBox"></div>
+          <p class="goal-count" id="goalCount" aria-live="polite">Elige hasta 3 · 0 de 3</p>
         </fieldset>
         </div>
 
@@ -3265,6 +3268,15 @@ html[data-tone="light"] .day-head .chip,html[data-tone="light"] .today-card .chi
   @supports (height: 100dvh) { .sheet-panel { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); } }
   .tour { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
   .tour-box { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important; }
+
+  /* Objetivos: máximo 3, y ciclo dentro del perfil cuando eres mujer */
+  .goal-count { margin-top: 10px; font-size: .85rem; color: var(--ink-soft); }
+  .goal-count.full { color: var(--accent); font-weight: 600; }
+  .goal:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+  .pf-cy { display: none; }
+  #profileForm:has(input[name="sex"][value="m"]:checked) .pf-cy { display: block; }
+  .pf-cy-f { display: none; margin-top: 12px; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .pf-cy:has(input[name="pfCy"][value="si"]:checked) .pf-cy-f { display: grid; }
 </style>
 
 </body></html>
