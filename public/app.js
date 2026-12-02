@@ -302,6 +302,8 @@ const MODO_PREVIEW=false;
 const BETA_PRO_INICIO='2026-12-01'; const BETA_PRO_DIAS=31; /* Beta Pro: todo diciembre 2026 */
 /* Sin medio de pago todavía: después de la Beta Pro el botón dice "Pago disponible pronto". */
 const PRO_BETA_GRATIS=false;
+/* Pagos con Mercado Pago (suscripción mensual o anual). Se activan solos cuando la app usa Supabase. */
+const PAGOS_MP=true;
 /* Funciones con IA: aparecen como "Próximamente" hasta que se conecte la API. */
 const ESCANER_LISTO=false, IA_LISTA=false;
 function betaPro(){
@@ -989,6 +991,13 @@ function renderPro(){
   const c=$('#nwPro');
   renderBeta(); const BP=betaPro(), enBeta=BP.on&&!(Auth.user&&(Auth.plan==='pro'));
   if(S.pro&&enBeta){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⏳ <b>Beta Pro</b> · <span class="nw-bq">'+quedanTxt(BP)+'</span></span><button type="button" class="nw-link" data-betaver>Ver qué incluye</button></div>'; return; }
+  const pagado=!!(Auth.user&&Auth.plan==='pro'), hastaTxt=Auth.proHasta?new Date(Auth.proHasta).toLocaleDateString('es-CL',{day:'numeric',month:'long'}):'';
+  if(S.pro&&pagado){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⭐ <b>Newen Pro</b> '+(hastaTxt?'hasta el '+hastaTxt:'activo')+'</span><button type="button" class="nw-link" data-nwprover aria-expanded="'+!!S.proVer+'">'+(S.proVer?'Ocultar':'Gestionar')+'</button></div>'+(S.proVer?(hastaTxt?'<p class="nw-note" style="text-align:left">Cancelaste tu suscripción: no se te cobrará de nuevo y mantienes Pro hasta el '+hastaTxt+'.</p>':'<p class="nw-note" style="text-align:left">Tu suscripción se renueva sola en Mercado Pago.</p><button type="button" class="reset" id="nwCancelPro">Cancelar suscripción</button>'):'');
+    const cb=$('#nwCancelPro'); if(cb) cb.onclick=async()=>{ if(cb.dataset.ok!=='1'){ cb.dataset.ok='1'; cb.textContent='Toca de nuevo para confirmar la cancelación'; return; }
+      cb.disabled=true; cb.textContent='Cancelando…';
+      try{ const r=await fetch('/api/cancelar-pro',{method:'POST',headers:{Authorization:'Bearer '+await Auth.token()}}); if(!r.ok) throw 0; await Auth.leerPlan(); setPro(esPro()); toast('Suscripción cancelada. No se te cobrará de nuevo.'); }
+      catch(e){ toast('No pudimos cancelar. Intenta de nuevo o escríbenos.'); cb.disabled=false; cb.textContent='Cancelar suscripción'; cb.dataset.ok=''; } };
+    return; }
   if(S.pro){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⭐ <b>Newen Pro</b> activo'+(PRO_BETA_GRATIS?' · gratis en la beta':'')+'</span><button type="button" class="nw-link" data-nwprover aria-expanded="'+!!S.proVer+'">'+(S.proVer?'Ocultar':'Gestionar')+'</button></div>'+(S.proVer?(PRO_BETA_GRATIS?'<p class="nw-note" style="text-align:left">Antes de que empiece a cobrarse te avisaremos, y nunca se cobrará sin que lo aceptes.</p>':'')+'<button type="button" class="reset" id="nwUnpro">Volver al plan gratis</button>':'');
     if(S.proVer) $('#nwUnpro').onclick=()=>{ S.proVer=false; activarPro(false); }; return; }
   if(S.proClosed){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⭐ <b>Newen Pro</b>'+(S.pro?' activo':' · más deportes, estadísticas y más')+'</span><button type="button" class="nw-link" data-nwproopen aria-expanded="false">Ver plan</button></div>'; return; }
@@ -1004,9 +1013,39 @@ function renderPro(){
    '<p class="nw-free" style="color:var(--ink)">🆕 <b>Elige hasta 2 deportes</b> y Newen combina sus rutinas en una sola semana, con un perfil para cada deporte.</p>'+
    '<div class="nw-plan" role="group" aria-label="Tipo de plan"><button type="button" data-nwplan="m" aria-pressed="'+!S.annual+'">Mensual</button><button type="button" data-nwplan="a" aria-pressed="'+S.annual+'">Anual'+(DESC>0?' <small class="nw-save">−'+DESC+'%</small>':'')+'</button></div>'+
    '<p class="nw-price">'+pl[0]+'<span>'+pl[1]+'</span></p><p class="nw-pnote">'+pl[2]+'</p>'+
-   ''+(BP.termino&&!PRO_BETA_GRATIS?'<p class="nw-note" style="margin-top:12px">La Beta Pro terminó. ¡Gracias por probarla! 💚</p>':'')+(PRO_BETA_GRATIS?'<button type="button" class="btn btn-pro btn-block" style="margin-top:16px" id="nwSub">Activar Pro gratis durante la beta</button><p class="nw-note">Precio después de la beta. Hoy no se cobra nada ni se piden datos de pago.'+(Auth.user?'':' Necesitas una cuenta.')+'</p>':'<button type="button" class="btn btn-pro btn-block" style="margin-top:16px" id="nwSub" disabled>Pago disponible pronto</button>')+table;
+   ''+(BP.termino&&!PRO_BETA_GRATIS?'<p class="nw-note" style="margin-top:12px">La Beta Pro terminó. ¡Gracias por probarla! 💚</p>':'')+(PRO_BETA_GRATIS?'<button type="button" class="btn btn-pro btn-block" style="margin-top:16px" id="nwSub">Activar Pro gratis durante la beta</button><p class="nw-note">Precio después de la beta. Hoy no se cobra nada ni se piden datos de pago.'+(Auth.user?'':' Necesitas una cuenta.')+'</p>':(PAGOS_MP&&USAR_SUPABASE?'<button type="button" class="btn btn-pro btn-block" style="margin-top:16px" id="nwSub">Suscribirme con Mercado Pago</button><p class="nw-note">Pago seguro en Mercado Pago. Puedes cancelar cuando quieras desde aquí mismo.</p>':'<button type="button" class="btn btn-pro btn-block" style="margin-top:16px" id="nwSub" disabled>Pago disponible pronto</button>'))+table;
   $$('[data-nwplan]').forEach(b=>b.onclick=()=>{S.annual=b.dataset.nwplan==='a'; renderPro();});
   if(PRO_BETA_GRATIS) $('#nwSub').onclick=()=>conCuenta(()=>activarPro(true));
+  else if(PAGOS_MP&&USAR_SUPABASE) $('#nwSub').onclick=()=>conCuenta(()=>abrirPago(),'Para suscribirte a Newen Pro necesitas una cuenta. Así tu plan queda guardado aunque cambies de teléfono.');
+}
+/* ---------- Pago con Mercado Pago ---------- */
+function abrirPago(){
+  const a=!!S.annual, precio=a?PRECIO_ANUAL:PRECIO_MENSUAL;
+  openSheet('<h3 class="sim-h" id="nwTecTitle">⭐ Newen Pro '+(a?'anual':'mensual')+'</h3>'+
+   '<p class="sim-sub"><b>$'+clp(precio)+(a?' al año':' al mes')+'</b>, con cobro automático '+(a?'cada año':'cada mes')+' en Mercado Pago. Puedes cancelar cuando quieras y sigues con Pro hasta el final del período que pagaste.</p>'+
+   '<label class="cy-f"><span>Correo de tu cuenta de Mercado Pago</span><input type="email" id="mpEmail" autocomplete="email" value="'+((Auth.user&&Auth.user.email)||'').replace(/"/g,'')+'"></label>'+
+   '<p class="nw-note" style="text-align:left">Tiene que ser el mismo correo con el que entras a Mercado Pago; si no, Mercado Pago no te deja pagar.</p>'+
+   '<p class="nw-err" id="mpErr" role="alert" style="color:#F87171;min-height:1.2em"></p>'+
+   '<button type="button" class="btn btn-pro btn-block" id="mpGo" style="margin-top:8px">Ir a pagar a Mercado Pago</button>');
+  $('#mpGo').onclick=async()=>{ const b=$('#mpGo'), err=$('#mpErr'), email=$('#mpEmail').value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)){ err.textContent='Escribe un correo válido.'; return; }
+    b.disabled=true; b.textContent='Abriendo Mercado Pago…'; err.textContent='';
+    try{ const r=await fetch('/api/suscribir',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify({plan:a?'a':'m',email})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok&&d.url&&/^https:\/\/([a-z0-9-]+\.)*mercadopago\.(cl|com)(\/|$)/i.test(d.url)){ try{ localStorage.setItem('newen.v3.pagoPend',String(Date.now())); }catch(_){} location.href=d.url; return; }
+      err.textContent=r.status===503?'Los pagos todavía no están disponibles. Intenta más tarde.':'No pudimos abrir Mercado Pago. Revisa el correo e intenta de nuevo.';
+    }catch(e){ err.textContent='Sin conexión. Intenta de nuevo.'; }
+    b.disabled=false; b.textContent='Ir a pagar a Mercado Pago'; };
+}
+/* Al volver de Mercado Pago: esperamos la confirmación del pago (llega por webhook) */
+async function revisarPago(){
+  let pend=null; try{ pend=+localStorage.getItem('newen.v3.pagoPend')||null; }catch(e){}
+  const vuelve=/[?&]pago=ok\b/.test(location.search); if(vuelve) try{ history.replaceState(null,'',location.pathname); }catch(e){}
+  if(!vuelve&&!(pend&&Date.now()-pend<30*60*1000)) return;
+  if(!Auth.user||!SB) return;
+  if(vuelve) toast('Confirmando tu pago con Mercado Pago…');
+  for(let i=0;i<8;i++){ await Auth.leerPlan(); if(Auth.plan==='pro'){ try{ localStorage.removeItem('newen.v3.pagoPend'); }catch(e){} setPro(true); toast('⭐ ¡Listo! Newen Pro activado'); return; } await new Promise(r=>setTimeout(r,5000)); }
+  if(vuelve) toast('Tu pago aún no se confirma. Si pagaste, se activará solo en unos minutos.');
 }
 /* ---------- Menos texto: pestaña para ocultar ---------- */
 function addShortToggles(){
@@ -1994,7 +2033,11 @@ const Auth={
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
     try{ const {data:pb}=await SB.from('publico').select('usuario').eq('user_id',u.id).maybeSingle(); if(pb) this.user.usuario=pb.usuario; }catch(e){}
-    try{ const {data}=await SB.from('perfiles').select('plan').eq('user_id',u.id).maybeSingle(); this.plan=(data&&data.plan)||'gratis'; }catch(e){ this.plan='gratis'; } },
+    await this.leerPlan(); },
+  async leerPlan(){ if(!SB||!this.user) return;
+    try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
+      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null;
+      if(this.plan==='pro'&&this.proHasta&&new Date(this.proHasta)<new Date()) this.plan='gratis'; }catch(e){ this.plan='gratis'; } },
   _accs(){ try{ return JSON.parse(localStorage.getItem(LOCAL_ACC))||{}; }catch(e){ return {}; } },
   _saveAccs(a){ try{ localStorage.setItem(LOCAL_ACC,JSON.stringify(a)); }catch(e){} },
   async _hash(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('newen:'+t)); return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join(''); },
@@ -2255,7 +2298,7 @@ function conCuenta(fn,msg){ if(Auth.user) return fn(); abrirAuth(msg||'Para acti
 async function activarPro(on){ try{ await Auth.setPlan(on); setPro(esPro()); toast(on?'⭐ Pro activado':'Volviste al plan gratis'); }catch(x){ toast(String(x)); } }
 
 async function cuentasInit(){
-  await demoCuenta(); await Auth.init();
+  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); },0);
   const _lg=lgSave, _pf=pfSave, _st=stSave;
   lgSave=function(){ _lg(); Sync.luego(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); };
   // Amigos, desafíos y fondo también se suben solos al cambiar
