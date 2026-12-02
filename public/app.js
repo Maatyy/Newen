@@ -381,6 +381,27 @@ function fillBase(){
 
 /* ---------- Rutina ---------- */
 const D=NW_DATA, P=D.programs;
+/* ---------- Varios deportes: "Un poco de todo cada día" (sin cambiar de pestaña) ---------- */
+Object.defineProperty(P,'mix',{enumerable:false,value:{name:'Un poco de todo',icon:'🔀',free:true,src:[],modes:{gym:[],casa:[]},
+  info:'Cada sesión trae la fuerza de tu gym y ejercicios de tus deportes, todo junto, para que no tengas que cambiar de pestaña.'}});
+const COMBO_KEY='newen.v3.combo';
+function comboPref(){ try{ return localStorage.getItem(COMBO_KEY)||'week'; }catch(e){ return 'week'; } }
+function mixDays(){
+  const sp=sports(), chain=k=>{ const p=P[k], base=p.modes?p.modes[S.mode]:p.days; return cycAdapt(sexAdapt(k,adapt(k,base))); };
+  const g=chain('gym'), gT=g.filter(d=>/^Día/.test(d.n)), gW=g.find(d=>d.n==='Calentar');
+  const per={}; sp.forEach(k=>{ const d=chain(k); per[k]={t:d.filter(x=>/^Día/.test(x.n)&&x.ex&&x.ex.length),w:d.find(x=>x.n==='Calentar'),run:d.find(x=>x.n==='Trote')}; });
+  const base=n=>n.toLowerCase().replace(/\s*\(.*?\)/g,'').trim();
+  const out=[], names=sp.map(k=>P[k].icon+' '+P[k].name);
+  { const seen=new Set(), ex=[]; [].concat(gW?gW.ex.slice(0,3):[],...sp.map(k=>per[k].w?per[k].w.ex.slice(0,2):[])).forEach(e=>{ const b=base(e[0]); if(!seen.has(b)){ seen.add(b); ex.push(e); } });
+    if(ex.length) out.push({n:'Calentar',t:'Calentamiento combinado',ex,tags:['🔀 Gym + '+names.join(' + ')]}); }
+  gT.forEach((d,i)=>{ const seen=new Set(), add=e=>{ const b=base(e[0]); if(seen.has(b)) return false; seen.add(b); return true; };
+    const nG=Math.min(4,d.ex.length); let ex=d.ex.slice(0,nG).filter(add);
+    sp.forEach(k=>{ const L=per[k].t; if(!L.length) return; const sd=L[i%L.length];
+      ex=ex.concat(sd.ex.filter(e=>!/^(trote|partido|jugar)/i.test(e[0])&&add(e)).slice(0,2));
+      if(per[k].run&&i%2===0){ const r=per[k].run.ex.find(e=>/trote/i.test(e[0])); if(r&&add(r)) ex.push(r); } });
+    out.push(Object.assign({},d,{ex,t:'Fuerza + '+names.join(' + '),tags:(d.tags||[]).concat('🔀 Un poco de todo')})); });
+  return out;
+}
 function info(k){ if(k==='gym') return ensureGym().info; const p=P[k]; return (S.exp==='si'&&p.infoExp)?p.infoExp:p.info; }
 function locked(k){ return !P[k].free && !S.pro; }
 function warmOf(k){ return (P[k].days||[]).find(d=>d.n==='Calentar'); }
@@ -417,7 +438,7 @@ function adapt(k,days){
     return Object.assign({},d,{ex}); });
 }
 function goalTxt(pr){ return (pr.goals||[]).map(x=>GOAL[x]).join(' + '); }
-function curDays(){ const p=P[S.sport]; const base=p.modes? p.modes[S.mode] : p.days; return cycAdapt(sexAdapt(S.sport,adapt(S.sport,base))); }
+function curDays(){ if(S.sport==='mix'){ if(!sports().length){ S.sport='gym'; S.view='gym'; } else return mixDays(); } const p=P[S.sport]; const base=p.modes? p.modes[S.mode] : p.days; return cycAdapt(sexAdapt(S.sport,adapt(S.sport,base))); }
 /* ---------- Ajuste por sexo: misma base, rutina ajustada si eres mujer ---------- */
 const isFem=()=>((S.user&&S.user.sex)||S.sexPrev||'h')==='m';
 const SX_JUMP=['futbol','basquet','padel','tenis'];
@@ -679,7 +700,7 @@ function openProf(k,isNew){
   $('#nwProfForm').onsubmit=ev=>{ ev.preventDefault(); const f=ev.target; const goals=gn(); if(!goals.length) return;
     S.prof[k]={lvl:f.pfLvl.value,days:+f.pfDays.value,goals};
     if(!S.mine.includes(k)) S.mine.push(k);
-    S.view=k; S.sport=k; S.day=0; S.plan=null; closeTec(); if(S.sec!=='rutina') go('rutina'); renderMine(); renderSports(); renderDay(); };
+    S.view=k; S.sport=k; S.day=0; if(sports().length>1){ const c=comboPref(); S.view=c; S.sport=c==='mix'?'mix':k; } S.plan=null; closeTec(); if(S.sec!=='rutina') go('rutina'); renderMine(); renderSports(); renderDay(); };
   const rm=$('#nwRemove'); if(rm) rm.onclick=()=>{ S.mine=S.mine.filter(x=>x!==k); delete S.prof[k]; S.view='gym'; S.sport='gym'; S.day=0; S.plan=null; closeTec(); renderMine(); renderSports(); renderDay(); };
 }
 function openFull(k){
@@ -691,8 +712,10 @@ function openFull(k){
 function renderMine(){
   const m=$('#nwMine'); if(!m) return;
   const tabs=S.mine.map(k=>'<button type="button" role="tab" aria-selected="'+(S.view===k)+'" data-nwview="'+k+'">'+P[k].icon+' '+P[k].name+(sp7(k)?' ⏳':'')+'</button>');
-  tabs.push('<button type="button" role="tab" aria-selected="'+(S.view==='week')+'" data-nwview="week">📅 Mi semana</button>');
-  m.innerHTML=tabs.join('');
+  if(sports().length){ tabs.unshift('<button type="button" role="tab" aria-selected="'+(S.view==='mix')+'" data-nwview="mix">🔀 Un poco de todo cada día</button>','<button type="button" role="tab" aria-selected="'+(S.view==='week')+'" data-nwview="week">📅 Repartido en la semana</button>'); }
+  else tabs.push('<button type="button" role="tab" aria-selected="'+(S.view==='week')+'" data-nwview="week">📅 Mi semana</button>');
+  if(S.depOk) try{ const nv=JSON.stringify({mine:S.mine,prof:S.prof,weekMode:S.weekMode,plan:S.plan}); if(localStorage.getItem('newen.v3.deportes')!==nv){ localStorage.setItem('newen.v3.deportes',nv); try{ Sync.luego(); }catch(_){} } }catch(e){}
+  m.innerHTML=(sports().length?'<p class="nw-combo-h">¿Cómo quieres entrenar tus deportes?</p>':'')+tabs.join('');
   const n=$('#nwMineNote'); if(n) n.textContent=S.pro?(sports().length&&!S.allSp?'Tus deportes elegidos ('+sports().length+' de 2). Toca uno para quitarlo.':sports().length<2?'Toca un deporte para agregarlo ('+sports().length+' de 2)'+(sports().length?' o uno elegido para quitarlo.':'.'):'Tienes 2 deportes. Toca otro para cambiarlo o uno elegido para quitarlo.')+(betaPro().on?' ⏳ Los deportes son parte de la Beta Pro: solo durante diciembre.':''):'Toca un deporte para ver una vista previa de su calentamiento. Con Newen Pro eliges hasta 2 deportes y Newen combina sus rutinas.';
 }
 function weekPlan(){
@@ -803,7 +826,7 @@ document.addEventListener('click',e=>{
 function renderTabs(){
   const tabs=$('.tabs[role="tablist"]'); if(!tabs) return;
   if(S.view==='week'){ tabs.hidden=true; return; } tabs.hidden=false;
-  const ds=curDays(); const many=ds.length>5; tabs.classList.toggle('many',many); tabs.style.gridTemplateColumns='repeat('+(many?Math.ceil(ds.length/2):ds.length)+',1fr)'; const schT=(S.sport==='gym'&&S.user&&S.user.sched&&S.user.sched.length)?S.user.sched.slice().sort((a,b)=>a-b).map(i=>WD[i]):['Lun','Mié','Vie']; tabs.innerHTML=ds.map((d,i)=>'<button type="button" class="tab" role="tab" data-day="'+i+'" aria-selected="'+(S.day===i)+'">'+d.n+'<small>'+(d.n==='Calentar'?(P[S.sport].modes?'antes de entrenar':'antes de jugar'):d.n==='Trote'?'3 veces/sem':(schT[(+d.n.replace(/\D/g,''))-1]||''))+'</small></button>').join('');
+  const ds=curDays(); const many=ds.length>5; tabs.classList.toggle('many',many); tabs.style.gridTemplateColumns='repeat('+(many?Math.ceil(ds.length/2):ds.length)+',1fr)'; const schT=((S.sport==='gym'||S.sport==='mix')&&S.user&&S.user.sched&&S.user.sched.length)?S.user.sched.slice().sort((a,b)=>a-b).map(i=>WD[i]):['Lun','Mié','Vie']; tabs.innerHTML=ds.map((d,i)=>'<button type="button" class="tab" role="tab" data-day="'+i+'" aria-selected="'+(S.day===i)+'">'+d.n+'<small>'+(d.n==='Calentar'?(P[S.sport].modes?'antes de entrenar':'antes de jugar'):d.n==='Trote'?'3 veces/sem':(schT[(+d.n.replace(/\D/g,''))-1]||''))+'</small></button>').join('');
 }
 function renderDay(){
   renderTabs();
@@ -822,7 +845,7 @@ function renderDay(){
   p.classList.toggle('complete', d.ex.every((_,i)=>S.done[S.sport+S.mode+S.day+'-'+i]));
 }
 document.addEventListener('click',e=>{
-  const v=e.target.closest('[data-nwview]'); if(v){ S.view=v.dataset.nwview; if(S.view!=='week'){S.sport=S.view;S.day=0;} renderMine(); renderDay(); return; }
+  const v=e.target.closest('[data-nwview]'); if(v){ S.view=v.dataset.nwview; if((S.view==='mix'||S.view==='week')&&sports().length){ try{ localStorage.setItem(COMBO_KEY,S.view); }catch(_){} } if(S.view!=='week'){S.sport=S.view;S.day=0;} renderMine(); renderDay(); return; }
   const g=e.target.closest('[data-nwgo]'); if(g){ const [k,i]=g.dataset.nwgo.split('|'); S.view=k; S.sport=k; S.day=+i; renderMine(); renderDay(); return; }
   const pf=e.target.closest('[data-nwprof]'); if(pf){ openProf(pf.dataset.nwprof,false); }
 });
@@ -1209,6 +1232,7 @@ document.addEventListener('change',e=>{ if(!e.target.matches('#goalsBox input[na
   if(n>GOAL_MAX){ e.target.checked=false; toast('Puedes elegir hasta 3 objetivos'); }
   goalCount(); });
 document.addEventListener('change',e=>{ if(e.target.matches('#profileForm input[name="sex"]')) renderGoals(e.target.value); });
+setTimeout(()=>{ try{ if(sports().length&&(S.view==='gym'||S.view===S.sport)){ const c=comboPref(); S.view=c; if(c==='mix'){ S.sport='mix'; S.day=0; } renderMine(); renderDay(); } }catch(e){ console.error(e); } },50);
 setTimeout(()=>{ try{ if(!$$('#goalsBox input').length) renderGoals((S.user&&S.user.sex)||S.sexPrev||'h',(S.user&&S.user.goals)||[]); }catch(e){ console.error(e); } },0);
 const SLOT_TXT={manana:'mañana',tarde:'tarde',noche:'noche'};
 const FOOD_TXT={lactosa:'lactosa',gluten:'gluten',frutos:'frutos secos',huevo:'huevo',pescado:'pescados',soya:'soya',pollo:'pollo',roja:'carne roja',legumbres:'legumbres',palta:'palta',platano:'plátano',avena:'avena',brocoli:'brócoli'};
@@ -1815,7 +1839,7 @@ document.addEventListener('input',e=>{ if(e.target.id!=='amSheetUser') return; c
 /* Respaldo */
 let BK=null;
 /* Respaldo completo: perfil, series, estado del día (hábitos y comidas), amigos y desafíos, avisos y fondo */
-function todoDatos(){ return {app:'newen',v:4,fecha:hoyISO(),perfil:S.user,registro:S.lg,estado:leerLS(ST_KEY,1),amigos:leerLS(AM_KEY(),1),avisos:leerLS(AV_KEY,1),fondo:leerLS(BG_KEY),nivel:leerLS(NV_KEY,1)}; }
+function todoDatos(){ return {app:'newen',v:4,fecha:hoyISO(),perfil:S.user,registro:S.lg,estado:leerLS(ST_KEY,1),amigos:leerLS(AM_KEY(),1),avisos:leerLS(AV_KEY,1),fondo:leerLS(BG_KEY),nivel:leerLS(NV_KEY,1),deportes:leerLS('newen.v3.deportes',1)}; }
 function bkData(){ return JSON.stringify(todoDatos()); }
 function bkAsk(txt){ try{ const d=JSON.parse(txt); if(d.app!=='newen') throw 0; BK=d; $('#bkInfo').textContent='Respaldo del '+fCorta(d.fecha)+(d.perfil&&d.perfil.name?' · '+d.perfil.name:'')+' · '+Object.keys((d.registro||{}).d||{}).length+' ejercicios'+(d.amigos&&d.amigos.amigos?' · '+d.amigos.amigos.length+' amigos':''); $('#bkConfirm').hidden=false; }
   catch(e){ $('#bkNote').textContent='Ese texto no es un respaldo de Newen. Revisa que lo copiaste completo.'; } }
@@ -1875,6 +1899,8 @@ function stLoad(){ let x=null; try{ x=JSON.parse(localStorage.getItem(ST_KEY)); 
   x=x||{}; if(x.fecha!==hoyISO()){ x.fecha=hoyISO(); x.done={}; x.habits=[]; x.meals=null; x.scans=0; } return x; }
 function stSave(){ try{ localStorage.setItem(ST_KEY,JSON.stringify({fecha:hoyISO(),done:S.done,habits:$$('[data-habit]').filter(c=>c.checked).map(c=>c.dataset.habit),meals:S.meals,scans:S.scans,bag:$$('[data-bag][aria-pressed="true"]').map(b=>b.dataset.bag),pro:S.pro})); }catch(e){} }
 function stInit(){
+  try{ const dp=JSON.parse(localStorage.getItem('newen.v3.deportes')); if(dp&&Array.isArray(dp.mine)){ S.mine=dp.mine.filter(k=>P[k]&&k!=='mix'); if(!S.mine.includes('gym')) S.mine.unshift('gym'); S.prof=dp.prof||{}; S.mine=S.mine.filter(k=>k==='gym'||S.prof[k]); S.weekMode=dp.weekMode||'auto'; S.plan=dp.plan||null; } }catch(e){}
+  S.depOk=true;
   const x=stLoad();
   S.done=x.done||{}; S.scans=x.scans||0;
   S.meals=x.meals||(MODO_PREVIEW&&S.user&&S.user.demo?[['Desayuno','Huevos, pan integral y fruta',450,'🍳'],['Colación','Yogur con avena',370,'🥣']]:[]);
@@ -2028,9 +2054,10 @@ function aplicarDatos(d){
     if(d.amigos) localStorage.setItem(AM_KEY(),JSON.stringify(d.amigos));
     if(d.avisos) localStorage.setItem(AV_KEY,JSON.stringify(d.avisos));
     if(d.fondo) localStorage.setItem(BG_KEY,d.fondo);
-    if(d.nivel) localStorage.setItem(NV_KEY,JSON.stringify(d.nivel)); else localStorage.removeItem(NV_KEY); }catch(e){}
+    if(d.nivel) localStorage.setItem(NV_KEY,JSON.stringify(d.nivel)); else localStorage.removeItem(NV_KEY);
+    if(d.deportes) localStorage.setItem('newen.v3.deportes',JSON.stringify(d.deportes)); }catch(e){}
 }
-function limpiarLocal(){ try{ [PF_KEY,LG_KEY,ST_KEY,NV_KEY].forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+function limpiarLocal(){ try{ [PF_KEY,LG_KEY,ST_KEY,NV_KEY,'newen.v3.deportes'].forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 async function alEntrar(nuevo){
   const nube=await Sync.bajar();
   if(nube) aplicarDatos(nube); else if(nuevo) await Sync.subir(); // cuenta nueva: sube lo que ya tenías en el teléfono
