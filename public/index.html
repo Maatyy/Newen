@@ -3258,6 +3258,13 @@ html[data-tone="light"] .day-head .chip,html[data-tone="light"] .today-card .chi
   .avp:disabled .avp-c { color: transparent; text-shadow: 0 0 0 color-mix(in srgb, var(--ink) 25%, transparent); }
   .avp:disabled .avp-c i { text-shadow: none; color: var(--ink); }
   .avp-c i { position: absolute; font-style: normal; font-size: 1.1rem; }
+
+  /* Paneles: nunca quedan debajo de la barra de estado del iPhone (la ✕ siempre se puede tocar) */
+  .ex-sheet { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+  .sheet-panel { max-height: calc(100vh - env(safe-area-inset-top, 0px) - 12px); }
+  @supports (height: 100dvh) { .sheet-panel { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 12px); } }
+  .tour { padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .tour-box { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px) !important; }
 </style>
 
 </body></html>
