@@ -304,12 +304,15 @@ const BETA_PRO_INICIO='2026-12-01'; const BETA_PRO_DIAS=31; /* Beta Pro: todo di
 const PRO_BETA_GRATIS=false;
 /* Pagos con Mercado Pago (suscripción mensual o anual). Se activan solos cuando la app usa Supabase. */
 const PAGOS_MP=true;
+/* En los links de prueba de Netlify (deploy-preview-N--newenb...) la Beta Pro se apaga para poder probar el pago */
+const PRUEBA_PAGO=/--newenb\.netlify\.app$/.test(location.hostname);
 /* Funciones con IA: aparecen como "Próximamente" hasta que se conecte la API. */
 const ESCANER_LISTO=false, IA_LISTA=false;
 function betaPro(){
   const hoy=new Date(); hoy.setHours(0,0,0,0); let fin;
   if(MODO_PREVIEW){ const s=S.betaSim||'7'; if(s==='fin') return {on:false,quedan:0,termino:true,finTxt:''}; fin=new Date(hoy); fin.setDate(fin.getDate()+(+s)); }
-  else { if(!BETA_PRO_INICIO) return {on:false,quedan:0,termino:false,finTxt:''}; fin=new Date(BETA_PRO_INICIO+'T00:00:00'); fin.setDate(fin.getDate()+BETA_PRO_DIAS); }
+  else { if(PRUEBA_PAGO) return {on:false,quedan:0,termino:true,finTxt:''};
+    if(!BETA_PRO_INICIO) return {on:false,quedan:0,termino:false,finTxt:''}; fin=new Date(BETA_PRO_INICIO+'T00:00:00'); fin.setDate(fin.getDate()+BETA_PRO_DIAS); }
   const on=new Date()<fin, quedan=Math.max(0,Math.round((fin-hoy)/864e5)), ult=new Date(fin); ult.setDate(ult.getDate()-1);
   return {on,quedan,termino:!on,finMs:fin.getTime(),finTxt:ult.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})};
 }
