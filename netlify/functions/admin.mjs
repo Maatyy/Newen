@@ -39,6 +39,7 @@ export default async (req) => {
     if (accion === 'yo') return json(200, { admin: true });
     if (accion === 'resumen') return json(200, await rpc('admin_resumen', { dias: Math.max(1, Math.min(365, +b.dias || 7)) }));
     if (accion === 'usuarios') return json(200, await rpc('admin_usuarios', { q: String(b.q || '').slice(0, 60), lim: 50 }));
+    if (accion === 'por_revisar') return json(200, await rpc('admin_usuarios_revisar', {}));
 
     if (!id || !UUID.test(id)) return json(400, { error: 'id' });
     if (accion === 'amigos') return json(200, await rpc('admin_amigos', { uid: id }));
@@ -53,6 +54,17 @@ export default async (req) => {
       const nuevo = Math.max(-1000000, Math.min(1000000, ((p && p.xp_extra) || 0) + d));
       await guardarPerfil(id, { xp_extra: nuevo });
       return json(200, { ok: true, xp_extra: nuevo });
+    }
+    if (accion === 'renombrar') {
+      // Le pone un @ temporal y le pide elegir otro (ese cambio no gasta su cambio del mes)
+      if (id === user.id) return json(400, { error: 'yo_mismo' });
+      for (let i = 0; i < 6; i++) {
+        const nuevo = 'atleta_' + String(Math.floor(100000 + Math.random() * 900000));
+        const r = await admin('/rest/v1/publico?user_id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ usuario: nuevo, usuario_cambiado: null, usuario_revisar: true }) });
+        if (r.ok) { const fila = (await r.json())[0]; if (!fila) return json(404, { error: 'sin_usuario' }); return json(200, { ok: true, usuario: nuevo }); }
+        if (r.status !== 409) { const t = await r.text().catch(() => ''); throw new Error('renombrar ' + r.status + ' ' + t.slice(0, 120)); }
+      }
+      return json(409, { error: 'ocupado' });
     }
     if (accion === 'ban') {
       if (id === user.id) return json(400, { error: 'yo_mismo' });

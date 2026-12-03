@@ -2035,7 +2035,7 @@ const Auth={
     } else { try{ const s=JSON.parse(localStorage.getItem(LOCAL_SES)); if(s&&s.email){ const a=this._accs()[s.email]; if(a) this.user={id:'local:'+s.email,email:s.email,name:a.name,usuario:a.usuario}, this.plan=a.plan||'gratis'; } }catch(e){} }
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
-    try{ const {data:pb}=await SB.from('publico').select('*').eq('user_id',u.id).maybeSingle(); if(pb){ this.user.usuario=pb.usuario; this.user.usuarioCambiado=pb.usuario_cambiado||null; } }catch(e){}
+    try{ const {data:pb}=await SB.from('publico').select('*').eq('user_id',u.id).maybeSingle(); if(pb){ this.user.usuario=pb.usuario; this.user.usuarioCambiado=pb.usuario_cambiado||null; this.user.usuarioRevisar=!!pb.usuario_revisar; if(pb.usuario_revisar) setTimeout(abrirRevisarUser,1200); } }catch(e){}
     await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
@@ -2121,6 +2121,7 @@ function errUser(u){
   if(/[._]$/.test(u)) return 'No termines en punto ni en guion bajo.';
   if(/[._]{2}/.test(u)) return 'No uses dos puntos o guiones bajos seguidos.';
   if(RESERVADOS.includes(u.replace(/[._]/g,''))) return 'Ese usuario está reservado.';
+  if(window.NewenFiltro&&NewenFiltro.ofensivo(u)) return 'Ese usuario no está permitido. Elige otro.';
   return '';
 }
 async function libre(u){
@@ -2172,13 +2173,23 @@ document.addEventListener('click',async e=>{
 });
 /* El @usuario se puede cambiar 1 vez al mes (30 días). El servidor también lo exige. */
 const USER_DIAS=30;
-function userLibre(){ const f=Auth.user&&Auth.user.usuarioCambiado; if(!f) return null; const d=new Date(new Date(f).getTime()+USER_DIAS*864e5); return d>new Date()?d:null; }
+function userLibre(){ if(Auth.user&&Auth.user.usuarioRevisar) return null; const f=Auth.user&&Auth.user.usuarioCambiado; if(!f) return null; const d=new Date(new Date(f).getTime()+USER_DIAS*864e5); return d>new Date()?d:null; }
 const fechaUser=d=>d.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
 async function cambiarUsuario(u){
-  if(SB){ const {error}=await SB.from('publico').update({usuario:u}).eq('user_id',Auth.user.id); if(error) throw error.code==='23505'?'❌ @'+u+' ya está en uso.':/una vez al mes/i.test(error.message||'')?'⏳ Solo puedes cambiar tu usuario 1 vez al mes.':'No pudimos cambiar tu usuario.'; }
+  if(SB){ const {error}=await SB.from('publico').update({usuario:u}).eq('user_id',Auth.user.id); if(error) throw error.code==='23505'?'❌ @'+u+' ya está en uso.':/no está permitido/i.test(error.message||'')?'⚠️ Ese usuario no está permitido. Elige otro.':/una vez al mes/i.test(error.message||'')?'⏳ Solo puedes cambiar tu usuario 1 vez al mes.':'No pudimos cambiar tu usuario.'; }
   else { const a=Auth._accs(); if(a[Auth.user.email]){ a[Auth.user.email].usuario=u; Auth._saveAccs(a); } }
-  Auth.user.usuario=u; Auth.user.usuarioCambiado=new Date().toISOString(); Am.d.usuario=u; Am._save();
+  Auth.user.usuario=u; Auth.user.usuarioCambiado=new Date().toISOString(); Auth.user.usuarioRevisar=false; Am.d.usuario=u; Am._save();
 }
+/* Si el admin te pidió cambiar tu @ (no cumplía las normas), te lo pedimos apenas entras. Ese cambio no gasta el del mes. */
+function abrirRevisarUser(){ if(!Auth.user||!Auth.user.usuarioRevisar) return;
+  openSheet('<h3 class="sim-h" id="nwTecTitle">✏️ Elige un nuevo usuario</h3><p class="sim-sub">Tu @ anterior no cumplía las normas de Newen, así que te pusimos uno temporal (<b>@'+esc(Auth.user.usuario||'')+'</b>). Elige el que quieras: este cambio no cuenta como tu cambio del mes. Tus amigos y tu progreso se mantienen.</p>'+
+    '<label class="field"><span>Nuevo usuario</span><span class="u-wrap"><b aria-hidden="true">@</b><input id="rvUser" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="rvSt"></span></label><div id="rvSt" class="u-box" aria-live="polite"></div>'+
+    '<button type="button" class="btn btn-primary btn-block" style="margin-top:14px" id="rvSave">Guardar</button>');
+  const i=$('#rvUser'); if(i) i.focus(); }
+document.addEventListener('input',e=>{ if(e.target.id==='rvUser') chequearUser('rvUser','rvSt'); });
+document.addEventListener('click',async e=>{ if(!e.target.closest('#rvSave')) return; const u=normUser($('#rvUser').value);
+  const ok=await chequearUser('rvUser','rvSt'); if(!ok) return;
+  try{ await cambiarUsuario(u); closeTec(); try{ renderAmigos(); }catch(x){} toast('Ahora eres @'+u); }catch(x){ $('#rvSt').innerHTML='<span class="u-st bad">'+x+'</span>'; } });
 
 /* Pantalla de bienvenida: crear cuenta / iniciar sesión / seguir sin cuenta */
 S.authMode='registro';
@@ -2358,7 +2369,7 @@ const Adm={ esAdmin:false, dias:7, q:'',
         '<div id="admRes" class="adm-grid"><p class="adm-note">Cargando…</p></div>'+
         '<h4 class="adm-h">Lo que más usan</h4><ol id="admTop" class="adm-top"></ol>'+
       '</div><div class="adm-col">'+
-        '<h4 class="adm-h">Usuarios</h4><form id="admBus" class="adm-bus"><input type="search" id="admQ" placeholder="Correo, @usuario o nombre" aria-label="Buscar usuario"><button type="submit" class="adm-btn">Buscar</button></form><div id="admUs" class="adm-us"></div>'+
+        '<div class="adm-row"><h4 class="adm-h">Usuarios</h4><button type="button" class="adm-btn" data-admmalos>⚠️ @ a revisar</button></div><form id="admBus" class="adm-bus"><input type="search" id="admQ" placeholder="Correo, @usuario o nombre" aria-label="Buscar usuario"><button type="submit" class="adm-btn">Buscar</button></form><div id="admUs" class="adm-us"></div>'+
       '</div></div></div>');
     const sh=$('#nwTecSheet'); if(sh) sh.classList.add('adm-wide');
     const pinta=n=>{ const a=$('#admOn'); if(!a) return; a.textContent=n.total+(n.total===1?' persona en línea ahora':' personas en línea ahora'); $('#admOnD').textContent=n.cuentas+' con cuenta · '+n.invitados+' sin cuenta'; };
@@ -2371,31 +2382,37 @@ const Adm={ esAdmin:false, dias:7, q:'',
       const max=Math.max(1,...(d.top||[]).map(x=>x.n));
       $('#admTop').innerHTML=(d.top||[]).length?(d.top||[]).map(x=>'<li><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>').join(''):'<li class="adm-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
     }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar el resumen ('+esc(String(e))+'). Revisa que corriste supabase/admin.sql.</p>'; } },
-  async buscar(q){ this.q=q; const box=$('#admUs'); if(!box) return; box.innerHTML='<p class="adm-note">Buscando…</p>';
-    try{ const L=await this.api({accion:'usuarios',q}); this.lista=L;
+  async buscar(q){ this.q=q; this.modo='buscar'; return this.listar({accion:'usuarios',q},'No hay usuarios con esa búsqueda.'); },
+  async verMalos(){ this.modo='malos'; return this.listar({accion:'por_revisar'},'✅ Ningún @ pendiente de revisar.'); },
+  recargar(){ return this.modo==='malos'?this.verMalos():this.buscar(this.q); },
+  async listar(cuerpo,vacio){ const box=$('#admUs'); if(!box) return; box.innerHTML='<p class="adm-note">Buscando…</p>';
+    try{ const L=await this.api(cuerpo); this.lista=L;
       box.innerHTML=L.length?L.map(u=>{ const pro=u.plan==='pro'&&(!u.pro_hasta||new Date(u.pro_hasta)>new Date()), yo=Auth.user&&u.id===Auth.user.id;
-        return '<div class="adm-u'+(u.baneado?' ban':'')+'" data-admu="'+u.id+'"><div class="adm-ui"><b>'+esc(u.nombre||'Sin nombre')+(u.usuario?' <small>@'+esc(u.usuario)+'</small>':'')+'</b><small>'+esc(u.email||'')+'</small>'+
+        return '<div class="adm-u'+(u.baneado?' ban':'')+'" data-admu="'+u.id+'"><div class="adm-ui"><b>'+esc(u.nombre||'Sin nombre')+(u.usuario?' <small>@'+esc(u.usuario)+'</small>':'')+'</b>'+(u.usuario&&window.NewenFiltro&&NewenFiltro.ofensivo(u.usuario)?'<small class="adm-flag">⚠️ @ no permitido ("'+esc(NewenFiltro.motivo(u.usuario))+'")</small>':u.usuario_revisar?'<small class="adm-flag">✏️ Debe elegir un @ nuevo</small>':'')+'<small>'+esc(u.email||'')+'</small>'+
           '<small>Nivel '+(u.nivel||1)+' · '+((u.xp||0)).toLocaleString('es-CL')+' XP'+(u.xp_extra?' ('+(u.xp_extra>0?'+':'')+u.xp_extra+' de admin)':'')+' · '+(pro?'⭐ Pro':u.plan==='pro_beta'?'Pro beta':'Gratis')+(u.baneado?' · 🚫 Suspendida':'')+'</small>'+
           '<small>Creada '+new Date(u.creada).toLocaleDateString('es-CL')+(u.ultimo_ingreso?' · último ingreso '+new Date(u.ultimo_ingreso).toLocaleDateString('es-CL'):'')+'</small>'+
           '<details class="adm-am" data-admam><summary>👥 Amigos ('+(u.amigos||0)+')</summary><div class="adm-aml">'+((u.amigos||0)?'<p class="adm-note">Cargando…</p>':'<p class="adm-note">Todavía no tiene amigos.</p>')+'</div></details></div>'+
           '<div class="adm-acc"><button type="button" class="adm-btn" data-adma="pro" data-on="'+(pro?0:1)+'">'+(pro?'Quitar Pro':'Dar Pro')+'</button>'+
           '<span class="adm-xp"><input type="number" inputmode="numeric" step="10" value="100" aria-label="Cantidad de XP" data-admxp><button type="button" class="adm-btn" data-adma="xp" data-sig="1">+ XP</button><button type="button" class="adm-btn" data-adma="xp" data-sig="-1">− XP</button></span>'+
-          (yo?'':'<button type="button" class="adm-btn '+(u.baneado?'':'adm-danger')+'" data-adma="ban" data-on="'+(u.baneado?0:1)+'">'+(u.baneado?'Quitar suspensión':'Suspender cuenta')+'</button>')+'</div></div>'; }).join(''):'<p class="adm-note">No hay usuarios con esa búsqueda.</p>';
+          (yo?'':'<button type="button" class="adm-btn" data-adma="renombrar">Obligar a cambiar @</button>')+
+          (yo?'':'<button type="button" class="adm-btn '+(u.baneado?'':'adm-danger')+'" data-adma="ban" data-on="'+(u.baneado?0:1)+'">'+(u.baneado?'Quitar suspensión':'Suspender cuenta')+'</button>')+'</div></div>'; }).join(''):'<p class="adm-note">'+vacio+'</p>';
     }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los usuarios ('+esc(String(e))+').</p>'; } },
   async accion(b){ const fila=b.closest('[data-admu]'), id=fila.dataset.admu, a=b.dataset.adma; let cuerpo={accion:a,id};
     if(a==='pro') cuerpo.on=b.dataset.on==='1';
     if(a==='xp'){ const n=Math.abs(Math.trunc(+fila.querySelector('[data-admxp]').value||0)); if(!n){ toast('Escribe una cantidad de XP'); return; } cuerpo.delta=n*(+b.dataset.sig); }
+    if(a==='renombrar'&&b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent='Toca de nuevo: se le pone un @ temporal'; return; }
     if(a==='ban'){ cuerpo.on=b.dataset.on==='1'; if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent=cuerpo.on?'Toca de nuevo para suspender':'Toca de nuevo para quitar la suspensión'; return; } }
     b.disabled=true;
-    try{ await this.api(cuerpo); toast(a==='pro'?(cuerpo.on?'⭐ Pro activado':'Pro quitado'):a==='xp'?(cuerpo.delta>0?'+':'')+cuerpo.delta+' XP':cuerpo.on?'🚫 Cuenta suspendida':'Suspensión quitada');
+    try{ const r=await this.api(cuerpo); toast(a==='renombrar'?'✏️ Ahora es @'+r.usuario+' y se le pedirá elegir otro':a==='pro'?(cuerpo.on?'⭐ Pro activado':'Pro quitado'):a==='xp'?(cuerpo.delta>0?'+':'')+cuerpo.delta+' XP':cuerpo.on?'🚫 Cuenta suspendida':'Suspensión quitada');
       if(Auth.user&&id===Auth.user.id){ await Auth.leerPlan(); setPro(esPro()); try{ renderNivel(); }catch(e){} }
-      this.buscar(this.q); this.cargar(); }
+      this.recargar(); this.cargar(); }
     catch(e){ toast('No se pudo: '+e); b.disabled=false; } } };
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-adminopen]')) Adm.abrir();
   const d=e.target.closest('[data-admd]'); if(d){ Adm.dias=+d.dataset.admd; Adm.cargar(); }
   const a=e.target.closest('[data-adma]'); if(a) Adm.accion(a);
+  if(e.target.closest('[data-admmalos]')) Adm.verMalos();
 });
 document.addEventListener('toggle',async e=>{ const d=e.target; if(!d.matches||!d.matches('details[data-admam]')||!d.open||d.dataset.ok) return;
   const fila=d.closest('[data-admu]'), box=d.querySelector('.adm-aml'); if(!fila||!box||!box.querySelector('.adm-note')||/Todavía/.test(box.textContent)) return; d.dataset.ok='1';
@@ -2566,7 +2583,7 @@ const Am={
     if(!SB||!Auth.user||this.syncing) return; this.syncing=true; const me=Auth.user.id, d=this._load();
     try{
       let {data:pub}=await SB.from('publico').select('usuario').eq('user_id',me).maybeSingle();
-      if(!pub){ let u=d.usuario||'newen', ok=false; for(let i=0;i<5&&!ok;i++){ const cand=i?u+Math.floor(Math.random()*900+100):u;
+      if(!pub){ let u=d.usuario||'atleta', ok=false; if(errUser(u)) u='atleta'; for(let i=0;i<5&&!ok;i++){ const cand=i?u+Math.floor(Math.random()*900+100):u;
           const {error}=await SB.from('publico').insert({user_id:me,usuario:cand,nombre:Auth.user.name||''}); if(!error){ d.usuario=cand; ok=true; } } }
       else d.usuario=pub.usuario;
       const {data:am}=await SB.from('amistades').select('de,para,estado');

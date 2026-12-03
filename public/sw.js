@@ -1,6 +1,6 @@
 // Service worker: recibe los avisos push y deja la app disponible sin conexión.
-const CACHE = 'newen-v7-3.1';
-const CORE = ['/', '/index.html', '/app.js', '/manifest.webmanifest', '/icons/icon-192.png', '/vendor/supabase.js'];
+const CACHE = 'newen-v8-3.1';
+const CORE = ['/', '/index.html', '/app.js', '/filtro-usuario.js', '/manifest.webmanifest', '/icons/icon-192.png', '/vendor/supabase.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}).then(() => self.skipWaiting()));

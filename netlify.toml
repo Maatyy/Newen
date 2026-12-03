@@ -33,6 +33,10 @@
   [headers.values]
     Cache-Control = "no-cache"
 [[headers]]
+  for = "/filtro-usuario.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
   for = "/vendor/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
