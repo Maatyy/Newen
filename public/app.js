@@ -2404,6 +2404,19 @@ document.addEventListener('toggle',async e=>{ const d=e.target; if(!d.matches||!
   catch(x){ d.dataset.ok=''; box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los amigos ('+esc(String(x))+').</p>'; } },true);
 document.addEventListener('submit',e=>{ if(e.target.id==='admBus'){ e.preventDefault(); Adm.buscar($('#admQ').value.trim()); } });
 
+/* Invitar por cualquier medio: compartir del teléfono, WhatsApp, Instagram, Telegram, Facebook, correo o copiar link */
+function invTexto(){ const u=Am.d.usuario, url=amigoLink(u); return {u,url,txt:'Entrena conmigo en Newen 💪 Agrégame como @'+u+': '+url}; }
+function openInvitar(){ const {url}=invTexto(), nat=!!navigator.share;
+  openSheet('<h3 class="sim-h" id="nwTecTitle">📨 Invita a tus amigos</h3><p class="inv-sub">Cuando abran tu link, les aparece tu perfil para agregarte.</p>'+
+   '<div class="inv-link"><span>'+esc(url.replace(/^https:\/\//,''))+'</span><button type="button" class="adm-btn" data-inv="copiar">Copiar</button></div>'+
+   (nat?'<button type="button" class="btn btn-primary btn-block" style="margin-top:12px" data-inv="nativo">📤 Compartir…</button><p class="inv-sub" style="text-align:center">Elige Instagram, WhatsApp, Telegram o la app que quieras.</p>':'')+
+   '<div class="inv-grid">'+[['whatsapp','💬','WhatsApp'],['instagram','📸','Instagram'],['telegram','✈️','Telegram'],['facebook','👍','Facebook'],['x','✖️','X'],['correo','✉️','Correo'],['sms','📱','SMS']].map(([k,i,n])=>'<button type="button" class="inv-op" data-inv="'+k+'"><i aria-hidden="true">'+i+'</i>'+n+'</button>').join('')+'</div>'); }
+async function invitarPor(k){ const {url,txt}=invTexto(), e=encodeURIComponent, abre=h=>{ const a=document.createElement('a'); a.href=h; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+  if(k==='nativo'){ try{ await navigator.share({text:txt}); }catch(x){ if(!(x&&x.name==='AbortError')) await copyTxt(txt,'Invitación copiada'); } return; }
+  if(k==='copiar'){ if(!(await copyTxt(url,'Link copiado ✓'))) toast(url); return; }
+  if(k==='instagram'){ await copyTxt(txt,'Invitación copiada: pégala en un mensaje o en tu historia de Instagram'); setTimeout(()=>abre('https://www.instagram.com/direct/inbox/'),700); return; }
+  const L={whatsapp:'https://wa.me/?text='+e(txt),telegram:'https://t.me/share/url?url='+e(url)+'&text='+e('Entrena conmigo en Newen 💪 Agrégame como @'+Am.d.usuario),facebook:'https://www.facebook.com/sharer/sharer.php?u='+e(url),x:'https://x.com/intent/post?text='+e(txt),correo:'mailto:?subject='+e('Entrena conmigo en Newen')+'&body='+e(txt),sms:'sms:?&body='+e(txt)};
+  if(L[k]) abre(L[k]); }
 /* Link de amigo: newenb.netlify.app/?amigo=usuario abre su perfil para agregarlo */
 function amigoLink(u){ const base=/^https:/.test(location.origin)?location.origin:'https://newenb.netlify.app'; return base+'/?amigo='+encodeURIComponent(u||''); }
 (function(){ try{ const q=new URLSearchParams(location.search).get('amigo'); if(q){ const u=String(q).toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'').slice(0,20); if(u) localStorage.setItem('newen.v3.amigoPend',u);
@@ -2709,7 +2722,7 @@ function openAgregar(){ S.amSheet='add'; const d=Am.d, sol=d.priv.solicitudes!==
    (sol.length?'<p class="rw-label">Te enviaron solicitud</p>'+sol.map(u=>'<div class="am-pick">'+amAv(u)+'<button type="button" class="t pp-t" data-ppver="'+u+'"><b>'+Am.nombre(u)+'</b><small>@'+u+' · ver perfil</small></button><button type="button" class="btn btn-primary" style="min-height:36px;padding:6px 12px;font-size:.85rem" data-amacc="'+u+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-amrej="'+u+'">No</button></div>').join(''):'')+
    (sug.length?'<p class="rw-label">Quizá los conozcas</p>'+sug.map(u=>'<div class="am-pick">'+amAv(u)+'<button type="button" class="t pp-t" data-ppver="'+u+'"><b>'+Am.nombre(u)+'</b><small>@'+u+' · ver perfil</small></button><button type="button" class="am-chip" data-amsug="'+u+'">Agregar</button></div>').join(''):'')+
    (d.enviadas.length?'<p class="rw-label">Enviadas</p>'+d.enviadas.map(u=>'<div class="am-pick">'+amAv(u)+'<button type="button" class="t pp-t" data-ppver="'+u+'"><b>'+Am.nombre(u)+'</b><small>Esperando respuesta</small></button></div>').join(''):'')+
-   '<button type="button" class="btn btn-ghost btn-block" style="margin-top:16px" data-aminv>Invitar por WhatsApp</button>'); }
+   '<button type="button" class="btn btn-ghost btn-block" style="margin-top:16px" data-aminv>📨 Invitar amigos</button>'); }
 function openDsVer(id){ const x=Am.d.desafios.find(y=>y.id===id); if(!x) return; S.amSheet='ver'; const m=Am.dsModo(x), f=x.con[0], a=Am.dsVal(x,'yo'), b=Am.dsVal(x,f), l=dsCmp(x,a,b), termino=Am.dsFin(x);
   const fila=(u,n,w)=>'<div class="am-pick" style="cursor:default">'+amAv(u)+'<span class="t"><b>'+Am.nombre(u)+(w?' 👑':'')+'</b></span><b style="font-family:Oswald,sans-serif;font-size:1.3rem">'+dsFmt(x,n)+'</b></div>';
   const lab=m==='min'?'Tu tiempo (mm:ss.ms)':m==='max'?(x.unit==='kg'?'¿Cuántos kg le subiste a tu récord?':'Tu mejor marca ('+x.unit+')'):'Suma tu avance ('+x.unit+')';
@@ -3022,9 +3035,8 @@ document.addEventListener('click',async e=>{
   const da=t.closest('[data-dsacc]'); if(da){ Am.dsResp(da.dataset.dsacc,true); renderAmigos(); toast('Desafío aceptado 🔥'); return; }
   const dr=t.closest('[data-dsrej]'); if(dr){ Am.dsResp(dr.dataset.dsrej,false); renderAmigos(); return; }
   if(t.closest('[data-dsnew]')){ openDesafiar(); return; }
-  if(t.closest('#amInv,[data-aminv]')){ const url=amigoLink(Am.d.usuario), txt='Entrena conmigo en Newen 💪 Agrégame como @'+Am.d.usuario+': '+url;
-    try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(x){ if(x&&x.name==='AbortError') return; }
-    if(!(await copyTxt(txt,'Invitación copiada: pégala en WhatsApp'))) toast('Tu usuario es @'+Am.d.usuario); return; }
+  if(t.closest('#amInv,[data-aminv]')){ openInvitar(); return; }
+  const iv=t.closest('[data-inv]'); if(iv){ await invitarPor(iv.dataset.inv); return; }
 });
 document.addEventListener('input',e=>{ const f=e.target.closest('[data-amfilter]'); if(!f) return; const q=f.value.trim().toLowerCase(); $$('#nwTecBody [data-amname]').forEach(l=>{ l.hidden=!!q&&l.dataset.amname.indexOf(q)<0; }); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='amSheetUser'){ e.preventDefault(); $('#amSheetSend').click(); } });
