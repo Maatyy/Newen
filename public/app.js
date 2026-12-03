@@ -689,7 +689,7 @@ function chooseSport(k){
   if(sports().length>=2){ openFull(k); return; }
   openProf(k,true);
 }
-function openSheet(html){ const sh=$('#nwTecSheet'); S.tec.ex=null; $('#nwTecBody').innerHTML=html; sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('on')); }
+function openSheet(html){ const sh=$('#nwTecSheet'); sh.classList.remove('adm-wide'); S.tec.ex=null; $('#nwTecBody').innerHTML=html; sh.hidden=false; requestAnimationFrame(()=>sh.classList.add('on')); }
 function radios(name,opts,val){ return '<div class="pills">'+Object.entries(opts).map(([v,l])=>'<label class="pill"><input type="radio" name="'+name+'" value="'+v+'"'+(String(v)===String(val)?' checked':'')+'><span>'+l+'</span></label>').join('')+'</div>'; }
 function openProf(k,isNew){
   const p=P[k], pr=S.prof[k]||{lvl:'nuevo',days:2,goals:['prevenir']};
@@ -1027,7 +1027,7 @@ function abrirPago(){
   openSheet('<h3 class="sim-h" id="nwTecTitle">⭐ Newen Pro '+(a?'anual':'mensual')+'</h3>'+
    '<p class="sim-sub"><b>$'+clp(precio)+(a?' al año':' al mes')+'</b>, con cobro automático '+(a?'cada año':'cada mes')+' en Mercado Pago. Puedes cancelar cuando quieras y sigues con Pro hasta el final del período que pagaste.</p>'+
    '<label class="cy-f"><span>Tu correo</span><input type="email" id="mpEmail" autocomplete="email" value="'+((Auth.user&&Auth.user.email)||'').replace(/"/g,'')+'"></label>'+
-   '<p class="nw-note" style="text-align:left">No necesitas cuenta de Mercado Pago: puedes pagar solo con tu tarjeta de crédito o débito. Si sí tienes cuenta, usa el mismo correo con el que entras.</p>'+
+   '<p class="mp-note">No necesitas cuenta de Mercado Pago: puedes pagar solo con tu tarjeta de crédito o débito. Si sí tienes cuenta, usa el mismo correo con el que entras.</p>'+
    '<p class="nw-err" id="mpErr" role="alert" style="color:#F87171;min-height:1.2em"></p>'+
    '<button type="button" class="btn btn-pro btn-block" id="mpGo" style="margin-top:8px">Ir a pagar a Mercado Pago</button>');
   $('#mpGo').onclick=async()=>{ const b=$('#mpGo'), err=$('#mpErr'), email=$('#mpEmail').value.trim();
@@ -2344,13 +2344,18 @@ const Adm={ esAdmin:false, dias:7, q:'',
   async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw d.error||r.status; return d; },
   async revisar(){ if(!SB||!Auth.user) return; this.err=''; try{ const d=await this.api({accion:'yo'}); Auth.esAdmin=!!d.admin; }catch(e){ Auth.esAdmin=false; this.err=String(e); } const c=$('#cuentaCard'); if(c) c.dataset.u=''; renderCuenta(); },
   async abrir(){ if(!Auth.esAdmin) return;
-    openSheet('<h3 class="sim-h" id="nwTecTitle">🛡️ Administración</h3>'+
-      '<div class="adm-live"><span class="adm-dot" aria-hidden="true"></span><b id="admOn">…</b><span id="admOnD" class="sum-note"></span></div>'+
-      '<div class="nw-plan" role="group" aria-label="Período" style="margin:12px 0"><button type="button" data-admd="1">Hoy</button><button type="button" data-admd="7">7 días</button><button type="button" data-admd="30">30 días</button></div>'+
-      '<div id="admRes" class="adm-grid"><p class="sum-note">Cargando…</p></div>'+
-      '<h4 class="adm-h">Lo que más usan</h4><ol id="admTop" class="adm-top"></ol>'+
-      '<h4 class="adm-h">Usuarios</h4><form id="admBus" class="adm-bus"><input type="search" id="admQ" placeholder="Buscar por correo, @usuario o nombre" aria-label="Buscar usuario"><button type="submit" class="btn btn-ghost">Buscar</button></form><div id="admUs" class="adm-us"></div>');
-    const pinta=n=>{ const a=$('#admOn'); if(!a) return; a.textContent=n.total+(n.total===1?' persona en línea ahora':' personas en línea ahora'); $('#admOnD').textContent=' · '+n.cuentas+' con cuenta, '+n.invitados+' sin cuenta'; };
+    openSheet('<div class="adm">'+
+      '<h3 class="sim-h" id="nwTecTitle">🛡️ Administración</h3>'+
+      '<div class="adm-live"><span class="adm-dot" aria-hidden="true"></span><div><b id="admOn">…</b><small id="admOnD"></small></div></div>'+
+      '<div class="adm-cols"><div class="adm-col">'+
+        '<div class="adm-row"><h4 class="adm-h">Resumen</h4><div class="adm-seg" role="group" aria-label="Período"><button type="button" data-admd="1">Hoy</button><button type="button" data-admd="7">7 días</button><button type="button" data-admd="30">30 días</button></div></div>'+
+        '<div id="admRes" class="adm-grid"><p class="adm-note">Cargando…</p></div>'+
+        '<h4 class="adm-h">Lo que más usan</h4><ol id="admTop" class="adm-top"></ol>'+
+      '</div><div class="adm-col">'+
+        '<h4 class="adm-h">Usuarios</h4><form id="admBus" class="adm-bus"><input type="search" id="admQ" placeholder="Correo, @usuario o nombre" aria-label="Buscar usuario"><button type="submit" class="adm-btn">Buscar</button></form><div id="admUs" class="adm-us"></div>'+
+      '</div></div></div>');
+    const sh=$('#nwTecSheet'); if(sh) sh.classList.add('adm-wide');
+    const pinta=n=>{ const a=$('#admOn'); if(!a) return; a.textContent=n.total+(n.total===1?' persona en línea ahora':' personas en línea ahora'); $('#admOnD').textContent=n.cuentas+' con cuenta · '+n.invitados+' sin cuenta'; };
     EnLinea.oyentes=[pinta]; pinta(EnLinea.n);
     this.cargar(); this.buscar(''); },
   async cargar(){ const box=$('#admRes'); if(!box) return; $$('[data-admd]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.admd===this.dias)));
@@ -2358,18 +2363,18 @@ const Adm={ esAdmin:false, dias:7, q:'',
       const k=(n,t)=>'<div class="adm-k"><b>'+(n||0).toLocaleString('es-CL')+'</b><span>'+t+'</span></div>';
       box.innerHTML=k(d.usuarios,'cuentas en total')+k(d.nuevos,'cuentas nuevas '+per)+k(d.activos_periodo,'personas activas '+per)+k(d.activos_24h,'activas últimas 24 h')+k(d.pro,'Pro pagado')+k(d.pro_beta,'Pro beta')+k(d.baneados,'suspendidas')+k(d.toques,'toques '+per);
       const max=Math.max(1,...(d.top||[]).map(x=>x.n));
-      $('#admTop').innerHTML=(d.top||[]).length?(d.top||[]).map(x=>'<li><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>').join(''):'<li class="sum-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
-    }catch(e){ box.innerHTML='<p class="sum-note">No pudimos cargar el resumen ('+esc(String(e))+'). Revisa que corriste supabase/admin.sql.</p>'; } },
-  async buscar(q){ this.q=q; const box=$('#admUs'); if(!box) return; box.innerHTML='<p class="sum-note">Buscando…</p>';
+      $('#admTop').innerHTML=(d.top||[]).length?(d.top||[]).map(x=>'<li><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>').join(''):'<li class="adm-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
+    }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar el resumen ('+esc(String(e))+'). Revisa que corriste supabase/admin.sql.</p>'; } },
+  async buscar(q){ this.q=q; const box=$('#admUs'); if(!box) return; box.innerHTML='<p class="adm-note">Buscando…</p>';
     try{ const L=await this.api({accion:'usuarios',q}); this.lista=L;
       box.innerHTML=L.length?L.map(u=>{ const pro=u.plan==='pro'&&(!u.pro_hasta||new Date(u.pro_hasta)>new Date()), yo=Auth.user&&u.id===Auth.user.id;
         return '<div class="adm-u'+(u.baneado?' ban':'')+'" data-admu="'+u.id+'"><div class="adm-ui"><b>'+esc(u.nombre||'Sin nombre')+(u.usuario?' <small>@'+esc(u.usuario)+'</small>':'')+'</b><small>'+esc(u.email||'')+'</small>'+
           '<small>Nivel '+(u.nivel||1)+' · '+((u.xp||0)).toLocaleString('es-CL')+' XP'+(u.xp_extra?' ('+(u.xp_extra>0?'+':'')+u.xp_extra+' de admin)':'')+' · '+(pro?'⭐ Pro':u.plan==='pro_beta'?'Pro beta':'Gratis')+(u.baneado?' · 🚫 Suspendida':'')+'</small>'+
           '<small>Creada '+new Date(u.creada).toLocaleDateString('es-CL')+(u.ultimo_ingreso?' · último ingreso '+new Date(u.ultimo_ingreso).toLocaleDateString('es-CL'):'')+'</small></div>'+
-          '<div class="adm-acc"><button type="button" class="btn btn-ghost" data-adma="pro" data-on="'+(pro?0:1)+'">'+(pro?'Quitar Pro':'Dar Pro')+'</button>'+
-          '<span class="adm-xp"><input type="number" inputmode="numeric" step="10" value="100" aria-label="Cantidad de XP" data-admxp><button type="button" class="btn btn-ghost" data-adma="xp" data-sig="1">+ XP</button><button type="button" class="btn btn-ghost" data-adma="xp" data-sig="-1">− XP</button></span>'+
-          (yo?'':'<button type="button" class="reset" data-adma="ban" data-on="'+(u.baneado?0:1)+'" style="'+(u.baneado?'':'color:#FCA5A5')+'">'+(u.baneado?'Quitar suspensión':'Suspender cuenta')+'</button>')+'</div></div>'; }).join(''):'<p class="sum-note">No hay usuarios con esa búsqueda.</p>';
-    }catch(e){ box.innerHTML='<p class="sum-note">No pudimos cargar los usuarios ('+esc(String(e))+').</p>'; } },
+          '<div class="adm-acc"><button type="button" class="adm-btn" data-adma="pro" data-on="'+(pro?0:1)+'">'+(pro?'Quitar Pro':'Dar Pro')+'</button>'+
+          '<span class="adm-xp"><input type="number" inputmode="numeric" step="10" value="100" aria-label="Cantidad de XP" data-admxp><button type="button" class="adm-btn" data-adma="xp" data-sig="1">+ XP</button><button type="button" class="adm-btn" data-adma="xp" data-sig="-1">− XP</button></span>'+
+          (yo?'':'<button type="button" class="adm-btn '+(u.baneado?'':'adm-danger')+'" data-adma="ban" data-on="'+(u.baneado?0:1)+'">'+(u.baneado?'Quitar suspensión':'Suspender cuenta')+'</button>')+'</div></div>'; }).join(''):'<p class="adm-note">No hay usuarios con esa búsqueda.</p>';
+    }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los usuarios ('+esc(String(e))+').</p>'; } },
   async accion(b){ const fila=b.closest('[data-admu]'), id=fila.dataset.admu, a=b.dataset.adma; let cuerpo={accion:a,id};
     if(a==='pro') cuerpo.on=b.dataset.on==='1';
     if(a==='xp'){ const n=Math.abs(Math.trunc(+fila.querySelector('[data-admxp]').value||0)); if(!n){ toast('Escribe una cantidad de XP'); return; } cuerpo.delta=n*(+b.dataset.sig); }
