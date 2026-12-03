@@ -2036,7 +2036,7 @@ const Auth={
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
     try{ const {data:pb}=await SB.from('publico').select('*').eq('user_id',u.id).maybeSingle(); if(pb){ this.user.usuario=pb.usuario; this.user.usuarioCambiado=pb.usuario_cambiado||null; } }catch(e){}
-    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); }catch(e){} },0); },
+    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
       this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0;
@@ -2404,8 +2404,17 @@ document.addEventListener('toggle',async e=>{ const d=e.target; if(!d.matches||!
   catch(x){ d.dataset.ok=''; box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los amigos ('+esc(String(x))+').</p>'; } },true);
 document.addEventListener('submit',e=>{ if(e.target.id==='admBus'){ e.preventDefault(); Adm.buscar($('#admQ').value.trim()); } });
 
+/* Link de amigo: newenb.netlify.app/?amigo=usuario abre su perfil para agregarlo */
+function amigoLink(u){ const base=/^https:/.test(location.origin)?location.origin:'https://newenb.netlify.app'; return base+'/?amigo='+encodeURIComponent(u||''); }
+(function(){ try{ const q=new URLSearchParams(location.search).get('amigo'); if(q){ const u=String(q).toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'').slice(0,20); if(u) localStorage.setItem('newen.v3.amigoPend',u);
+  const p=new URLSearchParams(location.search); p.delete('amigo'); history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash); } }catch(e){} })();
+function revisarAmigoLink(){ let u=null; try{ u=localStorage.getItem('newen.v3.amigoPend'); }catch(e){} if(!u) return;
+  if(!Auth.user){ setTimeout(()=>{ try{ if(!Auth.user) abrirAuth('👋 @'+u+' te invitó a Newen. Crea tu cuenta o inicia sesión para agregarlo como amigo.'); }catch(e){} },400); return; }
+  try{ localStorage.removeItem('newen.v3.amigoPend'); }catch(e){}
+  if(Am.d&&u===Am.d.usuario) return;
+  setTimeout(()=>{ try{ openPerfil(u); }catch(e){} },600); }
 async function cuentasInit(){
-  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); Adm.revisar(); },0);
+  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); Adm.revisar(); revisarAmigoLink(); },0);
   const _lg=lgSave, _pf=pfSave, _st=stSave;
   lgSave=function(){ _lg(); Sync.luego(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); };
   // Amigos, desafíos y fondo también se suben solos al cambiar
@@ -3013,7 +3022,7 @@ document.addEventListener('click',async e=>{
   const da=t.closest('[data-dsacc]'); if(da){ Am.dsResp(da.dataset.dsacc,true); renderAmigos(); toast('Desafío aceptado 🔥'); return; }
   const dr=t.closest('[data-dsrej]'); if(dr){ Am.dsResp(dr.dataset.dsrej,false); renderAmigos(); return; }
   if(t.closest('[data-dsnew]')){ openDesafiar(); return; }
-  if(t.closest('#amInv,[data-aminv]')){ const txt='Entrena conmigo en Newen 💪 Agrégame como @'+Am.d.usuario+' · newenb.netlify.app';
+  if(t.closest('#amInv,[data-aminv]')){ const url=amigoLink(Am.d.usuario), txt='Entrena conmigo en Newen 💪 Agrégame como @'+Am.d.usuario+': '+url;
     try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(x){ if(x&&x.name==='AbortError') return; }
     if(!(await copyTxt(txt,'Invitación copiada: pégala en WhatsApp'))) toast('Tu usuario es @'+Am.d.usuario); return; }
 });
