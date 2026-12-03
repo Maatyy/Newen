@@ -2036,7 +2036,7 @@ const Auth={
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
     try{ const {data:pb}=await SB.from('publico').select('usuario').eq('user_id',u.id).maybeSingle(); if(pb) this.user.usuario=pb.usuario; }catch(e){}
-    await this.leerPlan(); },
+    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
       this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0;
