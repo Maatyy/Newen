@@ -1,9 +1,10 @@
 // POST /api/admin  { accion, ... }  (con el token de la sesión)
-// Panel de administración. Solo funciona para los correos en la variable de Netlify ADMIN_EMAILS (separados por coma).
+// Panel de administración. Solo para la cuenta de Soledad (correo fijo aquí, con el correo ya confirmado en Supabase).
 import { json, sameOrigin, readJson } from '../lib/push.mjs';
 import { supaReady, userFromReq, admin } from '../lib/supa.mjs';
 
-const esAdmin = (email) => (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(String(email || '').toLowerCase());
+const ADMINS = ['mm.vira37@gmail.com'];
+const esAdmin = (u) => !!(u && u.email && (u.email_confirmed_at || u.confirmed_at) && ADMINS.includes(String(u.email).trim().toLowerCase()));
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function rpc(fn, args) {
@@ -30,7 +31,7 @@ export default async (req) => {
   if (!supaReady()) return json(503, { error: 'config' });
   const user = await userFromReq(req);
   if (!user) return json(401, { error: 'auth' });
-  if (!esAdmin(user.email)) return json(403, { error: 'no_admin' });
+  if (!esAdmin(user)) return json(403, { error: 'no_admin' });
   let b; try { b = await readJson(req); } catch { return json(400, { error: 'body' }); }
   const accion = b && b.accion;
   const id = b && b.id;
