@@ -303,7 +303,7 @@ const BETA_PRO_INICIO='2026-12-01'; const BETA_PRO_DIAS=31; /* Beta Pro: todo di
 /* Sin medio de pago todavía: después de la Beta Pro el botón dice "Pago disponible pronto". */
 const PRO_BETA_GRATIS=false;
 /* Pagos con Mercado Pago (suscripción mensual o anual). Se activan solos cuando la app usa Supabase. */
-const PAGOS_MP=true;
+const PAGOS_MP=false; /* Pagos apagados por ahora: el botón dice "Pago disponible pronto". Cambiar a true para activarlos. */
 /* En los links de prueba de Netlify (deploy-preview-N--newenb...) la Beta Pro se apaga para poder probar el pago */
 const PRUEBA_PAGO=/--newenb\.netlify\.app$/.test(location.hostname);
 /* Funciones con IA: aparecen como "Próximamente" hasta que se conecte la API. */
@@ -2035,7 +2035,7 @@ const Auth={
     } else { try{ const s=JSON.parse(localStorage.getItem(LOCAL_SES)); if(s&&s.email){ const a=this._accs()[s.email]; if(a) this.user={id:'local:'+s.email,email:s.email,name:a.name,usuario:a.usuario}, this.plan=a.plan||'gratis'; } }catch(e){} }
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
-    try{ const {data:pb}=await SB.from('publico').select('usuario').eq('user_id',u.id).maybeSingle(); if(pb) this.user.usuario=pb.usuario; }catch(e){}
+    try{ const {data:pb}=await SB.from('publico').select('*').eq('user_id',u.id).maybeSingle(); if(pb){ this.user.usuario=pb.usuario; this.user.usuarioCambiado=pb.usuario_cambiado||null; } }catch(e){}
     await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
@@ -2164,14 +2164,20 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#amSaveUser')){
     const i=$('#amNewUser'), u=normUser(i.value);
     if(u===Am.d.usuario){ S.amEdit=false; renderAmigos(); return; }
+    const lib=userLibre(); if(lib){ $('#amNewSt').innerHTML='<span class="u-st bad">⏳ Ya cambiaste tu usuario este mes. Podrás cambiarlo de nuevo el '+fechaUser(lib)+'.</span>'; return; }
     const ok=await chequearUser('amNewUser','amNewSt'); if(!ok) return;
+    const b=$('#amSaveUser'); if(b.dataset.ok!==u){ b.dataset.ok=u; b.textContent='Sí, cambiar a @'+u; $('#amNewSt').innerHTML='<span class="u-st">¿Seguro? Después no podrás volver a cambiarlo hasta dentro de 30 días.</span>'; return; }
     try{ await cambiarUsuario(u); S.amEdit=false; renderAmigos(); toast('Ahora eres @'+u); }catch(x){ $('#amNewSt').innerHTML='<span class="u-st bad">'+x+'</span>'; }
   }
 });
+/* El @usuario se puede cambiar 1 vez al mes (30 días). El servidor también lo exige. */
+const USER_DIAS=30;
+function userLibre(){ const f=Auth.user&&Auth.user.usuarioCambiado; if(!f) return null; const d=new Date(new Date(f).getTime()+USER_DIAS*864e5); return d>new Date()?d:null; }
+const fechaUser=d=>d.toLocaleDateString('es-CL',{day:'numeric',month:'long'});
 async function cambiarUsuario(u){
-  if(SB){ const {error}=await SB.from('publico').update({usuario:u}).eq('user_id',Auth.user.id); if(error) throw error.code==='23505'?'❌ @'+u+' ya está en uso.':'No pudimos cambiar tu usuario.'; }
+  if(SB){ const {error}=await SB.from('publico').update({usuario:u}).eq('user_id',Auth.user.id); if(error) throw error.code==='23505'?'❌ @'+u+' ya está en uso.':/una vez al mes/i.test(error.message||'')?'⏳ Solo puedes cambiar tu usuario 1 vez al mes.':'No pudimos cambiar tu usuario.'; }
   else { const a=Auth._accs(); if(a[Auth.user.email]){ a[Auth.user.email].usuario=u; Auth._saveAccs(a); } }
-  Auth.user.usuario=u; Am.d.usuario=u; Am._save();
+  Auth.user.usuario=u; Auth.user.usuarioCambiado=new Date().toISOString(); Am.d.usuario=u; Am._save();
 }
 
 /* Pantalla de bienvenida: crear cuenta / iniciar sesión / seguir sin cuenta */
@@ -2963,7 +2969,7 @@ function renderAmigos(){
   const rk=['yo'].concat(d.amigos).map(u=>({u,n:(d.dias[u]||[]).filter(f=>f>=semana).length})).sort((a,b)=>b.n-a.n);
   const med=['🥇','🥈','🥉']; d.desafios=d.desafios||[]; const fd=d.feed.filter(a=>!(a.t==='animo'&&(a.u==='yo'||d.priv.animos===false))); // los ánimos que tú mandas no salen en Actividad
   c.innerHTML=
-    '<div class="rw-card" style="margin-top:22px"><h3>Tu usuario <small>👥</small></h3>'+(S.amEdit?'<div style="margin-top:8px"><label class="field"><span>Nuevo usuario</span><span class="u-wrap"><b aria-hidden="true">@</b><input id="amNewUser" value="'+d.usuario+'" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="amNewSt"></span></label><div id="amNewSt" class="u-box" aria-live="polite"></div><p class="sum-note">Tus amigos se mantienen: solo cambia cómo te encuentran.</p><div class="sum-actions"><button type="button" class="btn btn-primary" id="amSaveUser">Guardar</button><button type="button" class="reset" data-amedit>Cancelar</button></div></div>':
+    '<div class="rw-card" style="margin-top:22px"><h3>Tu usuario <small>👥</small></h3>'+(S.amEdit?'<div style="margin-top:8px"><label class="field"><span>Nuevo usuario</span><span class="u-wrap"><b aria-hidden="true">@</b><input id="amNewUser" value="'+d.usuario+'" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="amNewSt"></span></label><div id="amNewSt" class="u-box" aria-live="polite"></div><p class="u-mes">'+(userLibre()?'⏳ Ya lo cambiaste este mes. Podrás cambiarlo de nuevo el <b>'+fechaUser(userLibre())+'</b>.':'Puedes cambiar tu usuario <b>1 vez al mes</b>. Tus amigos se mantienen: solo cambia cómo te encuentran.')+'</p><div class="sum-actions"><button type="button" class="btn btn-primary" id="amSaveUser">Guardar</button><button type="button" class="reset" data-amedit>Cancelar</button></div></div>':
       '<div class="nw-food" style="border:0"><button type="button" class="avp-me avp-btn" data-avpick aria-label="Cambiar avatar">'+avH(S.lvInfo?S.lvInfo.activeAv:'🌱')+'<i class="avp-pen" aria-hidden="true">✏️</i></button><div class="t"><b style="font-size:1.1rem">@'+d.usuario+'</b><small>Compártelo para que te agreguen · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-amedit>Cambiar</button> · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-ppmio>Ver mi perfil</button></small></div><button type="button" class="btn btn-ghost" style="min-height:40px;padding:8px 14px" id="amInv">Invitar</button></div>')+
       '<button type="button" class="btn btn-primary btn-block" style="margin-top:8px" data-amadd>➕ Agregar amigos'+(d.recibidas.length&&d.priv.solicitudes!==false?' · '+d.recibidas.length+(d.recibidas.length>1?' solicitudes':' solicitud'):'')+'</button></div>'+
     (d.recibidas.length&&d.priv.solicitudes!==false?'<div class="rw-card"><h3>Solicitudes <small>'+d.recibidas.length+'</small></h3>'+d.recibidas.map(u=>'<div class="nw-food"><button type="button" class="t pp-t" data-ppver="'+u+'"><b>'+Am.nombre(u)+'</b><small>@'+u+' quiere ser tu amigo · ver perfil</small></button><button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 12px;font-size:.85rem" data-amacc="'+u+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-amrej="'+u+'">No</button></div>').join('')+'</div>':'')+
