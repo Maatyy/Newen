@@ -1752,7 +1752,7 @@ function xpBreakdown(){
   const habXP=Object.entries(S.nv.hab).reduce((a,[f,n])=>a+Math.round(n*5*(st.multByWeek.get(nvLunes(f))||1)),0);
   const pinXP=()=>PINS.reduce((a,p)=>a+(S.nv.pins[p.id]?RARE_XP[p.r]:0),0);
   let nuevas=[]; for(let k=0;k<4;k++){ const n=chequearChapitas(lvOf(st.exXP+habXP+pinXP()),st); if(!n.length) break; nuevas=nuevas.concat(n); }
-  const px=pinXP(); return {exXP:st.exXP,habXP,pinXP:px,total:st.exXP+habXP+px,st,nuevas};
+  const px=pinXP(), ex=(Auth&&Auth.user&&Auth.xpExtra)||0; return {exXP:st.exXP,habXP,pinXP:px,adminXP:ex,total:Math.max(0,st.exXP+habXP+px+ex),st,nuevas};
 }
 
 function launchConfetti(){ const box=$('#confettiBox'); if(!box||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -1834,7 +1834,7 @@ const Pp={
     q=String(q||'').toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._ áéíóúñü]/g,'').trim().slice(0,20); if(q.length<2) return [];
     const yo=Am.d&&Am.d.usuario;
     if(!SB) return Object.keys(PP_DEMO).filter(u=>u!==yo&&(u.includes(q)||String(AM_DEMO[u]||'').toLowerCase().includes(q))).map(u=>this.demo(u));
-    const {data}=await SB.from('publico').select('usuario,nombre,avatar,nivel').or('usuario.ilike.%'+q+'%,nombre.ilike.%'+q+'%').neq('usuario',yo||'').limit(20);
+    const {data}=await SB.from('publico').select('usuario,nombre,avatar,nivel').or('usuario.ilike.%'+q+'%,nombre.ilike.%'+q+'%').neq('usuario',yo||'').not('oculto','is',true).limit(20);
     (data||[]).forEach(x=>{ if(Am.d&&Am.d.nombres) Am.d.nombres[x.usuario]=x.nombre||('@'+x.usuario); }); return data||[]; },
   rel(u){ const d=Am.d; if(!d) return 'ninguna'; if(u===d.usuario) return 'yo'; if(d.amigos.includes(u)) return 'amigos'; if(d.enviadas.includes(u)) return 'enviada'; if(d.recibidas.includes(u)) return 'recibida'; return 'ninguna'; },
   // Sube tu nivel, avatar, título, racha y chapitas a publico (solo cuando cambian)
@@ -2039,7 +2039,8 @@ const Auth={
     await this.leerPlan(); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
-      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null;
+      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0;
+      if(data&&data.baneado){ await this.signOut(); try{ abrirAuth('🚫 Esta cuenta fue suspendida. Si crees que es un error, escríbenos.'); }catch(_){} return; }
       if(this.plan==='pro'&&this.proHasta&&new Date(this.proHasta)<new Date()) this.plan='gratis'; }catch(e){ this.plan='gratis'; } },
   _accs(){ try{ return JSON.parse(localStorage.getItem(LOCAL_ACC))||{}; }catch(e){ return {}; } },
   _saveAccs(a){ try{ localStorage.setItem(LOCAL_ACC,JSON.stringify(a)); }catch(e){} },
@@ -2290,7 +2291,7 @@ function renderCuenta(){
   c.dataset.u=u.email;
   c.innerHTML='<h3>Tu cuenta <small id="ctaPlan">'+planTxt+'</small></h3>'+
     '<div class="nw-food" style="border:0"><span aria-hidden="true" style="width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700">'+((u.name||u.email)[0]||'?').toUpperCase()+'</span><div class="t"><b>'+(u.name||'Sin nombre')+'</b><small>'+u.email+'</small></div></div>'+
-    '<p class="sum-note" id="ctaEst">'+est+'</p><div class="sum-actions"><button type="button" class="btn btn-ghost" id="ctaSync">Guardar ahora</button><button type="button" class="reset" id="ctaSalir">Cerrar sesión</button></div>'+
+    '<p class="sum-note" id="ctaEst">'+est+'</p><div class="sum-actions"><button type="button" class="btn btn-ghost" id="ctaSync">Guardar ahora</button><button type="button" class="reset" id="ctaSalir">Cerrar sesión</button></div>'+(Auth.esAdmin?'<button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" data-adminopen>🛡️ Panel de administración</button>':'')+
     '<details class="starter-quick"><summary>Eliminar mi cuenta</summary><p class="sum-note">Se borran tu cuenta y todo tu progreso guardado. No se puede deshacer.</p><button type="button" class="reset" id="ctaBorrar" style="color:#FCA5A5">Eliminar mi cuenta</button><form class="bk-confirm" id="ctaConfirm" hidden novalidate><p><b>¿Seguro?</b><span>Perderás tu registro de series, tu perfil, tus amigos y tu plan. Para confirmar, escribe tu contraseña.</span></p><label class="field" style="display:block;margin-top:10px"><span>Contraseña</span><input type="email" class="sr-only" tabindex="-1" aria-hidden="true" autocomplete="username" value="'+u.email+'" readonly><input type="password" id="ctaPass" name="password" autocomplete="current-password"></label><p class="form-error" id="ctaErr" role="alert" style="margin-top:6px;min-height:0;color:#FCA5A5"></p><div class="sum-actions"><button class="btn btn-primary" type="submit" id="ctaSi" disabled style="background:#DC2626;color:#fff">Eliminar definitivamente</button><button class="reset" type="button" id="ctaNo">Cancelar</button></div></form></details>';
 }
 function renderNube(){ renderCuenta(); }
@@ -2300,8 +2301,94 @@ function nubeLuego(){ Sync.luego(); }
 function conCuenta(fn,msg){ if(Auth.user) return fn(); abrirAuth(msg||'Para activar Newen Pro necesitas una cuenta. Así tu plan queda guardado aunque cambies de teléfono.'); }
 async function activarPro(on){ try{ await Auth.setPlan(on); setPro(esPro()); toast(on?'⭐ Pro activado':'Volviste al plan gratis'); }catch(x){ toast(String(x)); } }
 
+/* ============================================================
+   Analítica simple: qué tocan las personas (sin datos personales)
+   ============================================================ */
+const Ev={ q:[], n:0, ult:'', t:0, anon:null,
+  init(){ if(!SB||this.listo) return; this.listo=true;
+    try{ this.anon=localStorage.getItem('newen.v3.anon'); if(!this.anon){ this.anon=Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('newen.v3.anon',this.anon); } }catch(e){ this.anon='x'+Date.now(); }
+    this.log('abrir');
+    document.addEventListener('click',e=>{ const el=e.target.closest(EV_SEL); if(!el) return; const n=evNombre(el); if(n) this.log(n); },true);
+    document.addEventListener('submit',e=>{ if(e.target&&e.target.id) this.log('form:'+e.target.id); },true);
+    setInterval(()=>this.enviar(),20000);
+    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') this.enviar(); }); },
+  log(n){ n=String(n).toLowerCase().replace(/[^a-z0-9_:.-]/g,'_').slice(0,48); if(n.length<2||this.n>300) return;
+    const ahora=Date.now(); if(n===this.ult&&ahora-this.t<2000) return; this.ult=n; this.t=ahora; this.n++;
+    this.q.push({evento:n,user_id:(Auth.user&&!String(Auth.user.id).startsWith('local:'))?Auth.user.id:null,anon_id:this.anon}); if(this.q.length>=15) this.enviar(); },
+  async enviar(){ if(!SB||!this.q.length) return; const filas=this.q.splice(0,50); try{ await SB.from('eventos').insert(filas); }catch(e){} } };
+const EV_ATTR=['go','nwview','nwprog','nwhow','lglog','habit','share','avpick','pin','level','calopen','tips','nwplan','nwproopen','cy','mode','nwsport','nwswap','ppver','ppadd','amadd','dsnew','dsacc','bgset','install','nwday','day','adminopen'];
+const EV_SEL=EV_ATTR.map(a=>'[data-'+a+']').join(',')+',#nwSub,#mpGo,#lgSave,#ctaSync,#ctaSalir,.ex-name';
+function evNombre(el){
+  for(const a of EV_ATTR){ const k=a.replace(/-([a-z])/g,(m,c)=>c.toUpperCase()); if(el.dataset&&k in el.dataset){ const v=el.dataset[k];
+    if(['go','nwview','nwprog','mode','nwplan','nwsport'].includes(a)&&v) return a+':'+v; return a; } }
+  if(el.id) return 'btn:'+el.id; if(el.classList.contains('ex-name')) return 'ver_ejercicio'; return '';
+}
+
+/* Personas con la app abierta en este momento (Supabase Realtime Presence) */
+const EnLinea={ ch:null, n:{total:0,cuentas:0,invitados:0}, oyentes:[],
+  init(){ if(!SB||this.ch) return; const key=(Auth.user&&Auth.user.id)||(Ev.anon||('a'+Math.random()));
+    this.ch=SB.channel('newen-en-linea',{config:{presence:{key}}});
+    this.ch.on('presence',{event:'sync'},()=>{ const st=this.ch.presenceState(); let c=0,g=0; Object.values(st).forEach(arr=>{ (arr[0]&&arr[0].cuenta)?c++:g++; }); this.n={total:c+g,cuentas:c,invitados:g}; this.oyentes.forEach(f=>{ try{ f(this.n); }catch(e){} }); })
+      .subscribe(async st=>{ if(st==='SUBSCRIBED') await this.ch.track({cuenta:!!Auth.user,desde:new Date().toISOString()}); }); },
+  async retrack(){ if(this.ch) try{ await this.ch.track({cuenta:!!Auth.user,desde:new Date().toISOString()}); }catch(e){} } };
+
+/* ============================================================
+   Panel de administración (solo cuentas en ADMIN_EMAILS de Netlify)
+   ============================================================ */
+const EV_TXT={abrir:'Abrió la app','go:rutina':'Sección Rutina','go:comidas':'Sección Comidas','go:inicio':'Sección Inicio','go:consejos':'Sección Consejos','go:tu':'Sección Tú','nwview:mix':'Vista: un poco de todo','nwview:week':'Vista: repartido en la semana',
+  nwhow:'Ver cómo se hace un ejercicio',ver_ejercicio:'Ver un ejercicio',lglog:'Registrar series',habit:'Marcar un hábito',share:'Compartir',avpick:'Cambiar avatar',pin:'Ver chapitas',level:'Ver nivel',calopen:'Calendario',tips:'Consejos',cy:'Ciclo menstrual',
+  ppver:'Ver perfil de otra persona',ppadd:'Agregar amigo',amadd:'Agregar amigo',dsnew:'Crear desafío',dsacc:'Aceptar desafío',bgset:'Cambiar fondo',install:'Instalar app',nwday:'Cambiar de día',day:'Cambiar de día',nwswap:'Cambiar ejercicio',
+  'btn:nwsub':'Tocar "Suscribirme"','btn:mpgo':'Ir a pagar','btn:lgsave':'Guardar series','btn:ctasync':'Guardar ahora','btn:ctasalir':'Cerrar sesión','form:profileform':'Guardar perfil',nwproopen:'Ver plan Pro',adminopen:'Abrir panel admin'};
+const evTxt=e=>EV_TXT[e]||(e.startsWith('nwprog:')?'Elegir deporte: '+e.slice(7):e.startsWith('mode:')?'Modo: '+e.slice(5):e.startsWith('nwplan:')?'Plan Pro: '+(e.endsWith(':a')?'anual':'mensual'):e.startsWith('form:')?'Formulario: '+e.slice(5):e);
+const Adm={ esAdmin:false, dias:7, q:'',
+  async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw d.error||r.status; return d; },
+  async revisar(){ if(!SB||!Auth.user) return; try{ const d=await this.api({accion:'yo'}); Auth.esAdmin=!!d.admin; }catch(e){ Auth.esAdmin=false; } if(Auth.esAdmin){ const c=$('#cuentaCard'); if(c) c.dataset.u=''; renderCuenta(); } },
+  async abrir(){ if(!Auth.esAdmin) return;
+    openSheet('<h3 class="sim-h" id="nwTecTitle">🛡️ Administración</h3>'+
+      '<div class="adm-live"><span class="adm-dot" aria-hidden="true"></span><b id="admOn">…</b><span id="admOnD" class="sum-note"></span></div>'+
+      '<div class="nw-plan" role="group" aria-label="Período" style="margin:12px 0"><button type="button" data-admd="1">Hoy</button><button type="button" data-admd="7">7 días</button><button type="button" data-admd="30">30 días</button></div>'+
+      '<div id="admRes" class="adm-grid"><p class="sum-note">Cargando…</p></div>'+
+      '<h4 class="adm-h">Lo que más usan</h4><ol id="admTop" class="adm-top"></ol>'+
+      '<h4 class="adm-h">Usuarios</h4><form id="admBus" class="adm-bus"><input type="search" id="admQ" placeholder="Buscar por correo, @usuario o nombre" aria-label="Buscar usuario"><button type="submit" class="btn btn-ghost">Buscar</button></form><div id="admUs" class="adm-us"></div>');
+    const pinta=n=>{ const a=$('#admOn'); if(!a) return; a.textContent=n.total+(n.total===1?' persona en línea ahora':' personas en línea ahora'); $('#admOnD').textContent=' · '+n.cuentas+' con cuenta, '+n.invitados+' sin cuenta'; };
+    EnLinea.oyentes=[pinta]; pinta(EnLinea.n);
+    this.cargar(); this.buscar(''); },
+  async cargar(){ const box=$('#admRes'); if(!box) return; $$('[data-admd]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.admd===this.dias)));
+    try{ const d=await this.api({accion:'resumen',dias:this.dias}); const per=this.dias===1?'hoy':'en '+this.dias+' días';
+      const k=(n,t)=>'<div class="adm-k"><b>'+(n||0).toLocaleString('es-CL')+'</b><span>'+t+'</span></div>';
+      box.innerHTML=k(d.usuarios,'cuentas en total')+k(d.nuevos,'cuentas nuevas '+per)+k(d.activos_periodo,'personas activas '+per)+k(d.activos_24h,'activas últimas 24 h')+k(d.pro,'Pro pagado')+k(d.pro_beta,'Pro beta')+k(d.baneados,'suspendidas')+k(d.toques,'toques '+per);
+      const max=Math.max(1,...(d.top||[]).map(x=>x.n));
+      $('#admTop').innerHTML=(d.top||[]).length?(d.top||[]).map(x=>'<li><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>').join(''):'<li class="sum-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
+    }catch(e){ box.innerHTML='<p class="sum-note">No pudimos cargar el resumen ('+esc(String(e))+'). Revisa que corriste supabase/admin.sql.</p>'; } },
+  async buscar(q){ this.q=q; const box=$('#admUs'); if(!box) return; box.innerHTML='<p class="sum-note">Buscando…</p>';
+    try{ const L=await this.api({accion:'usuarios',q}); this.lista=L;
+      box.innerHTML=L.length?L.map(u=>{ const pro=u.plan==='pro'&&(!u.pro_hasta||new Date(u.pro_hasta)>new Date()), yo=Auth.user&&u.id===Auth.user.id;
+        return '<div class="adm-u'+(u.baneado?' ban':'')+'" data-admu="'+u.id+'"><div class="adm-ui"><b>'+esc(u.nombre||'Sin nombre')+(u.usuario?' <small>@'+esc(u.usuario)+'</small>':'')+'</b><small>'+esc(u.email||'')+'</small>'+
+          '<small>Nivel '+(u.nivel||1)+' · '+((u.xp||0)).toLocaleString('es-CL')+' XP'+(u.xp_extra?' ('+(u.xp_extra>0?'+':'')+u.xp_extra+' de admin)':'')+' · '+(pro?'⭐ Pro':u.plan==='pro_beta'?'Pro beta':'Gratis')+(u.baneado?' · 🚫 Suspendida':'')+'</small>'+
+          '<small>Creada '+new Date(u.creada).toLocaleDateString('es-CL')+(u.ultimo_ingreso?' · último ingreso '+new Date(u.ultimo_ingreso).toLocaleDateString('es-CL'):'')+'</small></div>'+
+          '<div class="adm-acc"><button type="button" class="btn btn-ghost" data-adma="pro" data-on="'+(pro?0:1)+'">'+(pro?'Quitar Pro':'Dar Pro')+'</button>'+
+          '<span class="adm-xp"><input type="number" inputmode="numeric" step="10" value="100" aria-label="Cantidad de XP" data-admxp><button type="button" class="btn btn-ghost" data-adma="xp" data-sig="1">+ XP</button><button type="button" class="btn btn-ghost" data-adma="xp" data-sig="-1">− XP</button></span>'+
+          (yo?'':'<button type="button" class="reset" data-adma="ban" data-on="'+(u.baneado?0:1)+'" style="'+(u.baneado?'':'color:#FCA5A5')+'">'+(u.baneado?'Quitar suspensión':'Suspender cuenta')+'</button>')+'</div></div>'; }).join(''):'<p class="sum-note">No hay usuarios con esa búsqueda.</p>';
+    }catch(e){ box.innerHTML='<p class="sum-note">No pudimos cargar los usuarios ('+esc(String(e))+').</p>'; } },
+  async accion(b){ const fila=b.closest('[data-admu]'), id=fila.dataset.admu, a=b.dataset.adma; let cuerpo={accion:a,id};
+    if(a==='pro') cuerpo.on=b.dataset.on==='1';
+    if(a==='xp'){ const n=Math.abs(Math.trunc(+fila.querySelector('[data-admxp]').value||0)); if(!n){ toast('Escribe una cantidad de XP'); return; } cuerpo.delta=n*(+b.dataset.sig); }
+    if(a==='ban'){ cuerpo.on=b.dataset.on==='1'; if(b.dataset.ok!=='1'){ b.dataset.ok='1'; b.textContent=cuerpo.on?'Toca de nuevo para suspender':'Toca de nuevo para quitar la suspensión'; return; } }
+    b.disabled=true;
+    try{ await this.api(cuerpo); toast(a==='pro'?(cuerpo.on?'⭐ Pro activado':'Pro quitado'):a==='xp'?(cuerpo.delta>0?'+':'')+cuerpo.delta+' XP':cuerpo.on?'🚫 Cuenta suspendida':'Suspensión quitada');
+      if(Auth.user&&id===Auth.user.id){ await Auth.leerPlan(); setPro(esPro()); try{ renderNivel(); }catch(e){} }
+      this.buscar(this.q); this.cargar(); }
+    catch(e){ toast('No se pudo: '+e); b.disabled=false; } } };
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-adminopen]')) Adm.abrir();
+  const d=e.target.closest('[data-admd]'); if(d){ Adm.dias=+d.dataset.admd; Adm.cargar(); }
+  const a=e.target.closest('[data-adma]'); if(a) Adm.accion(a);
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='admBus'){ e.preventDefault(); Adm.buscar($('#admQ').value.trim()); } });
+
 async function cuentasInit(){
-  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); },0);
+  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); Adm.revisar(); },0);
   const _lg=lgSave, _pf=pfSave, _st=stSave;
   lgSave=function(){ _lg(); Sync.luego(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); };
   // Amigos, desafíos y fondo también se suben solos al cambiar

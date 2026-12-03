@@ -1,0 +1,71 @@
+// POST /api/admin  { accion, ... }  (con el token de la sesión)
+// Panel de administración. Solo funciona para los correos en la variable de Netlify ADMIN_EMAILS (separados por coma).
+import { json, sameOrigin, readJson } from '../lib/push.mjs';
+import { supaReady, userFromReq, admin } from '../lib/supa.mjs';
+
+const esAdmin = (email) => (process.env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean).includes(String(email || '').toLowerCase());
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function rpc(fn, args) {
+  const r = await admin('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
+  if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status);
+  return r.json();
+}
+async function perfil(id) {
+  const r = await admin('/rest/v1/perfiles?user_id=eq.' + id + '&select=*');
+  if (!r.ok) throw new Error('db');
+  return (await r.json())[0] || null;
+}
+async function guardarPerfil(id, cambio) {
+  const ya = await perfil(id);
+  const r = ya
+    ? await admin('/rest/v1/perfiles?user_id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(cambio) })
+    : await admin('/rest/v1/perfiles', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ user_id: id, ...cambio }) });
+  if (!r.ok) throw new Error('db');
+}
+
+export default async (req) => {
+  if (req.method !== 'POST') return json(405, { error: 'method' });
+  if (!sameOrigin(req)) return json(403, { error: 'origin' });
+  if (!supaReady()) return json(503, { error: 'config' });
+  const user = await userFromReq(req);
+  if (!user) return json(401, { error: 'auth' });
+  if (!esAdmin(user.email)) return json(403, { error: 'no_admin' });
+  let b; try { b = await readJson(req); } catch { return json(400, { error: 'body' }); }
+  const accion = b && b.accion;
+  const id = b && b.id;
+  try {
+    if (accion === 'yo') return json(200, { admin: true });
+    if (accion === 'resumen') return json(200, await rpc('admin_resumen', { dias: Math.max(1, Math.min(365, +b.dias || 7)) }));
+    if (accion === 'usuarios') return json(200, await rpc('admin_usuarios', { q: String(b.q || '').slice(0, 60), lim: 50 }));
+
+    if (!id || !UUID.test(id)) return json(400, { error: 'id' });
+    if (accion === 'pro') {
+      await guardarPerfil(id, b.on ? { plan: 'pro', pro_hasta: null } : { plan: 'gratis', pro_hasta: null });
+      return json(200, { ok: true });
+    }
+    if (accion === 'xp') {
+      const d = Math.trunc(+b.delta || 0);
+      if (!d || Math.abs(d) > 100000) return json(400, { error: 'delta' });
+      const p = await perfil(id);
+      const nuevo = Math.max(-1000000, Math.min(1000000, ((p && p.xp_extra) || 0) + d));
+      await guardarPerfil(id, { xp_extra: nuevo });
+      return json(200, { ok: true, xp_extra: nuevo });
+    }
+    if (accion === 'ban') {
+      if (id === user.id) return json(400, { error: 'yo_mismo' });
+      const on = !!b.on;
+      // Bloquea el inicio de sesión (≈100 años) o lo libera
+      const r = await admin('/auth/v1/admin/users/' + id, { method: 'PUT', body: JSON.stringify({ ban_duration: on ? '876000h' : 'none' }) });
+      if (!r.ok) return json(502, { error: 'auth_ban' });
+      await guardarPerfil(id, { baneado: on });
+      await admin('/rest/v1/publico?user_id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ oculto: on }) });
+      return json(200, { ok: true });
+    }
+    return json(400, { error: 'accion' });
+  } catch (e) {
+    console.error('admin', accion, e && e.message);
+    return json(502, { error: 'db' });
+  }
+};
+export const config = { path: '/api/admin' };
