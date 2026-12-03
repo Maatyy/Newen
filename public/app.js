@@ -2309,14 +2309,14 @@ const Ev={ q:[], n:0, ult:'', t:0, anon:null,
     try{ this.anon=localStorage.getItem('newen.v3.anon'); if(!this.anon){ this.anon=Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('newen.v3.anon',this.anon); } }catch(e){ this.anon='x'+Date.now(); }
     this.log('abrir');
     document.addEventListener('click',e=>{ const el=e.target.closest(EV_SEL); if(!el) return; const n=evNombre(el); if(n) this.log(n); },true);
-    document.addEventListener('submit',e=>{ if(e.target&&e.target.id) this.log('form:'+e.target.id); },true);
+    document.addEventListener('submit',e=>{ if(e.target&&e.target.id&&!/^adm/.test(e.target.id)) this.log('form:'+e.target.id); },true);
     setInterval(()=>this.enviar(),20000);
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') this.enviar(); }); },
   log(n){ n=String(n).toLowerCase().replace(/[^a-z0-9_:.-]/g,'_').slice(0,48); if(n.length<2||this.n>300) return;
     const ahora=Date.now(); if(n===this.ult&&ahora-this.t<2000) return; this.ult=n; this.t=ahora; this.n++;
     this.q.push({evento:n,user_id:(Auth.user&&!String(Auth.user.id).startsWith('local:'))?Auth.user.id:null,anon_id:this.anon}); if(this.q.length>=15) this.enviar(); },
   async enviar(){ if(!SB||!this.q.length) return; const filas=this.q.splice(0,50); try{ await SB.from('eventos').insert(filas); }catch(e){} } };
-const EV_ATTR=['go','nwview','nwprog','nwhow','lglog','habit','share','avpick','pin','level','calopen','tips','nwplan','nwproopen','cy','mode','nwsport','nwswap','ppver','ppadd','amadd','dsnew','dsacc','bgset','install','nwday','day','adminopen'];
+const EV_ATTR=['go','nwview','nwprog','nwhow','lglog','habit','share','avpick','pin','level','calopen','tips','nwplan','nwproopen','cy','mode','nwsport','nwswap','ppver','ppadd','amadd','dsnew','dsacc','bgset','install','nwday','day'];
 const EV_SEL=EV_ATTR.map(a=>'[data-'+a+']').join(',')+',#nwSub,#mpGo,#lgSave,#ctaSync,#ctaSalir,.ex-name';
 function evNombre(el){
   for(const a of EV_ATTR){ const k=a.replace(/-([a-z])/g,(m,c)=>c.toUpperCase()); if(el.dataset&&k in el.dataset){ const v=el.dataset[k];
