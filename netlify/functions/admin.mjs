@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function rpc(fn, args) {
   const r = await admin('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(args) });
-  if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status);
+  if (!r.ok) { const t = await r.text().catch(() => ''); let m = ''; try { m = JSON.parse(t).message || ''; } catch {} throw new Error(fn + ' ' + r.status + (m ? ': ' + m : '')); }
   return r.json();
 }
 async function perfil(id) {
@@ -66,7 +66,7 @@ export default async (req) => {
     return json(400, { error: 'accion' });
   } catch (e) {
     console.error('admin', accion, e && e.message);
-    return json(502, { error: 'db' });
+    return json(502, { error: 'db', detalle: String((e && e.message) || '').slice(0, 200) });
   }
 };
 export const config = { path: '/api/admin' };

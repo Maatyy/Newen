@@ -2341,7 +2341,7 @@ const EV_TXT={abrir:'Abrió la app','go:rutina':'Sección Rutina','go:comidas':'
   'btn:nwsub':'Tocar "Suscribirme"','btn:mpgo':'Ir a pagar','btn:lgsave':'Guardar series','btn:ctasync':'Guardar ahora','btn:ctasalir':'Cerrar sesión','form:profileform':'Guardar perfil',nwproopen:'Ver plan Pro',adminopen:'Abrir panel admin'};
 const evTxt=e=>EV_TXT[e]||(e.startsWith('nwprog:')?'Elegir deporte: '+e.slice(7):e.startsWith('mode:')?'Modo: '+e.slice(5):e.startsWith('nwplan:')?'Plan Pro: '+(e.endsWith(':a')?'anual':'mensual'):e.startsWith('form:')?'Formulario: '+e.slice(5):e);
 const Adm={ esAdmin:false, dias:7, q:'',
-  async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw d.error||r.status; return d; },
+  async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw (d.error||r.status)+(d.detalle?' · '+d.detalle:''); return d; },
   async revisar(){ if(!SB||!Auth.user) return; this.err=''; try{ const d=await this.api({accion:'yo'}); Auth.esAdmin=!!d.admin; }catch(e){ Auth.esAdmin=false; this.err=String(e); } const c=$('#cuentaCard'); if(c) c.dataset.u=''; renderCuenta(); },
   async abrir(){ if(!Auth.esAdmin) return;
     openSheet('<div class="adm">'+
