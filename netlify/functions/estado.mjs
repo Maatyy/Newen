@@ -8,10 +8,11 @@ export default async () => {
   let prueba = 'sin probar';
   if (supaReady()) { try { const r = await admin('/rest/v1/perfiles?select=user_id&limit=1'); prueba = r.ok ? 'OK, Supabase acepta la llave' : 'Supabase responde ' + r.status + ': ' + ((await r.json().catch(() => ({}))).message || ''); } catch (e) { prueba = 'sin conexión con Supabase'; } }
   const k = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const raros = [...k].filter(c => !/[A-Za-z0-9_.\-]/.test(c)).map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
   return json(200, {
   prueba_llave_secreta: prueba,
   largo_llave_secreta: k.length,
-  llave_con_caracteres_raros: /[^A-Za-z0-9_.\-]/.test(k),
+  llave_con_caracteres_raros: raros.length ? raros.join(' ') : false,
   supabase_url: !!process.env.SUPABASE_URL,
   supabase_anon_key: !!process.env.SUPABASE_ANON_KEY,
   supabase_service_role_key: !!process.env.SUPABASE_SERVICE_ROLE_KEY,
