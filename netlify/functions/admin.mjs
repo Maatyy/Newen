@@ -41,6 +41,7 @@ export default async (req) => {
     if (accion === 'usuarios') return json(200, await rpc('admin_usuarios', { q: String(b.q || '').slice(0, 60), lim: 50 }));
 
     if (!id || !UUID.test(id)) return json(400, { error: 'id' });
+    if (accion === 'amigos') return json(200, await rpc('admin_amigos', { uid: id }));
     if (accion === 'pro') {
       await guardarPerfil(id, b.on ? { plan: 'pro', pro_hasta: null } : { plan: 'gratis', pro_hasta: null });
       return json(200, { ok: true });

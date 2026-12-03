@@ -2370,7 +2370,8 @@ const Adm={ esAdmin:false, dias:7, q:'',
       box.innerHTML=L.length?L.map(u=>{ const pro=u.plan==='pro'&&(!u.pro_hasta||new Date(u.pro_hasta)>new Date()), yo=Auth.user&&u.id===Auth.user.id;
         return '<div class="adm-u'+(u.baneado?' ban':'')+'" data-admu="'+u.id+'"><div class="adm-ui"><b>'+esc(u.nombre||'Sin nombre')+(u.usuario?' <small>@'+esc(u.usuario)+'</small>':'')+'</b><small>'+esc(u.email||'')+'</small>'+
           '<small>Nivel '+(u.nivel||1)+' · '+((u.xp||0)).toLocaleString('es-CL')+' XP'+(u.xp_extra?' ('+(u.xp_extra>0?'+':'')+u.xp_extra+' de admin)':'')+' · '+(pro?'⭐ Pro':u.plan==='pro_beta'?'Pro beta':'Gratis')+(u.baneado?' · 🚫 Suspendida':'')+'</small>'+
-          '<small>Creada '+new Date(u.creada).toLocaleDateString('es-CL')+(u.ultimo_ingreso?' · último ingreso '+new Date(u.ultimo_ingreso).toLocaleDateString('es-CL'):'')+'</small></div>'+
+          '<small>Creada '+new Date(u.creada).toLocaleDateString('es-CL')+(u.ultimo_ingreso?' · último ingreso '+new Date(u.ultimo_ingreso).toLocaleDateString('es-CL'):'')+'</small>'+
+          '<details class="adm-am" data-admam><summary>👥 Amigos ('+(u.amigos||0)+')</summary><div class="adm-aml">'+((u.amigos||0)?'<p class="adm-note">Cargando…</p>':'<p class="adm-note">Todavía no tiene amigos.</p>')+'</div></details></div>'+
           '<div class="adm-acc"><button type="button" class="adm-btn" data-adma="pro" data-on="'+(pro?0:1)+'">'+(pro?'Quitar Pro':'Dar Pro')+'</button>'+
           '<span class="adm-xp"><input type="number" inputmode="numeric" step="10" value="100" aria-label="Cantidad de XP" data-admxp><button type="button" class="adm-btn" data-adma="xp" data-sig="1">+ XP</button><button type="button" class="adm-btn" data-adma="xp" data-sig="-1">− XP</button></span>'+
           (yo?'':'<button type="button" class="adm-btn '+(u.baneado?'':'adm-danger')+'" data-adma="ban" data-on="'+(u.baneado?0:1)+'">'+(u.baneado?'Quitar suspensión':'Suspender cuenta')+'</button>')+'</div></div>'; }).join(''):'<p class="adm-note">No hay usuarios con esa búsqueda.</p>';
@@ -2390,6 +2391,11 @@ document.addEventListener('click',e=>{
   const d=e.target.closest('[data-admd]'); if(d){ Adm.dias=+d.dataset.admd; Adm.cargar(); }
   const a=e.target.closest('[data-adma]'); if(a) Adm.accion(a);
 });
+document.addEventListener('toggle',async e=>{ const d=e.target; if(!d.matches||!d.matches('details[data-admam]')||!d.open||d.dataset.ok) return;
+  const fila=d.closest('[data-admu]'), box=d.querySelector('.adm-aml'); if(!fila||!box||!box.querySelector('.adm-note')||/Todavía/.test(box.textContent)) return; d.dataset.ok='1';
+  try{ const L=await Adm.api({accion:'amigos',id:fila.dataset.admu});
+    box.innerHTML=L.length?'<ul>'+L.map(a=>'<li><b>'+esc(a.nombre||'Sin nombre')+'</b>'+(a.usuario?' <small>@'+esc(a.usuario)+'</small>':'')+'<small>Nivel '+(a.nivel||1)+(a.email?' · '+esc(a.email):'')+'</small></li>').join('')+'</ul>':'<p class="adm-note">Todavía no tiene amigos.</p>'; }
+  catch(x){ d.dataset.ok=''; box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los amigos ('+esc(String(x))+').</p>'; } },true);
 document.addEventListener('submit',e=>{ if(e.target.id==='admBus'){ e.preventDefault(); Adm.buscar($('#admQ').value.trim()); } });
 
 async function cuentasInit(){

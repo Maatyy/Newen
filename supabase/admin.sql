@@ -54,7 +54,8 @@ returns json language sql security definer set search_path = public as $$
     select u.id, u.email, u.created_at as creada, u.last_sign_in_at as ultimo_ingreso,
            p.usuario, p.nombre, p.nivel, p.xp,
            coalesce(pf.plan, 'gratis') as plan, pf.pro_hasta,
-           coalesce(pf.xp_extra, 0) as xp_extra, coalesce(pf.baneado, false) as baneado
+           coalesce(pf.xp_extra, 0) as xp_extra, coalesce(pf.baneado, false) as baneado,
+           (select count(*) from public.amistades a where a.estado = 'aceptada' and (a.de = u.id or a.para = u.id)) as amigos
     from auth.users u
     left join public.publico  p  on p.user_id  = u.id
     left join public.perfiles pf on pf.user_id = u.id
@@ -65,7 +66,20 @@ returns json language sql security definer set search_path = public as $$
   ) t;
 $$;
 
+create or replace function public.admin_amigos(uid uuid)
+returns json language sql security definer set search_path = public as $$
+  select coalesce(json_agg(t order by t.usuario), '[]'::json) from (
+    select p.user_id as id, p.usuario, p.nombre, p.nivel,
+           (select email from auth.users where id = p.user_id) as email
+    from public.amistades a
+    join public.publico p on p.user_id = case when a.de = uid then a.para else a.de end
+    where a.estado = 'aceptada' and (a.de = uid or a.para = uid)
+  ) t;
+$$;
+
 revoke all on function public.admin_resumen(integer)        from public, anon, authenticated;
 revoke all on function public.admin_usuarios(text, integer) from public, anon, authenticated;
 grant execute on function public.admin_resumen(integer)        to service_role;
 grant execute on function public.admin_usuarios(text, integer) to service_role;
+revoke all on function public.admin_amigos(uuid) from public, anon, authenticated;
+grant execute on function public.admin_amigos(uuid) to service_role;
