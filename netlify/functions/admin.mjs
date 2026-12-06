@@ -40,6 +40,17 @@ export default async (req) => {
     if (accion === 'resumen') return json(200, await rpc('admin_resumen', { dias: Math.max(1, Math.min(365, +b.dias || 7)) }));
     if (accion === 'usuarios') return json(200, await rpc('admin_usuarios', { q: String(b.q || '').slice(0, 60), lim: 50 }));
     if (accion === 'por_revisar') return json(200, await rpc('admin_usuarios_revisar', {}));
+    if (accion === 'opiniones') {
+      const r = await admin('/rest/v1/opiniones?select=estrellas,texto,donde,version,creada,user_id&order=creada.desc&limit=100');
+      if (!r.ok) throw new Error('opiniones ' + r.status);
+      const L = await r.json();
+      const ids = [...new Set(L.map(o => o.user_id).filter(x => x && UUID.test(x)))];
+      let us = {};
+      if (ids.length) { const p = await admin('/rest/v1/publico?select=user_id,usuario&user_id=in.(' + ids.join(',') + ')'); if (p.ok) (await p.json()).forEach(x => { us[x.user_id] = x.usuario; }); }
+      const t = await admin('/rest/v1/rpc/opiniones_resumen', { method: 'POST', body: '{}' });
+      const res = t.ok ? await t.json() : {};
+      return json(200, { total: (res && res.total) || L.length, promedio: (res && res.promedio) || 0, lista: L.map(o => ({ estrellas: o.estrellas, texto: o.texto, donde: o.donde, version: o.version, creada: o.creada, usuario: us[o.user_id] || null })) });
+    }
 
     if (!id || !UUID.test(id)) return json(400, { error: 'id' });
     if (accion === 'amigos') return json(200, await rpc('admin_amigos', { uid: id }));

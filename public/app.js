@@ -1164,7 +1164,7 @@ function lgEjemplo(){
   }};
 }
 function lgLoad(){ try{ const x=JSON.parse(localStorage.getItem(LG_KEY)); if(x&&x.d) return x; }catch(e){} let off=null; try{ off=localStorage.getItem('newen.v3.demoOff'); }catch(e){} return MODO_PREVIEW&&!off?lgEjemplo():{ex:false,d:{}}; }
-function lgSave(){ try{ localStorage.setItem(LG_KEY,JSON.stringify(S.lg)); }catch(e){} }
+function lgSave(){ try{ localStorage.setItem(LG_KEY,JSON.stringify(S.lg)); }catch(e){} try{ Push.luego(); }catch(e){} }
 S.lg=lgLoad(); S.chSel=null; S.chM='peso';
 
 /* Rango de la rutina: "3 × 8–12" → 3 series de 8 a 12 */
@@ -1701,7 +1701,7 @@ function cerrarTour(armar){ $('#tour').hidden=true; try{ localStorage.setItem(TO
 /* Ajustes de avisos: se guardan y entran en el respaldo */
 const AV_KEY='newen.v3.avisos', AV_IDS=['remTrain','remHab','remRacha','remDes','remSport','remTime'];
 function leerLS(k,json){ try{ const v=localStorage.getItem(k); return v==null?null:(json?JSON.parse(v):v); }catch(e){ return null; } }
-function avGuardar(){ const o={}; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el) o[id]=el.type==='checkbox'?el.checked:el.value; }); try{ localStorage.setItem(AV_KEY,JSON.stringify(o)); }catch(e){} try{ Sync.luego(); }catch(e){} }
+function avGuardar(){ const o={}; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el) o[id]=el.type==='checkbox'?el.checked:el.value; }); try{ localStorage.setItem(AV_KEY,JSON.stringify(o)); }catch(e){} try{ Sync.luego(); }catch(e){} try{ Push.luego(); }catch(e){} }
 (function avCargar(){ const o=leerLS(AV_KEY,1); if(!o) return; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el&&id in o){ if(el.type==='checkbox') el.checked=!!o[id]; else el.value=o[id]; } }); })();
 document.addEventListener('change',e=>{ if(AV_IDS.includes(e.target.id)) avGuardar(); });
 /* Avisos por deporte: antes de jugar (pre) y al día siguiente (post) */
@@ -2023,9 +2023,9 @@ document.addEventListener('click',async e=>{
     else if(a==='prev'){ S.tour=Math.max(0,S.tour-1); renderTour(); } else if(a==='next'){ if(S.tour>=TOUR.length-1) cerrarTour(true); else { S.tour++; renderTour(); } } return; }
   if(t.closest('#simOpen')){ $('#simHour').value=Math.min(23,+$('#remTime').value+3); openEl('simSheet'); renderSim(); return; }
   if(t.closest('#simPlay')){ let h=7; $('#simHour').value=h; renderSim(); clearInterval(S.simT); S.simT=setInterval(()=>{ h++; $('#simHour').value=h; renderSim(); if(h>=23) clearInterval(S.simT); },350); return; }
+  if(t.closest('#testPush')&&Push.on()){ Push.prueba(); return; }
   if(t.closest('#simTest')||t.closest('#testPush')){ try{ if('Notification' in window&&Notification.permission==='granted'){ new Notification('Newen',{body:'💪 Así te llegan los avisos.'}); return; } }catch(_){} toast('Activa los avisos en Tú → Ajustes para recibir la prueba'); return; }
-  if(t.closest('#notifBtn')){ let ok=false; try{ if('Notification' in window) ok=(await Notification.requestPermission())==='granted'; }catch(_){}
-    $('#notifNote').textContent=ok?'✅ Avisos activados. Te escribimos a las '+$('#remTime').selectedOptions[0].text+'.':'Este navegador no permitió los avisos. En la app instalada en tu teléfono sí funcionan (en iPhone, desde iOS 16.4).'; $('#testPush').hidden=!ok; return; }
+  if(t.closest('#notifBtn')){ const r=await Push.activar(); notifNota(r); return; }
   if(t.closest('#toggleHabits')){ const b=$('#habitsBody'); b.hidden=!b.hidden; return; }
   if(t.closest('[data-firstoff]')){ $('#firstCard').hidden=true; return; }
   if(t.closest('#installLater')){ $('#installCard').hidden=true; return; }
@@ -2049,7 +2049,7 @@ document.addEventListener('change',e=>{ if(e.target.closest('#simSheet')&&e.targ
 const ST_KEY='newen.v3.estado';
 function stLoad(){ let x=null; try{ x=JSON.parse(localStorage.getItem(ST_KEY)); }catch(e){}
   x=x||{}; if(x.fecha!==hoyISO()){ x.fecha=hoyISO(); x.done={}; x.habits=[]; x.meals=null; x.scans=0; } return x; }
-function stSave(){ try{ localStorage.setItem(ST_KEY,JSON.stringify({fecha:hoyISO(),done:S.done,habits:$$('[data-habit]').filter(c=>c.checked).map(c=>c.dataset.habit),meals:S.meals,scans:S.scans,bag:$$('[data-bag][aria-pressed="true"]').map(b=>b.dataset.bag),pro:S.pro})); }catch(e){} }
+function stSave(){ try{ Push.luego(); }catch(e){} try{ localStorage.setItem(ST_KEY,JSON.stringify({fecha:hoyISO(),done:S.done,habits:$$('[data-habit]').filter(c=>c.checked).map(c=>c.dataset.habit),meals:S.meals,scans:S.scans,bag:$$('[data-bag][aria-pressed="true"]').map(b=>b.dataset.bag),pro:S.pro})); }catch(e){} }
 function stInit(){
   try{ const dp=JSON.parse(localStorage.getItem('newen.v3.deportes')); if(dp&&Array.isArray(dp.mine)){ S.mine=dp.mine.filter(k=>P[k]&&k!=='mix'); S.prof=dp.prof||{}; S.mine=S.mine.filter(k=>k==='gym'||S.prof[k]); if(!S.mine.length) S.mine=['gym']; if(!hasGym()){ S.sport=S.view=S.mine[0]; } S.weekMode=dp.weekMode||'auto'; S.plan=dp.plan||null; } }catch(e){}
   S.depOk=true;
@@ -2066,7 +2066,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('.ex-btn[data-ex],[da
 document.addEventListener('change',e=>{ if(e.target.matches('[data-habit]')) setTimeout(()=>{ stSave(); renderHoy(); },0); });
 
 /* Nivel según lo que haces: 10 XP por ejercicio anotado o marcado, 5 por hábito */
-function renderHoy(){
+function renderHoy(){ try{ renderNotifAd(); renderOpNudge(); }catch(e){}
   try{ renderNivel(); }catch(e){ console.error(e); }
   try{ aplicarNavidad(); }catch(e){ console.error(e); }
   const td=$('#todayCard'), u=S.user; if(!td) return;
@@ -2488,6 +2488,77 @@ const EV_TXT={abrir:'Abrió la app','go:rutina':'Sección Rutina','go:comidas':'
   ppver:'Ver perfil de otra persona',ppadd:'Agregar amigo',amadd:'Agregar amigo',dsnew:'Crear desafío',dsacc:'Aceptar desafío',bgset:'Cambiar fondo',install:'Instalar app',nwday:'Cambiar de día',day:'Cambiar de día',nwswap:'Cambiar ejercicio',
   'btn:nwsub':'Tocar "Suscribirme"','btn:mpgo':'Ir a pagar','btn:lgsave':'Guardar series','btn:ctasync':'Guardar ahora','btn:ctasalir':'Cerrar sesión','form:profileform':'Guardar perfil',nwproopen:'Ver plan Pro',adminopen:'Abrir panel admin'};
 const evTxt=e=>EV_TXT[e]||(e.startsWith('nwprog:')?'Elegir deporte: '+e.slice(7):e.startsWith('mode:')?'Modo: '+e.slice(5):e.startsWith('nwplan:')?'Plan Pro: '+(e.endsWith(':a')?'anual':'mensual'):e.startsWith('form:')?'Formulario: '+e.slice(5):e);
+/* ---------- Avisos push: suscribe el teléfono en /api/subscribe y le manda a Netlify el estado del día
+   (días de entreno, hábitos y si ya entrenaste) para que reminders.mjs sepa cuándo avisar ---------- */
+const PUSH_KEY='newen.v3.push';
+const Push={
+  soporta(){ return 'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window&&location.protocol==='https:'; },
+  on(){ try{ if(MODO_PREVIEW) return !!localStorage.getItem(PUSH_KEY); return this.soporta()&&Notification.permission==='granted'&&!!localStorage.getItem(PUSH_KEY); }catch(e){ return false; } },
+  b64(k){ const p='='.repeat((4-k.length%4)%4), b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from([...b].map(c=>c.charCodeAt(0))); },
+  async sub(crear){ const reg=await navigator.serviceWorker.ready; let x=await reg.pushManager.getSubscription(); if(x||!crear) return x;
+    const r=await fetch('/api/push-key'), {key}=await r.json().catch(()=>({})); if(!key) throw 'sin-clave';
+    return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:this.b64(key)}); },
+  estado(){ const u=S.user||{}, hoy=hoyISO(), lun=diasAtras((new Date().getDay()+6)%7), lunAnt=diasAtras((new Date().getDay()+6)%7+7);
+    const av=leerLS(AV_KEY,1)||{}, logs=Object.values((S.lg&&S.lg.d)||{}).flat();
+    const sem=(a,b)=>{ const xs=logs.filter(x=>x&&x.f>=a&&x.f<b); return {sess:new Set(xs.map(x=>x.f)).size,ex:xs.length,hab:0,xp:0}; };
+    const dias=(u.sched&&u.sched.length?u.sched:(PATTERN[u.freq]||[0,2,4])).map(d=>(d+1)%7);
+    const hab=$$('[data-habit]').filter(c=>c.checked).map(c=>c.dataset.habit);
+    return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Santiago',
+      rem:{train:av.remTrain!==false,hab:av.remHab!==false,hour:+(av.remTime||($('#remTime')||{}).value||19)},
+      weekly:true, days:dias, start:u.start||null,
+      today:{date:hoy,habits:hab,session:Object.values(S.done||{}).some(Boolean)||logs.some(x=>x&&x.f===hoy)},
+      week:{mon:lun,cur:sem(lun,'9999'),prev:sem(lunAnt,lun),freq:Math.min(6,Math.max(1,u.freq||dias.length||3))},
+      name:limpioNom(u.name||''), sess:dias.map(()=>['tu rutina',u.ptime||45])}; },
+  async enviar(x){ const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:x.toJSON(),state:this.estado()})}); if(!r.ok) throw 'subscribe-'+r.status; },
+  async activar(){ if(MODO_PREVIEW&&!this.soporta()){ try{ localStorage.setItem(PUSH_KEY,'1'); }catch(e){} renderNotifAd(); return 'ok'; } if(!this.soporta()) return 'no-soporta';
+    let p='default'; try{ p=await Notification.requestPermission(); }catch(e){} if(p!=='granted') return p==='denied'?'bloqueado':'no';
+    try{ const x=await this.sub(true); await this.enviar(x); localStorage.setItem(PUSH_KEY,'1'); renderNotifAd(); return 'ok'; }
+    catch(e){ return MODO_PREVIEW?'ok':'error'; } },
+  luego(){ if(MODO_PREVIEW||!this.on()) return; clearTimeout(this.t); this.t=setTimeout(async()=>{ try{ const x=await this.sub(false); if(x) await this.enviar(x); else localStorage.removeItem(PUSH_KEY); }catch(e){} },5000); },
+  async prueba(){ try{ const x=await this.sub(false); const r=await fetch('/api/test-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:x&&x.toJSON()})});
+      toast(r.ok?'🔔 Aviso de prueba enviado':r.status===429?'Espera unos segundos antes de otra prueba':'No pudimos mandar la prueba'); }catch(e){ toast('No pudimos mandar la prueba'); } }
+};
+function notifNota(r){ const n=$('#notifNote'), hr=($('#remTime')&&$('#remTime').selectedOptions[0])?$('#remTime').selectedOptions[0].text:'';
+  const txt={ok:'✅ Avisos activados. Te escribimos a las '+hr+'.',bloqueado:'Los avisos están bloqueados para Newen. Actívalos en los ajustes del navegador o del teléfono.',
+    'no-soporta':'Este navegador no permite avisos. Instala Newen en tu teléfono (en iPhone: Compartir → Agregar a inicio, desde iOS 16.4) y actívalos desde ahí.',
+    error:'No pudimos activar los avisos. Revisa tu conexión e inténtalo otra vez.',no:'No activaste los avisos. Puedes hacerlo cuando quieras.'}[r]||'';
+  if(n) n.textContent=txt; const tp=$('#testPush'); if(tp) tp.hidden=r!=='ok'; if(r==='ok') toast('🔔 Avisos activados'); else if(r!=='no') toast(txt); }
+/* Anuncio pequeño en Inicio: solo si ya armó su perfil, el navegador permite avisos y aún no decide. "Ahora no" lo esconde 14 días */
+const NOTIF_AD='newen.v3.notifAd';
+function renderNotifAd(){ const el=$('#notifAd'); if(!el) return; let ok=false;
+  try{ const t=+localStorage.getItem(NOTIF_AD)||0; ok=!!S.user&&!Push.on()&&Date.now()-t>14*864e5&&(MODO_PREVIEW||(Push.soporta()&&Notification.permission==='default')); }catch(e){}
+  el.hidden=!ok; try{ renderOpNudge(); }catch(e){} }
+document.addEventListener('click',async e=>{ const t=e.target;
+  if(t.closest('[data-notifad="si"]')){ const r=await Push.activar(); notifNota(r); if(r!=='ok'){ try{ localStorage.setItem(NOTIF_AD,String(Date.now())); }catch(_){} } renderNotifAd(); return; }
+  if(t.closest('[data-notifad="no"]')){ try{ localStorage.setItem(NOTIF_AD,String(Date.now())); }catch(_){} renderNotifAd(); toast('Listo. Puedes activarlos en Tú → Ajustes'); } });
+
+/* ---------- Tu opinión: estrellas + comentario, guardado en Supabase (supabase/opiniones.sql). Se pide una sola vez, al tercer día entrenado ---------- */
+const OP_KEY='newen.v3.opinion';
+function opEstado(){ return leerLS(OP_KEY,1)||{}; }
+function opGuardarEstado(o){ try{ localStorage.setItem(OP_KEY,JSON.stringify(Object.assign(opEstado(),o))); }catch(e){} }
+function openOpinion(donde){ S.opDonde=donde||'ajustes'; S.opStars=0;
+  openSheet('<h3 class="sim-h" id="nwTecTitle">⭐ ¿Qué te parece Newen?</h3><p class="sim-sub">Estamos en beta y lo que nos digas decide qué mejoramos primero.</p>'+
+    '<div class="op-stars" role="radiogroup" aria-label="Tu nota">'+[1,2,3,4,5].map(n=>'<button type="button" role="radio" aria-checked="false" data-opstar="'+n+'" aria-label="'+n+(n===1?' estrella':' estrellas')+'">★</button>').join('')+'</div>'+
+    '<p class="op-lab" id="opLab">Toca una estrella</p>'+
+    '<label class="field"><span id="opQ">¿Qué mejorarías o qué te gustaría que tuviera?</span><textarea id="opTxt" rows="4" maxlength="1000" placeholder="Ej. me gustaría una rutina para hacer en la playa"></textarea></label>'+
+    '<button type="button" class="btn btn-primary btn-block" data-opsend disabled>Enviar opinión</button>'+
+    '<p class="nw-note" style="text-align:center">Solo la lee el equipo de Newen. No se publica.</p>'); }
+document.addEventListener('click',async e=>{ const t=e.target;
+  const st=t.closest('[data-opstar]'); if(st){ S.opStars=+st.dataset.opstar; $$('[data-opstar]').forEach(b=>{ const on=+b.dataset.opstar<=S.opStars; b.classList.toggle('on',on); b.setAttribute('aria-checked',String(+b.dataset.opstar===S.opStars)); });
+    $('#opLab').textContent=['','Muy mala','Mala','Más o menos','Buena','¡Me encanta!'][S.opStars]; $('#opQ').textContent=S.opStars>=4?'¿Qué es lo que más te gusta? ¿Qué le agregarías?':'¿Qué no te gustó o qué mejorarías?'; $('[data-opsend]').disabled=false; return; }
+  if(t.closest('[data-opsend]')){ const b=t.closest('[data-opsend]'); if(!S.opStars) return; b.disabled=true; b.textContent='Enviando…';
+    const fila={estrellas:S.opStars,texto:String($('#opTxt').value||'').trim().slice(0,1000),donde:String(S.opDonde||'').slice(0,30),version:'3.1'};
+    let ok=false; try{ if(SB){ const {error}=await SB.from('opiniones').insert(fila); ok=!error; } else ok=true; }catch(_){}
+    if(ok){ opGuardarEstado({enviada:hoyISO()}); closeTec(); toast('🙏 ¡Gracias! Tu opinión nos ayuda a mejorar Newen'); }
+    else { b.disabled=false; b.textContent='Enviar opinión'; toast('No pudimos enviarla. Revisa tu conexión e inténtalo otra vez.'); } return; }
+  if(t.closest('[data-opopen]')){ openOpinion('ajustes'); return; }
+  if(t.closest('[data-opnudge="si"]')){ opGuardarEstado({pedida:hoyISO()}); const n=$('#opNudge'); if(n) n.hidden=true; openOpinion('auto'); return; }
+  if(t.closest('[data-opnudge="no"]')){ opGuardarEstado({pedida:hoyISO()}); const n=$('#opNudge'); if(n) n.hidden=true; } });
+/* Al tercer día distinto con ejercicios anotados, una tarjetita en Inicio pide la opinión (una sola vez) */
+function renderOpNudge(){ const el=$('#opNudge'); if(!el) return; const o=opEstado(); let dias=0;
+  try{ dias=new Set(Object.values((S.lg&&S.lg.d)||{}).flat().filter(Boolean).map(x=>x.f)).size; }catch(e){}
+  const na=$('#notifAd'); el.hidden=!(S.user&&!o.pedida&&!o.enviada&&dias>=3&&!(S.user.demo&&!MODO_PREVIEW)&&(!na||na.hidden)); }
+
 const Adm={ esAdmin:false, dias:7, q:'',
   async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw (d.error||r.status)+(d.detalle?' · '+d.detalle:''); return d; },
   async revisar(){ if(!SB||!Auth.user) return; this.err=''; try{ const d=await this.api({accion:'yo'}); Auth.esAdmin=!!d.admin; }catch(e){ Auth.esAdmin=false; this.err=String(e); } const c=$('#cuentaCard'); if(c) c.dataset.u=''; renderCuenta(); },
@@ -2500,6 +2571,7 @@ const Adm={ esAdmin:false, dias:7, q:'',
         '<div id="admRes" class="adm-grid"><p class="adm-note">Cargando…</p></div>'+
         '<h4 class="adm-h">Lo que más usan</h4><ol id="admTop" class="adm-top"></ol>'+
       '</div><div class="adm-col">'+
+        '<div class="adm-row"><h4 class="adm-h">Opiniones</h4><button type="button" class="adm-btn" data-admop>⭐ Ver opiniones</button></div><div id="admOp"></div>'+
         '<div class="adm-row"><h4 class="adm-h">Usuarios</h4><button type="button" class="adm-btn" data-admmalos>⚠️ @ a revisar</button></div><form id="admBus" class="adm-bus"><input type="search" id="admQ" placeholder="Correo, @usuario o nombre" aria-label="Buscar usuario"><button type="submit" class="adm-btn">Buscar</button></form><div id="admUs" class="adm-us"></div>'+
       '</div></div></div>');
     const sh=$('#nwTecSheet'); if(sh) sh.classList.add('adm-wide');
@@ -2513,6 +2585,10 @@ const Adm={ esAdmin:false, dias:7, q:'',
       const max=Math.max(1,...(d.top||[]).map(x=>x.n));
       $('#admTop').innerHTML=(d.top||[]).length?(d.top||[]).map(x=>'<li><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>').join(''):'<li class="adm-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
     }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar el resumen ('+esc(String(e))+'). Revisa que corriste supabase/admin.sql.</p>'; } },
+  async opiniones(){ const box=$('#admOp'); if(!box) return; box.innerHTML='<p class="adm-note">Cargando…</p>';
+    try{ const d=await this.api({accion:'opiniones'}), L=d.lista||[];
+      box.innerHTML=(L.length?'<p class="adm-note">Promedio <b>'+(d.promedio||0).toFixed(1).replace('.',',')+' ★</b> de '+d.total+(d.total===1?' opinión':' opiniones')+'</p>':'')+(L.length?'<ul class="adm-op">'+L.map(o=>'<li><b>'+'★'.repeat(o.estrellas)+'<span style="opacity:.3">'+'★'.repeat(5-o.estrellas)+'</span></b> <small>'+(o.usuario?'@'+esc(o.usuario):'Sin cuenta')+' · '+new Date(o.creada).toLocaleDateString('es-CL')+(o.donde==='auto'?' · pedida':'')+'</small>'+(o.texto?'<p>'+esc(o.texto)+'</p>':'')+'</li>').join('')+'</ul>':'<p class="adm-note">Todavía no hay opiniones.</p>');
+    }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar las opiniones ('+esc(String(e))+'). Revisa que corriste supabase/opiniones.sql.</p>'; } },
   async buscar(q){ this.q=q; this.modo='buscar'; return this.listar({accion:'usuarios',q},'No hay usuarios con esa búsqueda.'); },
   async verMalos(){ this.modo='malos'; return this.listar({accion:'por_revisar'},'✅ Ningún @ pendiente de revisar.'); },
   recargar(){ return this.modo==='malos'?this.verMalos():this.buscar(this.q); },
@@ -2550,6 +2626,7 @@ document.addEventListener('toggle',async e=>{ const d=e.target; if(!d.matches||!
   try{ const L=await Adm.api({accion:'amigos',id:fila.dataset.admu});
     box.innerHTML=L.length?'<ul>'+L.map(a=>'<li><b>'+esc(a.nombre||'Sin nombre')+'</b>'+(a.usuario?' <small>@'+esc(a.usuario)+'</small>':'')+'<small>Nivel '+(a.nivel||1)+(a.email?' · '+esc(a.email):'')+'</small></li>').join('')+'</ul>':'<p class="adm-note">Todavía no tiene amigos.</p>'; }
   catch(x){ d.dataset.ok=''; box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los amigos ('+esc(String(x))+').</p>'; } },true);
+document.addEventListener('click',e=>{ if(e.target.closest('[data-admop]')) Adm.opiniones(); });
 document.addEventListener('submit',e=>{ if(e.target.id==='admBus'){ e.preventDefault(); Adm.buscar($('#admQ').value.trim()); } });
 
 /* Invitar por cualquier medio: compartir del teléfono, WhatsApp, Instagram, Telegram, Facebook, correo o copiar link */
