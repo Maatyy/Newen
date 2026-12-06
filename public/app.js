@@ -1699,11 +1699,11 @@ function cerrarTour(armar){ $('#tour').hidden=true; try{ localStorage.setItem(TO
 
 /* Simulación de avisos */
 /* Ajustes de avisos: se guardan y entran en el respaldo */
-const AV_KEY='newen.v3.avisos', AV_IDS=['remTrain','remHab','remRacha','remDes','remSport','remTime'];
+const AV_KEY='newen.v3.avisos', AV_IDS=['remTime'];
 function leerLS(k,json){ try{ const v=localStorage.getItem(k); return v==null?null:(json?JSON.parse(v):v); }catch(e){ return null; } }
-function avGuardar(){ const o={}; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el) o[id]=el.type==='checkbox'?el.checked:el.value; }); try{ localStorage.setItem(AV_KEY,JSON.stringify(o)); }catch(e){} try{ Sync.luego(); }catch(e){} try{ Push.luego(); }catch(e){} }
-(function avCargar(){ const o=leerLS(AV_KEY,1); if(!o) return; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el&&id in o){ if(el.type==='checkbox') el.checked=!!o[id]; else el.value=o[id]; } }); })();
-document.addEventListener('change',e=>{ if(AV_IDS.includes(e.target.id)) avGuardar(); });
+function avGuardar(){ const o={v:2}; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el) o[id]=el.type==='checkbox'?el.checked:el.value; }); try{ localStorage.setItem(AV_KEY,JSON.stringify(o)); }catch(e){} try{ Sync.luego(); }catch(e){} try{ Push.luego(); }catch(e){} }
+(function avCargar(){ const o=leerLS(AV_KEY,1); if(!o) return; AV_IDS.forEach(id=>{ const el=$('#'+id); if(el&&id in o){ if(el.type==='checkbox') el.checked=!!o[id]; else if([...el.options].some(x=>x.value===String(o[id]))&&!(id==='remTime'&&!o.v&&String(o[id])==='19')) el.value=o[id]; } }); })(); // 19:00 era el valor por defecto antiguo: pasa a «según mi perfil»
+document.addEventListener('change',e=>{ if(AV_IDS.includes(e.target.id)){ avGuardar(); renderRem(); } });
 /* Avisos por deporte: antes de jugar (pre) y al día siguiente (post) */
 const SPN={
  futbol:{pre:['⚽ Hoy hay fútbol','Antes de jugar, haz el calentamiento FIFA 11+ (unos 20 min): baja las lesiones de rodilla y tobillo.'],post:['🦵 Día después del partido','Recupera con 20 min de trote suave o movilidad. Hoy nada de piernas pesadas.']},
@@ -1715,9 +1715,9 @@ const SPN={
  mtb:{pre:['🚵 Hoy sales a la montaña','Revisa frenos, casco y presión de ruedas. Calienta 10 min en plano antes de bajar.'],post:['✋ Después de la montaña','Estira muñecas y antebrazos. Si te caíste y algo sigue doliendo, consulta antes de volver a bajar.']}
 };
 function renderSim(){
-  const h=+$('#simHour').value, rt=+$('#remTime').value, day=($('input[name="simDay"]:checked')||{}).value, sess=($('input[name="simSess"]:checked')||{}).value, hab=($('input[name="simHab"]:checked')||{}).value;
+  const h=+$('#simHour').value, rt=horaAviso(), day=($('input[name="simDay"]:checked')||{}).value, sess=($('input[name="simSess"]:checked')||{}).value, hab=($('input[name="simHab"]:checked')||{}).value;
   const hh=n=>String(n).padStart(2,'0')+':00', ev=[];
-  const c=n=>Math.max(7,Math.min(23,n)), on=id=>!!($('#'+id)&&$('#'+id).checked), des=($('input[name="simDes"]:checked')||{}).value;
+  const c=n=>Math.max(7,Math.min(23,n)), on=id=>id==='remTrain'||id==='remHab', des=($('input[name="simDes"]:checked')||{}).value;
   const sel=$('#simSport'); if(!sel.options.length){ sel.innerHTML=Object.keys(SPN).map(k=>'<option value="'+k+'">'+P[k].icon+' '+P[k].name+'</option>').join(''); sel.value=sports().find(k=>SPN[k])||'futbol'; }
   const sp=sel.value, pk=P[sp], sn=SPN[sp], N=5;
   $('#simSportRow').hidden=!(day==='sport'||day==='post');
@@ -2021,11 +2021,10 @@ document.addEventListener('click',async e=>{
   const tr=t.closest('[data-tour]'); if(tr){ const a=tr.dataset.tour;
     if(a==='open') abrirTour(); else if(a==='skip') cerrarTour(false);
     else if(a==='prev'){ S.tour=Math.max(0,S.tour-1); renderTour(); } else if(a==='next'){ if(S.tour>=TOUR.length-1) cerrarTour(true); else { S.tour++; renderTour(); } } return; }
-  if(t.closest('#simOpen')){ $('#simHour').value=Math.min(23,+$('#remTime').value+3); openEl('simSheet'); renderSim(); return; }
+  if(t.closest('#simOpen')){ $('#simHour').value=Math.min(23,horaAviso()+3); openEl('simSheet'); renderSim(); return; }
   if(t.closest('#simPlay')){ let h=7; $('#simHour').value=h; renderSim(); clearInterval(S.simT); S.simT=setInterval(()=>{ h++; $('#simHour').value=h; renderSim(); if(h>=23) clearInterval(S.simT); },350); return; }
   if(t.closest('#testPush')&&Push.on()){ Push.prueba(); return; }
   if(t.closest('#simTest')||t.closest('#testPush')){ try{ if('Notification' in window&&Notification.permission==='granted'){ new Notification('Newen',{body:'💪 Así te llegan los avisos.'}); return; } }catch(_){} toast('Activa los avisos en Tú → Ajustes para recibir la prueba'); return; }
-  if(t.closest('#notifBtn')){ const r=await Push.activar(); notifNota(r); return; }
   if(t.closest('#toggleHabits')){ const b=$('#habitsBody'); b.hidden=!b.hidden; return; }
   if(t.closest('[data-firstoff]')){ $('#firstCard').hidden=true; return; }
   if(t.closest('#installLater')){ $('#installCard').hidden=true; return; }
@@ -2504,7 +2503,7 @@ const Push={
     const dias=(u.sched&&u.sched.length?u.sched:(PATTERN[u.freq]||[0,2,4])).map(d=>(d+1)%7);
     const hab=$$('[data-habit]').filter(c=>c.checked).map(c=>c.dataset.habit);
     return {tz:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'America/Santiago',
-      rem:{train:av.remTrain!==false,hab:av.remHab!==false,hour:+(av.remTime||($('#remTime')||{}).value||19)},
+      rem:{train:true,hab:true,hour:horaAviso()},
       weekly:true, days:dias, start:u.start||null,
       today:{date:hoy,habits:hab,session:Object.values(S.done||{}).some(Boolean)||logs.some(x=>x&&x.f===hoy)},
       week:{mon:lun,cur:sem(lun,'9999'),prev:sem(lunAnt,lun),freq:Math.min(6,Math.max(1,u.freq||dias.length||3))},
@@ -2518,8 +2517,25 @@ const Push={
   async prueba(){ try{ const x=await this.sub(false); const r=await fetch('/api/test-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:x&&x.toJSON()})});
       toast(r.ok?'🔔 Aviso de prueba enviado':r.status===429?'Espera unos segundos antes de otra prueba':'No pudimos mandar la prueba'); }catch(e){ toast('No pudimos mandar la prueba'); } }
 };
-function notifNota(r){ const n=$('#notifNote'), hr=($('#remTime')&&$('#remTime').selectedOptions[0])?$('#remTime').selectedOptions[0].text:'';
-  const txt={ok:'✅ Avisos activados. Te escribimos a las '+hr+'.',bloqueado:'Los avisos están bloqueados para Newen. Actívalos en los ajustes del navegador o del teléfono.',
+Push.desactivar=async function(){ try{ localStorage.removeItem(PUSH_KEY); }catch(e){} if(MODO_PREVIEW||!this.soporta()) return;
+  try{ const x=await this.sub(false); if(x){ await fetch('/api/subscribe',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:x.toJSON()})}).catch(()=>{}); await x.unsubscribe(); } }catch(e){} };
+/* Hora del aviso: la que elige en "Cambiar hora" o, si no, según cuándo entrena (perfil) */
+const HORA_SLOT={manana:7,tarde:16,noche:19};
+const hh2=n=>String(n).padStart(2,'0')+':00';
+function horaPerfil(){ return HORA_SLOT[(S.user||{}).pslot]||19; }
+function horaAviso(){ const v=($('#remTime')||{}).value; return v&&v!=='auto'?Math.min(21,Math.max(6,+v)):horaPerfil(); }
+function renderRem(){ const on=Push.on(), sw=$('#remOn'), inf=$('#remInfo'), tp=$('#testPush'), H=horaAviso(), S2=Math.min(H+2,21), auto=(($('#remTime')||{}).value||'auto')==='auto';
+  if(sw) sw.checked=on; if(tp) tp.hidden=!on;
+  const op=$('#remTime') && $('#remTime').querySelector('option[value="auto"]'); if(op) op.textContent='Según mi perfil ('+hh2(horaPerfil())+')';
+  if(inf) inf.innerHTML=on?'⏰ Te avisamos a las <b>'+hh2(H)+'</b>'+(auto&&S.user&&S.user.pslot?', antes de tu entreno de la '+SLOT_TXT[S.user.pslot]:'')+'.'+(S2>H?' Si no marcas nada, otra vez a las '+hh2(S2)+'.':'')
+    :'Actívalos y te recordamos tu entreno y tus hábitos a las <b>'+hh2(H)+'</b>.'; }
+document.addEventListener('change',async e=>{ if(e.target.id!=='remOn') return; const sw=e.target;
+  if(sw.checked){ sw.disabled=true; const r=await Push.activar(); sw.disabled=false; notifNota(r); if(r!=='ok') sw.checked=false; }
+  else { await Push.desactivar(); const n=$('#notifNote'); if(n) n.textContent=''; toast('Avisos desactivados'); }
+  renderRem(); renderNotifAd(); });
+document.addEventListener('click',e=>{ if(e.target.closest('#remCambiar')){ const b=$('#remHoraBox'); b.hidden=!b.hidden; e.target.closest('#remCambiar').textContent=b.hidden?'Cambiar hora':'Ocultar hora'; } });
+function notifNota(r){ const n=$('#notifNote'), hr=hh2(horaAviso());
+  const txt={ok:'',bloqueado:'Los avisos están bloqueados para Newen. Actívalos en los ajustes del navegador o del teléfono.',
     'no-soporta':'Este navegador no permite avisos. Instala Newen en tu teléfono (en iPhone: Compartir → Agregar a inicio, desde iOS 16.4) y actívalos desde ahí.',
     error:'No pudimos activar los avisos. Revisa tu conexión e inténtalo otra vez.',no:'No activaste los avisos. Puedes hacerlo cuando quieras.'}[r]||'';
   if(n) n.textContent=txt; const tp=$('#testPush'); if(tp) tp.hidden=r!=='ok'; if(r==='ok') toast('🔔 Avisos activados'); else if(r!=='no') toast(txt); }
@@ -2528,7 +2544,7 @@ const NOTIF_AD='newen.v3.notifAd';
 function renderNotifAd(){ const el=$('#notifAd'); if(!el) return; let ok=false;
   try{ const t=+localStorage.getItem(NOTIF_AD)||0; ok=!!S.user&&!Push.on()&&Date.now()-t>14*864e5&&(MODO_PREVIEW||(Push.soporta()&&Notification.permission==='default')); }catch(e){}
   el.hidden=!ok; try{ renderOpNudge(); }catch(e){}
-  const on=Push.on(), nb=$('#notifBtn'), tp=$('#testPush'); if(nb) nb.textContent=on?'✅ Avisos activados':'🔔 Activar avisos'; if(tp) tp.hidden=!on; }
+  renderRem(); }
 document.addEventListener('click',async e=>{ const t=e.target;
   if(t.closest('[data-notifad="si"]')){ const r=await Push.activar(); notifNota(r); if(r!=='ok'){ try{ localStorage.setItem(NOTIF_AD,String(Date.now())); }catch(_){} } renderNotifAd(); return; }
   if(t.closest('[data-notifad="no"]')){ try{ localStorage.setItem(NOTIF_AD,String(Date.now())); }catch(_){} renderNotifAd(); toast('Listo. Puedes activarlos en Tú → Ajustes'); } });

@@ -1393,6 +1393,8 @@
 /* ===== Preview: mejoras nuevas (usan los tokens de Newen) ===== */
 .nw-new{display:inline-block;font:700 .62rem "Outfit",system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);vertical-align:middle}
 .nw-7d{display:inline-block;font:700 .6rem "Outfit",system-ui,sans-serif;letter-spacing:.3px;padding:2px 6px;border-radius:999px;background:#2A2550;color:#C9C1FF;border:1px solid #5B4BD6;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.rem-info{display:block!important;margin:10px 0 0;font-size:.88rem;line-height:1.45;color:var(--ink-soft)}.rem-info b{color:var(--ink)}
+.rem-cambiar{margin-top:6px;padding:0}.rem-hora{display:block;margin-top:10px}.rem-hora span{display:block;font-size:.95rem;margin-bottom:6px}.rem-hora select{width:100%}
 .nw-ad{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:var(--radius-md);background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
 .nw-ad[hidden]{display:none}
 .nw-ad-ic{font-size:1.5rem;line-height:1}
@@ -2229,20 +2231,16 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
         <div class="bg-row" id="bgRow" role="group" aria-label="Fondo de la app"></div>
       </div>
       <div class="rw-card" id="remCard">
-        <h3>Recordatorios <small>🔔</small></h3>
-        <label class="rem-row"><span>Día de entrenamiento<small>Si es tu día y no has marcado tu sesión</small></span><span class="switch"><input type="checkbox" id="remTrain" checked><i></i></span></label>
-        <label class="rem-row"><span>Hábitos del día<small>Si te faltan hábitos por marcar</small></span><span class="switch"><input type="checkbox" id="remHab" checked><i></i></span></label>
-        <label class="rem-row"><span>Racha 🔥<small>Si tu racha está en riesgo y cuando la mantienes. El descanso no la corta</small></span><span class="switch"><input type="checkbox" id="remRacha" checked><i></i></span></label>
-        <label class="rem-row"><span>Desafíos ⚔️<small>Cuando te desafían, te pasan, el último día y el desafío de cada lunes</small></span><span class="switch"><input type="checkbox" id="remDes" checked><i></i></span></label>
-        <label class="rem-row"><span>Tus deportes 🏅<small>Newen Pro · Calentamiento antes de jugar y recuperación al día siguiente</small></span><span class="switch"><input type="checkbox" id="remSport" checked><i></i></span></label>
-        <label class="rem-row"><span>Hora del primer aviso<small>Si no marcas nada, te recuerda otra vez 2 horas después</small></span>
-          <select class="rem-time" id="remTime"><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19" selected>19:00</option><option value="20">20:00</option><option value="21">21:00</option><option value="22">22:00</option></select></label>
-        <p class="sum-note" id="remNote"></p>
-        <div class="sum-actions">
-          <button class="btn btn-primary" type="button" id="notifBtn">🔔 Activar avisos</button>
-          <button class="reset" type="button" id="testPush" hidden>Enviar aviso de prueba</button>
+        <h3>Avisos <small>🔔</small></h3>
+        <label class="rem-row"><span>Avisos de Newen<small>Tu entreno y tus hábitos del día, y el lunes tu resumen de la semana</small></span><span class="switch"><input type="checkbox" id="remOn"><i></i></span></label>
+        <p class="rem-info" id="remInfo"></p>
+        <button type="button" class="reset rem-cambiar" id="remCambiar">Cambiar hora</button>
+        <div id="remHoraBox" hidden>
+          <label class="rem-hora"><span>Hora del aviso</span>
+            <select class="rem-time" id="remTime"><option value="auto">Según mi perfil</option><option value="6">06:00</option><option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option><option value="20">20:00</option><option value="21">21:00</option></select></label>
         </div>
         <p class="sum-note" id="notifNote"></p>
+        <div class="sum-actions"><button class="reset" type="button" id="testPush" hidden>Enviar aviso de prueba</button></div>
         <button class="btn btn-ghost btn-block" type="button" data-tour="open" style="margin-top:14px">👋 Ver la guía de la app</button>
         <button class="btn btn-ghost btn-block" type="button" data-install style="margin-top:10px">📲 Cómo instalar la app</button>
         <button class="btn btn-ghost btn-block" type="button" id="simOpen" style="margin-top:10px">📱 Ver un aviso de ejemplo</button>
@@ -2723,8 +2721,7 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
       <div class="pills" data-sim="day">
         <label class="pill"><input type="radio" name="simDay" value="train" checked><span>Gym</span></label>
         <label class="pill"><input type="radio" name="simDay" value="sport"><span>Deporte</span></label>
-        <label class="pill"><input type="radio" name="simDay" value="post"><span>Día después</span></label>
-        <label class="pill"><input type="radio" name="simDay" value="rest"><span>Descanso</span></label>
+                <label class="pill"><input type="radio" name="simDay" value="rest"><span>Descanso</span></label>
         <label class="pill"><input type="radio" name="simDay" value="mon"><span>Lunes</span></label>
       </div>
       <div id="simSportRow" hidden><p>¿Qué deporte?</p><select class="rem-time" id="simSport" name="simSport" aria-label="Deporte de la simulación"></select></div>
@@ -2740,8 +2737,8 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
         <label class="pill"><input type="radio" name="simHab" value="some"><span>1 de 3</span></label>
         <label class="pill"><input type="radio" name="simHab" value="all"><span>Los 3</span></label>
       </div>
-      <p>Desafío con amigos</p>
-      <div class="pills" data-sim="des">
+      <p hidden>Desafío con amigos</p>
+      <div class="pills" data-sim="des" hidden>
         <label class="pill"><input type="radio" name="simDes" value="none" checked><span>Ninguno</span></label>
         <label class="pill"><input type="radio" name="simDes" value="new"><span>Me desafían</span></label>
         <label class="pill"><input type="radio" name="simDes" value="behind"><span>Me pasan</span></label>
