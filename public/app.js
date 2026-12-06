@@ -2527,7 +2527,8 @@ function notifNota(r){ const n=$('#notifNote'), hr=($('#remTime')&&$('#remTime')
 const NOTIF_AD='newen.v3.notifAd';
 function renderNotifAd(){ const el=$('#notifAd'); if(!el) return; let ok=false;
   try{ const t=+localStorage.getItem(NOTIF_AD)||0; ok=!!S.user&&!Push.on()&&Date.now()-t>14*864e5&&(MODO_PREVIEW||(Push.soporta()&&Notification.permission==='default')); }catch(e){}
-  el.hidden=!ok; try{ renderOpNudge(); }catch(e){} }
+  el.hidden=!ok; try{ renderOpNudge(); }catch(e){}
+  const on=Push.on(), nb=$('#notifBtn'), tp=$('#testPush'); if(nb) nb.textContent=on?'✅ Avisos activados':'🔔 Activar avisos'; if(tp) tp.hidden=!on; }
 document.addEventListener('click',async e=>{ const t=e.target;
   if(t.closest('[data-notifad="si"]')){ const r=await Push.activar(); notifNota(r); if(r!=='ok'){ try{ localStorage.setItem(NOTIF_AD,String(Date.now())); }catch(_){} } renderNotifAd(); return; }
   if(t.closest('[data-notifad="no"]')){ try{ localStorage.setItem(NOTIF_AD,String(Date.now())); }catch(_){} renderNotifAd(); toast('Listo. Puedes activarlos en Tú → Ajustes'); } });
