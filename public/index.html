@@ -1518,9 +1518,13 @@ html.nw-short .help-link small{display:none !important}
 /* Ver menos texto: se ocultan las explicaciones y quedan los títulos, botones y datos */
 html.nw-short :is(.sum-note,.sim-sub,.nw-note,.sub,.step-why,.tip-note,.ds-cap,.nw-sinfo,.lead,.home-note,.menu-sub,.prog-hint,.ch-cap,.body-why,.lv-how,.pin-hint,.ios-why,.tz-note,.legend-hint,.why,.ex-tip,.sh-cue,.nw-free,.hm-st,.why-list,.plan-more,.rk-how,.started-info,.phase-info p,.nw-src p,.nw-goalnote:not(.err),.strip-t small,.tip-card summary small,.starter > p,.nw-more,#nwMsgBtn){display:none !important}
 html.nw-short .tip-card li:has(> b:first-child){font-size:0;line-height:0;margin-bottom:8px}
-html.nw-short .tip-card li:has(> b:first-child) > b{font-size:.92rem;line-height:1.35}
+html.nw-short .tip-card li:has(> b:first-child) > b:first-child{font-size:.92rem;line-height:1.35}
 html.nw-short .tip-card :is(p:not(.sx-secret),li:not(:has(> b:first-child))){display:none !important}
 html.nw-short .tip-card ul, html.nw-short .tip-card ol{margin-top:6px}
+.nw-shorthint{display:none}
+html.nw-short .nw-shorthint{display:block;box-sizing:border-box;width:calc(100% - 32px);margin:8px 16px 4px;padding:8px 12px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--ink-soft);font:500 .78rem/1.35 "Outfit",system-ui,sans-serif;text-align:left;cursor:pointer}
+html.nw-short .nw-shorthint b{color:var(--ink)} html.nw-short .nw-shorthint u{color:var(--accent);text-underline-offset:2px}
+html.nw-short .tip-card li:has(> b:first-child){cursor:pointer}
 .nw-sport.mine{border-color:var(--accent)}
 .cy-card{margin:12px 0 4px;padding:14px;border-radius:18px;background:var(--surface-2);border:1px solid var(--petal)}
 .cy-card.mal{border-color:#E58FB4}

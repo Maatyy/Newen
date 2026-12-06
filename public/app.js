@@ -1092,10 +1092,16 @@ async function revisarPago(){
   if(vuelve) toast('Tu pago aún no se confirma. Si pagaste, se activará solo en unos minutos.');
 }
 /* ---------- Menos texto: pestaña para ocultar ---------- */
-function addShortToggles(){
+function addShortToggles(){ try{ addShortHints(); }catch(e){}
   $$('section.block[data-sec] .gold-rule').forEach(r=>{ const sec=r.closest('section'); if(sec.classList.contains('rec-head')&&sec.dataset.sec==='tu') return;
     const b=document.createElement('button'); b.type='button'; b.className='nw-shortbtn'; b.setAttribute('data-nwshort',''); r.after(b); });
 }
+/* En "Ver menos texto" los puntos quedan solo con su título (algunos terminan en «:»): un aviso en cada tarjeta explica por qué y, al tocarlo, vuelve a mostrar todo */
+function addShortHints(){ $$('.tip-card').forEach(c=>{ const l=c.querySelector('ul,ol'); if(!l||c.querySelector('.nw-shorthint')||!l.querySelector(':scope > li > b:first-child')) return;
+  const b=document.createElement('button'); b.type='button'; b.className='nw-shorthint'; b.setAttribute('data-nwshorthint','');
+  b.innerHTML='🙈 <b>Mostrar menos texto</b> está activado · <u>Toca para ver los textos completos</u>'; l.before(b); }); }
+document.addEventListener('click',e=>{ if(!S.short) return;
+  if(e.target.closest('[data-nwshorthint]')||(li=>li&&li.firstElementChild&&li.firstElementChild.tagName==='B')(e.target.closest('.tip-card li'))){ S.short=false; applyShort(); applyShort2(); toast('Mostrando todo el texto · para resumirlo otra vez toca 🙈 Ver menos texto'); } });
 function applyShort(){ document.documentElement.classList.toggle('nw-short',S.short); $$('[data-nwshort]').forEach(b=>{b.textContent=S.short?'📖 Ver más texto':'🙈 Ver menos texto'; b.setAttribute('aria-pressed',String(!S.short));}); }
 function openTest(){
   const seg=(name,opts,cur)=>'<div class="nw-tp-row" role="group" aria-label="'+name+'"><p>'+name+'</p><div class="nw-msgtabs">'+opts.map(o=>'<button type="button" data-nwtest="'+o[0]+'" aria-selected="'+(cur===o[0])+'">'+o[1]+'</button>').join('')+'</div></div>';
