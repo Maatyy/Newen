@@ -1129,7 +1129,7 @@ document.addEventListener('click',e=>{
   if(k==='go'){ closeTec(); go(v); window.scrollTo(0,0); return; }
   openTest();
 });
-function setPro(v){ S.pro=v; try{ histVis(); }catch(e){} renderBeta(); S.photos=v?10:2; if(!v){ S.sport='gym'; S.view='gym'; S.mine=['gym']; S.prof={}; S.plan=null; S.weekMode='auto'; } $('#nwPlanTxt').textContent=v?'Pro':'Gratis'; renderPro(); renderMine(); renderSports(); renderDay(); renderCal(); renderAvance(); renderPerfil(); stSave(); renderHoy(); }
+function setPro(v){ S.pro=v; setTimeout(revisarBienvenidaPro,900); try{ histVis(); }catch(e){} renderBeta(); S.photos=v?10:2; if(!v){ S.sport='gym'; S.view='gym'; S.mine=['gym']; S.prof={}; S.plan=null; S.weekMode='auto'; } $('#nwPlanTxt').textContent=v?'Pro':'Gratis'; renderPro(); renderMine(); renderSports(); renderDay(); renderCal(); renderAvance(); renderPerfil(); stSave(); renderHoy(); }
 
 /* ---------- Experiencia (ya no hay plan de 12 semanas: la rutina es continua) ---------- */
 const BASE={};
@@ -2065,7 +2065,7 @@ document.addEventListener('click',e=>{ if(e.target.closest('.ex-btn[data-ex],[da
 document.addEventListener('change',e=>{ if(e.target.matches('[data-habit]')) setTimeout(()=>{ stSave(); renderHoy(); },0); });
 
 /* Nivel según lo que haces: 10 XP por ejercicio anotado o marcado, 5 por hábito */
-function renderHoy(){ try{ renderNotifAd(); renderOpNudge(); }catch(e){}
+function renderHoy(){ try{ renderNotifAd(); renderOpNudge(); clearTimeout(S.bpT); S.bpT=setTimeout(revisarBienvenidaPro,1200); }catch(e){}
   try{ renderNivel(); }catch(e){ console.error(e); }
   try{ aplicarNavidad(); }catch(e){ console.error(e); }
   const td=$('#todayCard'), u=S.user; if(!td) return;
@@ -2575,6 +2575,35 @@ document.addEventListener('click',async e=>{ const t=e.target;
 function renderOpNudge(){ const el=$('#opNudge'); if(!el) return; const o=opEstado(); let dias=0;
   try{ dias=new Set(Object.values((S.lg&&S.lg.d)||{}).flat().filter(Boolean).map(x=>x.f)).size; }catch(e){}
   const na=$('#notifAd'); el.hidden=!(S.user&&!o.pedida&&!o.enviada&&dias>=3&&!(S.user.demo&&!MODO_PREVIEW)&&(!na||na.hidden)); }
+
+/* ---------- Bienvenida Pro: la primera vez que la cuenta pasa a Pro (Beta Pro, pago o regalo del admin), al abrir la app
+   le decimos «¡Ahora eres PRO!» y le dejamos una lista de lo que conviene actualizar. Se muestra una vez por cada tipo de Pro ---------- */
+const PRO_VISTO='newen.v3.proVisto';
+function tipoPro(){ if(Auth.user&&Auth.plan==='pro') return Auth.proHasta?'pago':'regalo'; return betaPro().on?'beta':'pro'; }
+function revisarBienvenidaPro(){ let v=null; try{ v=localStorage.getItem(PRO_VISTO); }catch(e){}
+  if(!S.pro){ if(v){ try{ localStorage.removeItem(PRO_VISTO); }catch(e){} } return; }
+  const t=tipoPro(); if(v===t||!S.user) return;
+  const ocupado=['#tour','#authGate','#nwTecSheet','#levelSheet','#simSheet'].some(q=>{ const x=$(q); return x&&!x.hidden; });
+  if(ocupado){ clearTimeout(S.bpT); S.bpT=setTimeout(revisarBienvenidaPro,2500); return; }
+  try{ localStorage.setItem(PRO_VISTO,t); }catch(e){} abrirBienvenidaPro(t); }
+function abrirBienvenidaPro(t){ const u=S.user||{}, b=betaPro(), hasta=Auth.proHasta?new Date(Auth.proHasta).toLocaleDateString('es-CL',{day:'numeric',month:'long'}):'';
+  const sub={beta:'Tienes todo Newen Pro gratis'+(b.finTxt?' hasta el '+b.finTxt:' durante diciembre')+'. Aprovéchalo:',pago:'¡Gracias por suscribirte!'+(hasta?' Tu plan está activo hasta el '+hasta+'.':'')+' Para sacarle todo el jugo:',
+    regalo:'🎁 Te regalaron Newen Pro. Para sacarle todo el jugo:',pro:'Para sacarle todo el jugo a tu plan:'}[t];
+  const it=(ic,ti,tx,go)=>'<li class="bp-it"><span class="bp-ic" aria-hidden="true">'+ic+'</span><div><b>'+ti+'</b><small>'+tx+'</small></div>'+(go?'<button type="button" class="btn btn-ghost bp-go" data-bpgo="'+go+'">Ir</button>':'')+'</li>';
+  const L=[];
+  if(!sports().length) L.push(it('🏅','Agrega tus deportes','Suma hasta 2 (fútbol, pádel, running…) y Newen combina todo en tu semana.','dep'));
+  L.push(it('📝','Cuéntanos qué has entrenado','En tu perfil marca los deportes que practicas o practicaste: tu rutina parte desde donde vas.','hist'));
+  if(sports().length) L.push(it('🏋️','¿Solo haces deportes?','Si quieres, saca el gym y entrena solo tus deportes desde Mis deportes.','dep'));
+  L.push(it('📈','Mira tus estadísticas avanzadas','1RM estimado, volumen y récords en Tú → Avance.','av'));
+  L.push(it('📸','Fotos de comida con IA','Muy pronto: saca una foto a tu plato y Newen calcula lo que comiste.',''));
+  openSheet('<div class="bp"><div class="bp-star" aria-hidden="true">⭐</div><h3 class="sim-h" id="nwTecTitle">¡Ahora eres PRO'+(u.name?', '+esc(limpioNom(u.name)):'')+'!</h3><p class="bp-sub">'+sub+'</p>'+
+    '<p class="bp-lab">Te recomendamos actualizar</p><ul class="bp-list">'+L.join('')+'</ul>'+
+    '<button type="button" class="btn btn-primary btn-block" data-bpgo="ok">¡Vamos!</button></div>');
+  try{ launchConfetti(); }catch(e){} }
+document.addEventListener('click',e=>{ const g=e.target.closest('[data-bpgo]'); if(!g) return; const k=g.dataset.bpgo; closeTec();
+  if(k==='dep'){ go('rutina'); setTimeout(()=>{ try{ openSportSheet(); }catch(_){} },250); }
+  else if(k==='hist'){ go('tu','perfil'); if(S.user){ S.pfEdit=true; pfFill(S.user); renderPerfil(); } setTimeout(()=>{ const ex=$('#profileForm input[name="exp"][value="poco"]'), cur=$('#profileForm input[name="exp"]:checked'); if(ex&&cur&&cur.value==='nunca'){ ex.checked=true; ex.dispatchEvent(new Event('change',{bubbles:true})); } try{ histVis(); }catch(_){} const h=$('#histBox')&&!$('#histBox').hidden?$('#histBox'):$('#profileForm'); if(h) window.scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'}); },300); }
+  else if(k==='av') go('tu','avance'); });
 
 const Adm={ esAdmin:false, dias:7, q:'',
   async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw (d.error||r.status)+(d.detalle?' · '+d.detalle:''); return d; },
