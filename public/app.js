@@ -2583,7 +2583,8 @@ const Adm={ esAdmin:false, dias:7, q:'',
       const k=(n,t)=>'<div class="adm-k"><b>'+(n||0).toLocaleString('es-CL')+'</b><span>'+t+'</span></div>';
       box.innerHTML=k(d.usuarios,'cuentas en total')+k(d.nuevos,'cuentas nuevas '+per)+k(d.activos_periodo,'personas activas '+per)+k(d.activos_24h,'activas últimas 24 h')+k(d.pro,'Pro pagado')+k(d.pro_beta,'Pro beta')+k(d.baneados,'suspendidas')+k(d.toques,'toques '+per);
       const max=Math.max(1,...(d.top||[]).map(x=>x.n));
-      $('#admTop').innerHTML=(d.top||[]).length?(d.top||[]).map(x=>'<li><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>').join(''):'<li class="adm-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
+      const T=d.top||[], li=(x,i)=>'<li'+(i>=3?' class="adm-mas" hidden':'')+'><span class="adm-bar" style="width:'+Math.round(x.n/max*100)+'%"></span><b>'+esc(evTxt(x.evento))+'</b><small>'+x.n+' veces · '+x.personas+(x.personas===1?' persona':' personas')+'</small></li>';
+      $('#admTop').innerHTML=T.length?T.map(li).join('')+(T.length>3?'<li class="adm-masli"><button type="button" class="adm-masbtn" data-admtopmas aria-expanded="false">▾ Ver los demás ('+(T.length-3)+')</button></li>':''):'<li class="adm-note">Todavía no hay datos. Se llenan a medida que la gente usa la app.</li>';
     }catch(e){ box.innerHTML='<p class="adm-note adm-err">No pudimos cargar el resumen ('+esc(String(e))+'). Revisa que corriste supabase/admin.sql.</p>'; } },
   async opiniones(){ const box=$('#admOp'); if(!box) return; box.innerHTML='<p class="adm-note">Cargando…</p>';
     try{ const d=await this.api({accion:'opiniones'}), L=d.lista||[];
@@ -2626,7 +2627,8 @@ document.addEventListener('toggle',async e=>{ const d=e.target; if(!d.matches||!
   try{ const L=await Adm.api({accion:'amigos',id:fila.dataset.admu});
     box.innerHTML=L.length?'<ul>'+L.map(a=>'<li><b>'+esc(a.nombre||'Sin nombre')+'</b>'+(a.usuario?' <small>@'+esc(a.usuario)+'</small>':'')+'<small>Nivel '+(a.nivel||1)+(a.email?' · '+esc(a.email):'')+'</small></li>').join('')+'</ul>':'<p class="adm-note">Todavía no tiene amigos.</p>'; }
   catch(x){ d.dataset.ok=''; box.innerHTML='<p class="adm-note adm-err">No pudimos cargar los amigos ('+esc(String(x))+').</p>'; } },true);
-document.addEventListener('click',e=>{ if(e.target.closest('[data-admop]')) Adm.opiniones(); });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-admop]')) Adm.opiniones();
+  const m=e.target.closest('[data-admtopmas]'); if(m){ const ab=m.getAttribute('aria-expanded')!=='true'; $$('#admTop .adm-mas').forEach(x=>x.hidden=!ab); m.setAttribute('aria-expanded',String(ab)); m.textContent=ab?'▴ Ver menos':'▾ Ver los demás ('+$$('#admTop .adm-mas').length+')'; } });
 document.addEventListener('submit',e=>{ if(e.target.id==='admBus'){ e.preventDefault(); Adm.buscar($('#admQ').value.trim()); } });
 
 /* Invitar por cualquier medio: compartir del teléfono, WhatsApp, Instagram, Telegram, Facebook, correo o copiar link */

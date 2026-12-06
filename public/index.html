@@ -1403,6 +1403,7 @@
 .op-stars button.on{color:#FBBF24}.op-stars button:active{transform:scale(.9)}
 .op-lab{text-align:center;margin:0 0 12px;font-weight:600;color:var(--ink-soft)}
 #opTxt{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);resize:vertical;margin-bottom:12px}
+.adm-masli{list-style:none;margin-top:2px}.adm-masbtn{background:none;border:0;padding:6px 0;color:var(--accent);font:600 .85rem "Outfit",system-ui,sans-serif;cursor:pointer}
 .adm-op{list-style:none;padding:0;margin:6px 0 14px;display:grid;gap:8px}.adm-op li{padding:8px 10px;border-radius:10px;background:var(--surface-2)}.adm-op b{color:#FBBF24}.adm-op p{margin:4px 0 0;font-size:.88rem;white-space:pre-wrap}
 .nw-betabar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin:14px 0 18px;padding:10px 14px;border-radius:var(--radius-md);background:#2A2550;color:#E4DFFF;border:1px solid #5B4BD6;font-size:.88rem;line-height:1.4}
 .nw-betabar[hidden]{display:none}
@@ -3349,6 +3350,8 @@ html[data-tone="light"] .day-head .chip,html[data-tone="light"] .today-card .chi
   .adm-top li b, .adm-top li small { position: relative; display: block; }
   .adm-top li b { font-size: .92rem; }
   .adm-top li small { color: var(--ink-soft); font-size: .78rem; }
+  .adm-top li.adm-masli { background: none; border: 0; padding: 0; }
+  .adm-top li[hidden] { display: none; }
   .adm-bar { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent) 22%, transparent); }
   .adm-bus { display: flex; gap: 8px; margin-bottom: 12px; }
   .adm input[type="search"], .adm input[type="number"] { font: 500 .9rem "Outfit", system-ui, sans-serif; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; min-width: 0; }
