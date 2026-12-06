@@ -845,6 +845,10 @@
   .world-row .acc-btn small { position: absolute; left: 0; right: 0; bottom: -19px; font-size: .75rem; color: var(--ink-soft); text-align: center; white-space: nowrap; }
   .world-row { padding-bottom: 18px; }
   /* ---------- Embarazo y ciclo ---------- */
+  .hist-sp { margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed var(--petal); }
+  .hist-sp:first-child { margin-top: 6px; }
+  .hist-h { font-weight: 700; font-size: 1.02rem; margin: 0 0 2px; color: var(--ink); }
+  .hist-pro { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); vertical-align: middle; margin-left: 4px; }
   .cond { margin-top: 14px; padding: 14px; border-radius: var(--radius-md); background: var(--surface-2); border: 1.5px dashed var(--petal); }
   .cycle-card { margin-top: 16px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
   .cycle-card h3 { margin: 0; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
@@ -2512,7 +2516,15 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
             <label class="pill"><input type="radio" name="exp" value="si"><span>Sí, entreno ahora</span></label>
           </div>
         </fieldset>
+          <div class="cond" id="histBox" hidden>
+            <fieldset class="field-group">
+              <legend>¿Qué has entrenado? <span class="hist-pro">⭐ Pro</span><small class="legend-hint">Marca todo lo que hayas practicado. Con esto partimos cada rutina desde donde vas.</small></legend>
+              <div class="pills" id="histSports"></div>
+            </fieldset>
+            <div id="histQs"></div>
+          </div>
           <div class="cond" id="expBox" hidden>
+            <p class="hist-h" id="expBoxH" hidden>🏋️ Gym</p>
             <fieldset class="field-group">
               <legend>¿Cuánto tiempo has entrenado seguido?</legend>
               <div class="pills"><label class="pill"><input type="radio" name="expTime" value="lt6" checked><span>Menos de 6 meses</span></label><label class="pill"><input type="radio" name="expTime" value="6a12"><span>6 a 12 meses</span></label><label class="pill"><input type="radio" name="expTime" value="gt12"><span>Más de 1 año</span></label></div>
