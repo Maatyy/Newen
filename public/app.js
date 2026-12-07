@@ -2620,8 +2620,42 @@ function abrirBienvenidaPro(t){ const u=S.user||{}, b=betaPro(), hasta=Auth.proH
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-bpgo]'); if(!g) return; const k=g.dataset.bpgo; closeTec();
   if(k==='dep'){ go('rutina'); setTimeout(()=>{ try{ openSportSheet(); }catch(_){} },250); }
   else if(k==='hist'){ go('tu','perfil'); if(S.user){ S.pfEdit=true; pfFill(S.user); renderPerfil(); } setTimeout(()=>{ const ex=$('#profileForm input[name="exp"][value="poco"]'), cur=$('#profileForm input[name="exp"]:checked'); if(ex&&cur&&cur.value==='nunca'){ ex.checked=true; ex.dispatchEvent(new Event('change',{bubbles:true})); } try{ histVis(); }catch(_){} const h=$('#histBox')&&!$('#histBox').hidden?$('#histBox'):$('#profileForm'); if(h) window.scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'}); },300); }
-  else if(k==='av') go('tu','avance');
+  else if(k==='av'){ S.mt.avance='graficos'; go('tu','avance'); try{ miniApply(MINI.find(c=>c.k==='avance')); }catch(_){} }
   else if(k==='mc') setTimeout(()=>{ try{ openAvatares(); }catch(_){} },250); });
+
+/* ---------- Mini pestañas: cortan las secciones largas en partes, para no hacer un scroll infinito.
+   Cada bloque se etiqueta según qué es (por id, clase o título) y solo se ve el de la pestaña elegida.
+   Un observador vuelve a etiquetar cuando la app redibuja la sección (amigos, gráficos, etc.) ---------- */
+const MINI=[
+  {k:'rutina',box:'#rutina > .wrap',tabs:[['entrenar','💪 Entrenar'],['programa','📅 Tu programa'],['ayuda','❓ Cómo usarla']],
+   def:()=>{ const st=$('#starter'); return st&&!st.hidden&&st.offsetParent!==null?'programa':'entrenar'; },
+   tag:el=>el.matches('.tabs,#dayPanel,.coach-note,#homeNote,#changeRoutine')?'entrenar':el.matches('.phase-card,#routineGoal,.share-row')?'programa':el.matches('#howRow,.rut-help')?'ayuda':null},
+  {k:'comida',box:'#comida > .wrap',tabs:[['menu','🍽️ Menú'],['plato','🥗 Tu plato'],['horas','⏰ Antes y después'],['tips','💡 Consejos']],
+   tag:el=>el.id==='foodTips'?'tips':el.matches('.plate-card,details.menu-card')?'plato':el.matches('.food-grid')?'horas':el.matches('.food-sum,#foodMsgs,#slotNote,#menuCard')?'menu':null},
+  {k:'avance',box:'#avance > .wrap',tabs:[['medidas','📏 Medidas'],['semana','📅 Semana'],['graficos','📊 Gráficos'],['records','🏆 Récords']],
+   tag:el=>el.id==='progCard'?'medidas':el.id==='weekCard'?'semana':(el.id==='chartCard'||el.id==='trendBox')?'graficos':el.id==='prCard'?'records':null},
+  {k:'ajustes',box:'#ajustes > .wrap',tabs:[['avisos','🔔 Avisos'],['app','🎨 La app'],['cuenta','💾 Respaldo y opinión']],
+   tag:el=>el.id==='remCard'?'avisos':(el.id==='nwMsgs'||el.id==='bgCard')?'app':(el.id==='opinionCard'||el.id==='nubeCard'||el.id==='backupCard')?'cuenta':null},
+  {k:'amigos',box:'#amigosBody',fuera:true,tabs:[['amigos','👥 Amigos'],['desafios','⚔️ Desafíos'],['ranking','🏆 Ranking']],
+   tag:el=>{ const h=((el.querySelector('h3,.rw-label')||{}).textContent||''); return /Desaf/i.test(h)?'desafios':/Ranking/i.test(h)?'ranking':'amigos'; }}
+];
+S.mt={};
+function miniApply(c){ const box=$(c.box); if(!box) return; const kids=[...box.children].filter(el=>!el.classList.contains('mini-bar'));
+  const grupos=new Set(); kids.forEach(el=>{ const t=c.tag(el); if(t){ el.dataset.mt=t; grupos.add(t); } else delete el.dataset.mt; });
+  let bar=c.fuera?box.previousElementSibling:box.querySelector(':scope > .mini-bar'); if(bar&&!bar.classList.contains('mini-bar')) bar=null;
+  if(!bar){ bar=document.createElement('div'); bar.className='mini-bar'; bar.setAttribute('role','tablist'); bar.dataset.mini=c.k;
+    if(c.fuera) box.before(bar); else { const first=kids.find(el=>el.dataset.mt); if(first) first.before(bar); else box.appendChild(bar); } }
+  const tabs=c.tabs.filter(t=>grupos.has(t[0]));
+  if(!S.mt[c.k]||!grupos.has(S.mt[c.k])) S.mt[c.k]=(c.def&&grupos.has(c.def())?c.def():(tabs[0]||[])[0]);
+  const cur=S.mt[c.k], uno=tabs.length<2; bar.hidden=uno;
+  const html=tabs.map(([k,n])=>'<button type="button" role="tab" data-minigo="'+k+'" aria-selected="'+(k===cur)+'">'+n+'</button>').join('');
+  if(bar.dataset.h!==html){ bar.innerHTML=html; bar.dataset.h=html; }
+  kids.forEach(el=>{ if(el.dataset.mt) el.classList.toggle('mt-off',!uno&&el.dataset.mt!==cur); }); }
+function miniInit(){ MINI.forEach(c=>{ const box=$(c.box); if(!box) return; miniApply(c); try{ new MutationObserver(()=>miniApply(c)).observe(box,{childList:true}); }catch(e){} }); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-minigo]'); if(!b) return; const bar=b.closest('.mini-bar'), c=MINI.find(x=>x.k===bar.dataset.mini); if(!c) return;
+  S.mt[c.k]=b.dataset.minigo; miniApply(c); try{ Ev.log&&Ev.log('mini:'+c.k+':'+b.dataset.minigo); }catch(_){}
+  const y=bar.getBoundingClientRect().top; if(y<0||y>window.innerHeight*.5) window.scrollTo({top:scrollY+y-70,behavior:'smooth'}); });
+setTimeout(miniInit,0);
 
 const Adm={ esAdmin:false, dias:7, q:'',
   async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw (d.error||r.status)+(d.detalle?' · '+d.detalle:''); return d; },
