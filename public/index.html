@@ -1429,6 +1429,11 @@
 .mini-bar button{flex:none;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink-soft);border-radius:999px;padding:8px 14px;font:600 .84rem "Outfit",system-ui,sans-serif;cursor:pointer;min-height:38px;white-space:nowrap}
 .mini-bar button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#14200A)}
 .mt-off{display:none!important}
+.fh-it{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fh-img{width:52px;height:52px;border-radius:12px;object-fit:cover;grid-row:span 2}.fh-ph{display:grid;place-items:center;background:var(--surface-2);font-size:1.4rem}
+.fh-t b{display:block;font-size:.92rem;line-height:1.25}.fh-t small{display:block!important;color:var(--ink-soft);font-size:.8rem;margin-top:2px}
+.fh-b{display:flex;gap:6px;flex-wrap:wrap}.fh-btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:6px 11px;font:600 .78rem "Outfit",system-ui,sans-serif;cursor:pointer;min-height:32px}
+.fh-btn:disabled{opacity:.6}.fh-del{color:var(--ink-soft);padding:6px 10px}
 .nw-ad{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;margin:0 0 16px;padding:12px 14px;border-radius:var(--radius-md);background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
 .nw-ad[hidden]{display:none}
 .nw-ad-ic{font-size:1.5rem;line-height:1}
@@ -2035,6 +2040,7 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
       </div>
       <input type="file" id="nwPhoto" accept="image/*" hidden>
       <div class="menu-card" id="mealList"></div>
+      <div class="menu-card" id="fotoHist" hidden></div>
       <details class="menu-card">
         <summary>📷 Cómo sacar una buena foto</summary>
         <ul class="trend-list" style="margin-top:8px">

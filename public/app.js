@@ -761,7 +761,7 @@ function renderMine(){
   else tabs.push('<button type="button" role="tab" aria-selected="'+(S.view==='week')+'" data-nwview="week">📅 Mi semana</button>');
   if(S.depOk) try{ const nv=JSON.stringify({mine:S.mine,prof:S.prof,weekMode:S.weekMode,plan:S.plan}); if(localStorage.getItem('newen.v3.deportes')!==nv){ localStorage.setItem('newen.v3.deportes',nv); try{ Sync.luego(); }catch(_){} } }catch(e){}
   m.innerHTML=(S.mine.length>1?'<p class="nw-combo-h">¿Cómo quieres entrenar tus deportes?</p>':'')+tabs.join('');
-  const n=$('#nwMineNote'); if(n) n.textContent=S.pro?(sports().length&&!S.allSp?'Tus deportes elegidos ('+sports().length+' de 2). Toca uno para quitarlo.':sports().length<2?'Toca un deporte para agregarlo ('+sports().length+' de 2)'+(sports().length?' o uno elegido para quitarlo.':'.'):'Tienes 2 deportes. Toca otro para cambiarlo o uno elegido para quitarlo.')+(!hasGym()?' Sacaste el gym: tus días de fuerza salen de tus deportes. Toca 🏋️ Gym para volver a agregarlo.':sports().length?' Toca 🏋️ Gym si quieres sacarlo y quedarte solo con tus deportes.':'')+(betaPro().on?' ⏳ Los deportes son parte de la Beta Pro: solo durante diciembre.':''):'Toca un deporte para ver una vista previa de su calentamiento. Con Newen Pro eliges hasta 2 deportes y Newen combina sus rutinas.';
+  const n=$('#nwMineNote'); if(n) n.textContent=S.pro?(!sports().length&&!S.allSp&&hasGym()?'Toca «Mostrar más deportes» para sumar hasta 2 deportes a tu semana.':sports().length&&!S.allSp?'Tus deportes elegidos ('+sports().length+' de 2). Toca uno para quitarlo.':sports().length<2?'Toca un deporte para agregarlo ('+sports().length+' de 2)'+(sports().length?' o uno elegido para quitarlo.':'.'):'Tienes 2 deportes. Toca otro para cambiarlo o uno elegido para quitarlo.')+(!hasGym()?' Sacaste el gym: tus días de fuerza salen de tus deportes. Toca 🏋️ Gym para volver a agregarlo.':sports().length?' Toca 🏋️ Gym si quieres sacarlo y quedarte solo con tus deportes.':'')+(betaPro().on?' ⏳ Los deportes son parte de la Beta Pro: solo durante diciembre.':''):'Toca un deporte para ver una vista previa de su calentamiento. Con Newen Pro eliges hasta 2 deportes y Newen combina sus rutinas.';
 }
 function weekPlan(){
   const sp=sports(), W=WD.map(n=>({n,items:[]})), pref=[[5,1,3,6],[6,2,4,0]], play=new Set();
@@ -877,7 +877,7 @@ function renderTabs(){
 function renderDay(){
   renderTabs();
   const p=$('#dayPanel'); if(!p) return;
-  const pick=$('#nwProg'), fold=sports().length>0&&!S.allSp; if(pick) pick.innerHTML=D.order.filter(k=>!fold||S.mine.includes(k)).map(k=>{const on=S.mine.includes(k); return '<button type="button" class="nw-sport'+(on?' mine':'')+'" data-nwprog="'+k+'" aria-pressed="'+on+'"><i aria-hidden="true">'+P[k].icon+'</i>'+P[k].name+(k==='gym'?(!on?'<small>+ Agregar</small>':S.pro&&sports().length?'<small>✓ Elegido</small>':'<small>Base</small>'):on?'<small>✓ Elegido</small>':S.pro?'<small>+ Agregar</small>':'<small>🔥 Calentar</small>')+sp7(k)+'</button>';}).join('')+(sports().length>0?'<button type="button" class="nw-moresp" data-nwallsp aria-expanded="'+!!S.allSp+'">'+(S.allSp?'Mostrar menos deportes ▴':'Mostrar más deportes ▾')+'</button>':'');
+  const pick=$('#nwProg'), hayMas=D.order.some(k=>!S.mine.includes(k)), fold=hayMas&&!S.allSp; if(pick) pick.innerHTML=D.order.filter(k=>!fold||S.mine.includes(k)).map(k=>{const on=S.mine.includes(k); return '<button type="button" class="nw-sport'+(on?' mine':'')+'" data-nwprog="'+k+'" aria-pressed="'+on+'"><i aria-hidden="true">'+P[k].icon+'</i>'+P[k].name+(k==='gym'?(!on?'<small>+ Agregar</small>':S.pro&&sports().length?'<small>✓ Elegido</small>':'<small>Base</small>'):on?'<small>✓ Elegido</small>':S.pro?'<small>+ Agregar</small>':'<small>🔥 Calentar</small>')+sp7(k)+'</button>';}).join('')+(hayMas?'<button type="button" class="nw-moresp" data-nwallsp aria-expanded="'+!!S.allSp+'">'+(S.allSp?'Ocultar deportes ▴':'Mostrar más deportes ▾')+'</button>':'');
   const ms=$('.mode-switch'), h=$('#h-rutina');
   if(S.view==='week'){ if(ms) ms.hidden=true; if(h) h.textContent='Tu semana'; renderWeek(p); return; }
   const ds=curDays(); if(S.day>=ds.length) S.day=0; const d=ds[S.day], pg=P[S.sport], pr=S.prof[S.sport];
@@ -995,7 +995,8 @@ function openSportSheet(){ openSheet('<h3 class="sim-h" id="nwTecTitle">Elige tu
 /* ---------- Comidas: calorías con foto + IA (simulada) ---------- */
 S.meals=[];
 function renderMeals(goal,tot){ const el=$('#mealList'); if(!el) return; const on=ESCANER_LISTO&&S.pro; el.hidden=!on; if(!on) return;
-  el.innerHTML='<h3 style="font-size:1.05rem">Hoy registraste</h3>'+S.meals.map(m=>'<div class="nw-food"><span aria-hidden="true" style="font-size:1.3rem">'+m[3]+'</span><div class="t"><b>'+m[0]+'</b><small>'+m[1]+'</small></div><span class="k">'+clp(m[2])+' kcal</span></div>').join('')+'<p class="nw-note" style="text-align:left">Te quedan <b>'+clp(Math.max(0,goal-tot))+' kcal</b> para hoy.</p>'; }
+  const prot=S.meals.reduce((a,m)=>a+(+m[4]||0),0);
+  el.innerHTML='<h3 style="font-size:1.05rem">Hoy registraste</h3>'+S.meals.map(m=>'<div class="nw-food"><span aria-hidden="true" style="font-size:1.3rem">'+m[3]+'</span><div class="t"><b>'+m[0]+'</b><small>'+escT(m[1])+(m[4]?' · ~'+Math.round(m[4])+' g proteína':'')+'</small></div><span class="k">~'+clp(m[2])+' kcal</span></div>').join('')+'<p class="nw-note" style="text-align:left">Te quedan <b>~'+clp(Math.max(0,goal-tot))+' kcal</b> para hoy'+(prot?' · llevas <b>~'+Math.round(prot)+' g</b> de proteína':'')+'.</p>'; renderFotos(); }
 const FOODS=[['Arroz blanco',1,'taza',205,4,45,.4],['Pechuga de pollo',150,'g',248,46,0,5],['Ensalada mixta',1,'porción',45,2,7,1]];
 function renderCal(){
   const goal=S.user&&S.user.age?calc(S.user).kcal:2000, tot=S.meals.reduce((a,m)=>a+m[2],0), pct=Math.min(100,Math.round(tot/goal*100));
@@ -1022,6 +1023,32 @@ document.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.ta
 $('#shPhotoIn').addEventListener('change',e=>{ shLoadPhoto(e.target.files&&e.target.files[0]); e.target.value=''; });
 addEventListener('input',e=>{ if(e.target.id==='shTitleIn'){ S.shTitle=e.target.value; $('#cardPrev').src=drawCard().toDataURL('image/png'); } });
 $('#nwPhoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{S.img=r.result; renderCal();}; r.readAsDataURL(f); e.target.value='';});
+
+/* ---------- Escáner: historial de las últimas fotos y menús guardados (en este teléfono) ---------- */
+const FOTOS_KEY='newen.v3.fotos', MENUS_KEY='newen.v3.menus';
+const escT=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function leerArr(k){ try{ const x=JSON.parse(localStorage.getItem(k)||'[]'); return Array.isArray(x)?x:[]; }catch(e){ return []; } }
+function guardarArr(k,a){ try{ localStorage.setItem(k,JSON.stringify(a)); }catch(e){ try{ a.forEach(x=>delete x.img); localStorage.setItem(k,JSON.stringify(a)); }catch(_){} } }
+/* Miniatura liviana (160 px) para el historial */
+function miniFoto(u){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const m=160, r=Math.min(1,m/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*r); c.height=Math.round(im.height*r); c.getContext('2d').drawImage(im,0,0,c.width,c.height); try{ res(c.toDataURL('image/jpeg',.7)); }catch(e){ res(''); } }; im.onerror=()=>res(''); im.src=u; }); }
+function fotoGuardar(x){ const a=leerArr(FOTOS_KEY); a.unshift({id:Date.now().toString(36),f:new Date().toISOString(),...x}); guardarArr(FOTOS_KEY,a.slice(0,12)); }
+function menuGuardar(x){ const a=leerArr(MENUS_KEY); if(a.some(m=>m.n===x.n&&m.k===x.k)){ toast('Ese menú ya está en Mis menús'); return; }
+  a.unshift({id:Date.now().toString(36),n:String(x.n||'Mi menú').slice(0,80),k:Math.round(x.k||0),p:Math.round(x.p||0),c:Math.round(x.c||0),g:Math.round(x.g||0)}); guardarArr(MENUS_KEY,a.slice(0,30)); toast('⭐ Guardado en Mis menús'); renderFotos(); }
+function comerDeNuevo(x){ const [n,ic]=comidaDelDia(); S.meals.push([n,x.n,Math.round(x.k||0),ic,Math.round(x.p||0)]); stSave(); renderCal(); toast(ic+' '+n+' registrado: ~'+clp(x.k)+' kcal'); }
+function fechaFoto(iso){ const d=new Date(iso), h=hoyISO(), f=diaLocal(iso); return f===h?'Hoy '+d.toTimeString().slice(0,5):f===diasAtras(1)?'Ayer':d.toLocaleDateString('es-CL',{day:'numeric',month:'short'}); }
+function renderFotos(){ const el=$('#fotoHist'); if(!el) return; const on=ESCANER_LISTO&&S.pro; el.hidden=!on; if(!on) return;
+  const F=leerArr(FOTOS_KEY), M=leerArr(MENUS_KEY);
+  const fila=(x,tipo)=>'<div class="fh-it">'+(x.img?'<img class="fh-img" src="'+escT(x.img)+'" alt="">':'<span class="fh-img fh-ph" aria-hidden="true">'+(tipo==='m'?'⭐':'🍽️')+'</span>')+
+    '<div class="fh-t"><b>'+escT(x.n)+'</b><small>~'+clp(x.k)+' kcal · ~'+(x.p||0)+' g proteína'+(tipo==='f'?' · '+fechaFoto(x.f):'')+'</small></div>'+
+    '<div class="fh-b">'+(tipo==='f'?'<button type="button" class="fh-btn" data-fhmenu="'+x.id+'" aria-label="Guardar '+escT(x.n)+' como menú">⭐ Guardar menú</button>':'')+
+    '<button type="button" class="fh-btn" data-fheat="'+tipo+':'+x.id+'">↺ Comí esto</button>'+(tipo==='m'?'<button type="button" class="fh-btn fh-del" data-fhdel="'+x.id+'" aria-label="Quitar '+escT(x.n)+' de Mis menús">✕</button>':'')+'</div></div>';
+  el.innerHTML='<h3 style="font-size:1.05rem">⭐ Mis menús guardados</h3>'+(M.length?M.map(x=>fila(x,'m')).join(''):'<p class="nw-note" style="text-align:left">Toca <b>⭐ Guardar menú</b> en una foto y lo tendrás aquí para registrarlo en un toque.</p>')+
+    '<h3 style="font-size:1.05rem;margin-top:18px">🕘 Tus últimas fotos</h3>'+(F.length?F.map(x=>fila(x,'f')).join(''):'<p class="nw-note" style="text-align:left">Aquí aparecen tus últimas 12 fotos con sus calorías y proteína aproximadas.</p>')+
+    '<p class="nw-note" style="text-align:left">Las cantidades son aproximadas: la IA estima, no pesa. Se guardan en este teléfono.</p>'; }
+document.addEventListener('click',e=>{ const t=e.target;
+  const m=t.closest('[data-fhmenu]'); if(m){ const x=leerArr(FOTOS_KEY).find(y=>y.id===m.dataset.fhmenu); if(x) menuGuardar(x); return; }
+  const c=t.closest('[data-fheat]'); if(c){ const [tp,id]=c.dataset.fheat.split(':'), x=leerArr(tp==='m'?MENUS_KEY:FOTOS_KEY).find(y=>y.id===id); if(x) comerDeNuevo(x); return; }
+  const d=t.closest('[data-fhdel]'); if(d){ guardarArr(MENUS_KEY,leerArr(MENUS_KEY).filter(y=>y.id!==d.dataset.fhdel)); renderFotos(); toast('Menú quitado'); } });
 
 /* ---------- Tú: Newen Pro ---------- */
 const ROWS=[['Rutina de gym armada con tu perfil','✓','✓'],['Amigos: ranking semanal, actividad y darse fuerza','✓','✓'],['Tu progreso guardado en tu cuenta: cambias de teléfono sin perder nada','✓','✓'],['Registro de series y sugerencia de cuándo subir peso','✓','✓'],['Elige tus días de la semana y recibe la rutina de cada día','✓','✓'],['Calentamientos de prevención de lesiones para cada deporte','Vista previa','✓'],['Hábitos, comidas y consejos','✓','✓'],['Fotos de comida con IA','—',ESCANER_LISTO?'10 al día':'Próximamente'],['Programas de fútbol, pádel, tenis, básquet, running y ciclismo','—','✓'],['Hasta 2 deportes a elección con rutinas combinadas','—','✓'],['Perfil por deporte que ajusta tu rutina','—','✓'],['Cuéntanos qué has entrenado y tu rutina parte desde donde vas: km, ritmo, horas y nivel en cada deporte','—','✓'],['Saca el gym y entrena solo tus deportes','—','✓'],['Marcos animados para tu avatar: rayo, brillo dorado, arcoíris neón y burbujas','—','✓'],['Rutina que se ajusta sola: detecta cuando te estancas y te baja o sube la carga','—','✓'],['Ajusta la rutina de hoy con IA: tiempo, molestias y equipo','—',IA_LISTA?'3 al día':'Próximamente'],['Estadísticas avanzadas: 1RM estimado, volumen y récords','—','✓']];
@@ -2126,10 +2153,13 @@ function renderScanResult(b){
     return '<div class="nw-food"><div class="t"><b>'+f[0]+'</b><small>'+f[1]+(x!==1?' × '+fmt(x):'')+'</small></div>'+(S.edit?'<button type="button" class="nw-step" data-nwp="'+i+'" data-d="-0.5" aria-label="Menos '+f[0]+'">−</button><button type="button" class="nw-step" data-nwp="'+i+'" data-d="0.5" aria-label="Más '+f[0]+'">+</button>':'')+'<span class="k">'+clp(kc)+' kcal</span></div>'; }).join('');
   b.innerHTML=(sc.src==='ia'?'<p class="nw-ia">✨ '+(sc.plato?sc.plato+' · ':'')+'la IA encontró '+sc.items.length+' alimento'+(sc.items.length>1?'s':'')+'</p>':'<p class="nw-fb warn" style="margin-top:14px">No pudimos conectar con la IA'+(S.scanErr?' ('+S.scanErr+')':'')+'. Te mostramos un <b>ejemplo</b> de cómo se verá.</p>')+rows+
     '<div class="nw-total"><div><span>Total</span><span>'+clp(k)+' kcal</span></div><small>Proteínas '+Math.round(Pr)+' g · Carbohidratos '+Math.round(C)+' g · Grasas '+Math.round(G)+' g</small></div>'+
-    '<p class="nw-note" style="text-align:left">'+(sc.nota?sc.nota+' ':'')+'Las porciones son una estimación: revísalas antes de guardar.</p><div class="nw-row"><button type="button" class="btn btn-ghost" id="nwEdit">'+(S.edit?'Listo':'✏️ Corregir')+'</button>'+(sc.src==='ia'||MODO_PREVIEW?'<button type="button" class="btn btn-primary" id="nwSave">Guardar</button>':'<button type="button" class="btn btn-primary" id="nwRetry">Intentar de nuevo</button>')+'</div>';
+    '<p class="nw-note" style="text-align:left">'+(sc.nota?sc.nota+' ':'')+'Las porciones son una estimación: revísalas antes de guardar.</p><div class="nw-row"><button type="button" class="btn btn-ghost" id="nwEdit">'+(S.edit?'Listo':'✏️ Corregir')+'</button>'+(sc.src==='ia'||MODO_PREVIEW?'<button type="button" class="btn btn-primary" id="nwSave">Guardar</button>':'<button type="button" class="btn btn-primary" id="nwRetry">Intentar de nuevo</button>')+'</div>'+
+    (sc.src==='ia'||MODO_PREVIEW?'<button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" id="nwSaveMenu">⭐ Guardar como menú</button>':'');
   $('#nwEdit').onclick=()=>{ S.edit=!S.edit; renderCal(); };
   if($('#nwRetry')){ $('#nwRetry').onclick=()=>{ S.cal='camera'; S.scan=null; renderCal(); }; return; }
-  $('#nwSave').onclick=()=>{ const [n,ic]=comidaDelDia(); S.meals.push([n,(sc.plato||sc.items.map(f=>f[0]).join(', ')),k,ic]); S.lastMeal=n; S.cal='saved'; S.img=null; S.scan=null; stSave(); renderCal(); };
+  const plato=sc.plato||sc.items.map(f=>f[0]).join(', '), macro={k,p:Math.round(Pr),c:Math.round(C),g:Math.round(G)};
+  const sm=$('#nwSaveMenu'); if(sm) sm.onclick=()=>{ menuGuardar({n:plato,...macro}); sm.disabled=true; sm.textContent='⭐ Guardado en Mis menús'; };
+  $('#nwSave').onclick=async()=>{ const [n,ic]=comidaDelDia(); S.meals.push([n,plato,k,ic,macro.p]); S.lastMeal=n; fotoGuardar({n:plato,...macro,img:S.img?await miniFoto(S.img):''}); S.cal='saved'; S.img=null; S.scan=null; stSave(); renderCal(); };
   $$('[data-nwp]').forEach(btn=>btn.onclick=()=>{ const i=+btn.dataset.nwp; S.por[i]=Math.max(.5,Math.min(3,S.por[i]+ +btn.dataset.d)); renderCal(); });
 }
 
