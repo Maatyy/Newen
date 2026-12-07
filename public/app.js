@@ -1024,7 +1024,7 @@ addEventListener('input',e=>{ if(e.target.id==='shTitleIn'){ S.shTitle=e.target.
 $('#nwPhoto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{S.img=r.result; renderCal();}; r.readAsDataURL(f); e.target.value='';});
 
 /* ---------- Tú: Newen Pro ---------- */
-const ROWS=[['Rutina de gym armada con tu perfil','✓','✓'],['Amigos: ranking semanal, actividad y darse fuerza','✓','✓'],['Tu progreso guardado en tu cuenta: cambias de teléfono sin perder nada','✓','✓'],['Registro de series y sugerencia de cuándo subir peso','✓','✓'],['Elige tus días de la semana y recibe la rutina de cada día','✓','✓'],['Calentamientos de prevención de lesiones para cada deporte','Vista previa','✓'],['Hábitos, comidas y consejos','✓','✓'],['Fotos de comida con IA','—',ESCANER_LISTO?'10 al día':'Próximamente'],['Programas de fútbol, pádel, tenis, básquet, running y ciclismo','—','✓'],['Hasta 2 deportes a elección con rutinas combinadas','—','✓'],['Perfil por deporte que ajusta tu rutina','—','✓'],['Cuéntanos qué has entrenado y tu rutina parte desde donde vas: km, ritmo, horas y nivel en cada deporte','—','✓'],['Saca el gym y entrena solo tus deportes','—','✓'],['Rutina que se ajusta sola: detecta cuando te estancas y te baja o sube la carga','—','✓'],['Ajusta la rutina de hoy con IA: tiempo, molestias y equipo','—',IA_LISTA?'3 al día':'Próximamente'],['Estadísticas avanzadas: 1RM estimado, volumen y récords','—','✓']];
+const ROWS=[['Rutina de gym armada con tu perfil','✓','✓'],['Amigos: ranking semanal, actividad y darse fuerza','✓','✓'],['Tu progreso guardado en tu cuenta: cambias de teléfono sin perder nada','✓','✓'],['Registro de series y sugerencia de cuándo subir peso','✓','✓'],['Elige tus días de la semana y recibe la rutina de cada día','✓','✓'],['Calentamientos de prevención de lesiones para cada deporte','Vista previa','✓'],['Hábitos, comidas y consejos','✓','✓'],['Fotos de comida con IA','—',ESCANER_LISTO?'10 al día':'Próximamente'],['Programas de fútbol, pádel, tenis, básquet, running y ciclismo','—','✓'],['Hasta 2 deportes a elección con rutinas combinadas','—','✓'],['Perfil por deporte que ajusta tu rutina','—','✓'],['Cuéntanos qué has entrenado y tu rutina parte desde donde vas: km, ritmo, horas y nivel en cada deporte','—','✓'],['Saca el gym y entrena solo tus deportes','—','✓'],['Marcos animados para tu avatar: rayo, brillo dorado, arcoíris neón y burbujas','—','✓'],['Rutina que se ajusta sola: detecta cuando te estancas y te baja o sube la carga','—','✓'],['Ajusta la rutina de hoy con IA: tiempo, molestias y equipo','—',IA_LISTA?'3 al día':'Próximamente'],['Estadísticas avanzadas: 1RM estimado, volumen y récords','—','✓']];
 function openPro(){
   if(!Auth.user){ // sin sesión: primero crear cuenta o entrar; después se abre Newen Pro
     closeTec(); try{ sessionStorage.setItem('newen.v3.trasLogin','pro'); }catch(e){}
@@ -1785,15 +1785,30 @@ const avLista=()=>AVATARS.map((a,idx)=>[a,idx]).filter(x=>avDisp(x[0])).sort((x,
 function openAvatares(){ if(!S.lvInfo) renderNivel(); const L=S.lvInfo; S.amSheet='av';
   const lista=avLista(), libres=lista.filter(x=>x[0][1]<=L.i).length;
   openSheet('<h3 class="sim-h" id="nwTecTitle">Elige tu avatar</h3><p class="sim-sub">Tienes '+libres+' de '+lista.length+'. Subes de nivel entrenando y desbloqueas más. Tus amigos lo ven en tu perfil.</p>'+
-   '<div class="avp-cur"><span class="avp-big">'+avH(L.activeAv)+'</span><span><small>Equipado</small><b>'+(AVATARS.some(x=>x[0]===L.activeAv)?avNom(L.activeAv):'El de tu nivel ('+LV[L.i][1]+')')+'</b></span></div>'+
+   '<div class="avp-cur"><span class="avp-big">'+avH(L.activeAv)+mcH(marcoMio())+'</span><span><small>Equipado</small><b>'+(AVATARS.some(x=>x[0]===L.activeAv)?avNom(L.activeAv):'El de tu nivel ('+LV[L.i][1]+')')+'</b></span></div>'+
    '<div class="avp-grid">'+lista.map(([a,idx])=>{ const lk=a[1]>L.i, on=a[0]===L.activeAv;
-     return '<button type="button" class="avp'+(a[3]?' dic':'')+'" data-avp="'+idx+'" aria-pressed="'+on+'"'+(lk?' disabled':'')+' aria-label="'+(a[2]||'Avatar '+a[0])+(lk?', se desbloquea en nivel '+(a[1]+1):'')+(a[3]?', edición Navidad 2026':'')+'"><span class="avp-c"><b class="avp-e">'+avH(a[0])+'</b>'+(lk?'<i>🔒</i>':'')+'</span><small>'+(lk?'Nivel '+(a[1]+1):a[3]?(esDiciembre()?'🎄 Diciembre':'🎄 Navidad 2026'):(a[2]||'Nivel '+(a[1]+1)))+'</small></button>'; }).join('')+'</div>'); }
+     return '<button type="button" class="avp'+(a[3]?' dic':'')+'" data-avp="'+idx+'" aria-pressed="'+on+'"'+(lk?' disabled':'')+' aria-label="'+(a[2]||'Avatar '+a[0])+(lk?', se desbloquea en nivel '+(a[1]+1):'')+(a[3]?', edición Navidad 2026':'')+'"><span class="avp-c"><b class="avp-e">'+avH(a[0])+'</b>'+(lk?'<i>🔒</i>':'')+'</span><small>'+(lk?'Nivel '+(a[1]+1):a[3]?(esDiciembre()?'🎄 Diciembre':'🎄 Navidad 2026'):(a[2]||'Nivel '+(a[1]+1)))+'</small></button>'; }).join('')+'</div>'+
+   '<h4 class="mcp-h">Marcos animados <span class="mcp-pro">Pro</span></h4>'+(S.pro?'':'<p class="sim-sub" style="margin-top:0">Hazte Pro para equipar un marco. Así se ven con tu avatar:</p>')+
+   '<div class="avp-grid">'+MARCOS.map(([k,n])=>{ const on=(marcoMio()||'')===k&&(S.pro||!k); return '<button type="button" class="avp mcp'+(k&&!S.pro?' mcp-lock':'')+'" data-mcp="'+k+'" aria-pressed="'+on+'" aria-label="'+n+(k&&!S.pro?', solo Pro':'')+'"><span class="avp-c avp-cm">'+avH(L.activeAv)+mcH(k)+'</span><small>'+n+'</small></button>'; }).join('')+'</div>'); }
 document.addEventListener('click',e=>{ const t=e.target; if(!t.closest) return;
   if(t.closest('[data-avpick]')){ e.preventDefault(); e.stopPropagation(); openAvatares(); return; }
   const b=t.closest('[data-avp]'); if(b&&!b.disabled){ S.nv.equip.av=+b.dataset.avp; nvSave(); renderNivel(); openAvatares(); toast('Avatar equipado: '+avNom(AVATARS[S.nv.equip.av][0])); try{ renderAmigos(); }catch(_){} }
+  const mb=t.closest('[data-mcp]'); if(mb){ const k=mb.dataset.mcp; if(k&&!S.pro){ toast('⭐ Los marcos animados son parte de Newen Pro'); return; }
+    S.nv.equip.mc=k||null; nvSave(); renderNivel(); openAvatares(); toast(k?'Marco equipado: '+MARCOS.find(m=>m[0]===k)[1]:'Marco quitado'); try{ Pp.subirMio(); }catch(_){} }
 },true);
 const avNom=v=>{ const a=AVATARS.find(x=>x[0]===v); return a&&a[2]?a[2]:v; };
 function avH(v,fb){ v=String(v||''); if(v.indexOf('a:')===0){ const k=v.slice(2); if(AV_IMG[k]) return '<img class="av-img" src="'+AV_IMG[k]+'" alt="">'; v=fb||'🌱'; } return v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+/* ---------- Marcos animados (Pro): van alrededor del avatar en Inicio, Tú, el selector y tu perfil público ---------- */
+const MARCOS=[['','Sin marco'],['rayo','Rayo'],['dorado','Brillo dorado'],['arcoiris','Arcoíris neón'],['burbujas','Burbujas']];
+const MC_OK=k=>MARCOS.some(m=>m[0]&&m[0]===k);
+const MC_SVG='<svg viewBox="-14 -14 128 128" aria-hidden="true">';
+function mcH(k){ if(!MC_OK(k)) return '';
+  if(k==='rayo') return '<i class="mc mc-rayo" aria-hidden="true">'+MC_SVG+'<circle cx="50" cy="50" r="56"/></svg></i>';
+  if(k==='burbujas') return '<i class="mc mc-burbujas" aria-hidden="true">'+MC_SVG+'<circle class="mcb-r" cx="50" cy="50" r="56"/>'+[[2,90,5,0],[14,104,3.5,.4],[96,96,4.5,.8],[106,70,3,1.2],[-6,62,3.5,1.6],[88,108,3,2],[30,110,4,.2],[70,110,3.5,1]].map(b=>'<circle class="mcb" cx="'+b[0]+'" cy="'+b[1]+'" r="'+b[2]+'" style="animation-delay:-'+b[3]+'s"/>').join('')+'</svg></i>';
+  if(k==='dorado') return '<i class="mc mc-dorado" aria-hidden="true"><b></b>'+MC_SVG+[[50,-10,0],[104,40,.4],[8,100,.8]].map(p=>'<text x="'+p[0]+'" y="'+p[1]+'" style="animation-delay:-'+p[2]+'s">✦</text>').join('')+'</svg></i>';
+  return '<i class="mc mc-'+k+'" aria-hidden="true"><b class="g"></b><b></b></i>'; }
+/* Tu marco: solo se ve mientras eres Pro (si dejas de serlo queda guardado y vuelve al renovar) */
+function marcoMio(){ const k=S.nv&&S.nv.equip&&S.nv.equip.mc; return S.pro&&MC_OK(k)?k:''; }
 function aplicarNavidad(){ if(esDiciembre()&&S.nv&&!tieneJen()){ S.nv.equip.jen=hoyISO(); nvSave(); if(S.lvInfo){ const m='🎁 Desbloqueaste el avatar de jengibre. Es tuyo para siempre'; setTimeout(()=>{ if($('#tour')&&!$('#tour').hidden) S.toastPend=m; else toast(m); },900); } S.dicHecho=null; }
   const on=navidadOn(), r=document.documentElement; const k=on+'|'+esDiciembre(); if(S.dicHecho===k) return; S.dicHecho=k;
   r.classList.toggle('nw-dic',on); const sm=document.querySelector('.hero .brand small'); if(sm){ if(!sm.dataset.orig) sm.dataset.orig=sm.textContent; sm.textContent=on?sm.dataset.orig+' · Diciembre':sm.dataset.orig; }
@@ -1881,7 +1896,7 @@ function renderNivel(){
   const activeAv=E.av!==null&&AVATARS[E.av]&&AVATARS[E.av][1]<=i&&avDisp(AVATARS[E.av])?AVATARS[E.av][0]:LV[i][2];
   const activeTtl=E.ttl!==null&&TITLES[E.ttl]&&TITLES[E.ttl][1]<=i?TITLES[E.ttl][0]:(S.exp==='si'&&i===0?'Con experiencia':LV[i][1]);
   const set=(id,v)=>{ const el=$('#'+id); if(el) el.textContent=v; };
-  set('levelNum','Nivel '+(i+1)); set('levelName',activeTtl); { const lb=$('#levelBadge'); if(lb) lb.innerHTML=avH(activeAv,LV[i][2])+'<i class="avp-pen" aria-hidden="true">✏️</i>'; } set('xpText',xp+' XP');
+  set('levelNum','Nivel '+(i+1)); set('levelName',activeTtl); { const lb=$('#levelBadge'); if(lb) lb.innerHTML=avH(activeAv,LV[i][2])+mcH(marcoMio())+'<i class="avp-pen" aria-hidden="true">✏️</i>'; } set('xpText',xp+' XP');
   const sm=$('#streakMini'); if(sm){ sm.textContent=br.st.streak>0?'🔥 '+br.st.streak+' sem · x'+br.st.mult.toFixed(1):'🔥 '+br.st.daysThisWeek+'/'+br.st.need+' esta sem'; sm.classList.toggle('hot',br.st.streak>0); }
   set('lvMiniHint',PINS.filter(p=>S.nv.pins[p.id]).length+'/'+PINS.length+' chapitas · Toca para ver ›');
   const xf=$('#xpFill'); if(xf) xf.style.width=pct+'%'; const xb=$('#xpBar'); if(xb) xb.setAttribute('aria-valuenow',pct);
@@ -1891,7 +1906,7 @@ function renderNivel(){
 
 function renderLevel(){
   renderNivel(); const L=S.lvInfo, st=L.br.st;
-  $('#lvSum').innerHTML='<div class="lv-b" aria-hidden="true">'+avH(L.activeAv)+'</div><div style="flex:1;min-width:0"><small>Nivel '+(L.i+1)+' · '+LV[L.i][1]+'</small><b>'+L.activeTtl+'</b><div class="xp-bar"><i style="width:'+L.pct+'%"></i></div><p>'+(L.next?L.xp+' / '+L.next[0]+' XP (faltan '+(L.next[0]-L.xp)+' XP)':L.xp+' XP · ¡Nivel máximo!')+'</p></div>';
+  $('#lvSum').innerHTML='<div class="lv-b" aria-hidden="true">'+avH(L.activeAv)+mcH(marcoMio())+'</div><div style="flex:1;min-width:0"><small>Nivel '+(L.i+1)+' · '+LV[L.i][1]+'</small><b>'+L.activeTtl+'</b><div class="xp-bar"><i style="width:'+L.pct+'%"></i></div><p>'+(L.next?L.xp+' / '+L.next[0]+' XP (faltan '+(L.next[0]-L.xp)+' XP)':L.xp+' XP · ¡Nivel máximo!')+'</p></div>';
   $('#xpBreakdown').innerHTML='<div class="xp-pill">💪 Ejercicios<b>+'+L.br.exXP+' XP</b></div><div class="xp-pill">💧 Hábitos<b>+'+L.br.habXP+' XP</b></div><div class="xp-pill">🏅 Chapitas<b>+'+L.br.pinXP+' XP</b></div>';
   const faltan=Math.max(0,st.need-st.daysThisWeek);
   const dots=Array.from({length:st.need},(_,k)=>'<i class="streak-dot'+(k<st.daysThisWeek?' on':'')+'"></i>').join('');
@@ -1933,22 +1948,23 @@ const ppEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt
 const Pp={
   cache:{}, firma:null, t:null,
   demo(u){ const x=PP_DEMO[u]; if(!x) return null; return {usuario:u,nombre:AM_DEMO[u]||u,avatar:x[0],titulo:x[1],xp:x[2],nivel:lvOf(x[2])+1,racha:x[3],chapitas:ppPins(x[4]),amigos:3+(x[3]%7)}; },
-  mio(){ const L=S.lvInfo; if(!L) return null; return {usuario:(Am.d&&Am.d.usuario)||(Auth.user&&Auth.user.usuario)||'tu.usuario',nombre:(Auth.user&&Auth.user.name)||(S.user&&S.user.name)||'Tú',avatar:L.activeAv,titulo:L.activeTtl,xp:L.xp,nivel:L.i+1,racha:L.br.st.streak,chapitas:S.nv.pins,amigos:Am.d?Am.d.amigos.length:0}; },
+  mio(){ const L=S.lvInfo; if(!L) return null; return {usuario:(Am.d&&Am.d.usuario)||(Auth.user&&Auth.user.usuario)||'tu.usuario',nombre:(Auth.user&&Auth.user.name)||(S.user&&S.user.name)||'Tú',avatar:L.activeAv,marco:marcoMio(),titulo:L.activeTtl,xp:L.xp,nivel:L.i+1,racha:L.br.st.streak,chapitas:S.nv.pins,amigos:Am.d?Am.d.amigos.length:0}; },
   async ver(u){
     if(Am.d&&u===Am.d.usuario) return this.mio();
     if(!SB) return this.demo(u);
-    const {data}=await SB.from('publico').select('user_id,usuario,nombre,avatar,titulo,nivel,xp,racha,chapitas').eq('usuario',u).maybeSingle();
+    const {data}=await SB.from('publico').select('*').eq('usuario',u).maybeSingle();
     if(!data) return null; let n=0; try{ const r=await SB.rpc('num_amigos',{otro:data.user_id}); n=r.data||0; }catch(e){}
     data.amigos=n; this.cache[u]=data; data.usuario=limpioU(data.usuario); data.nombre=limpioNom(data.nombre); if(Am.d&&Am.d.nombres) Am.d.nombres[u]=data.nombre||('@'+u); return data; },
   async buscar(q){
     q=String(q||'').toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._ áéíóúñü]/g,'').trim().slice(0,20); if(q.length<2) return [];
     const yo=Am.d&&Am.d.usuario;
     if(!SB) return Object.keys(PP_DEMO).filter(u=>u!==yo&&(u.includes(q)||String(AM_DEMO[u]||'').toLowerCase().includes(q))).map(u=>this.demo(u));
-    const {data}=await SB.from('publico').select('usuario,nombre,avatar,nivel').or('usuario.ilike.%'+q+'%,nombre.ilike.%'+q+'%').neq('usuario',yo||'').not('oculto','is',true).limit(20);
+    const {data}=await SB.from('publico').select('*').or('usuario.ilike.%'+q+'%,nombre.ilike.%'+q+'%').neq('usuario',yo||'').not('oculto','is',true).limit(20);
     (data||[]).forEach(x=>{ x.usuario=limpioU(x.usuario); x.nombre=limpioNom(x.nombre); if(Am.d&&Am.d.nombres) Am.d.nombres[x.usuario]=x.nombre||('@'+x.usuario); }); return data||[]; },
   rel(u){ const d=Am.d; if(!d) return 'ninguna'; if(u===d.usuario) return 'yo'; if(d.amigos.includes(u)) return 'amigos'; if(d.enviadas.includes(u)) return 'enviada'; if(d.recibidas.includes(u)) return 'recibida'; return 'ninguna'; },
   // Sube tu nivel, avatar, título, racha y chapitas a publico (solo cuando cambian)
   subirMio(){ if(!SB||!Auth.user) return; const m=this.mio(); if(!m) return;
+    if(m.marco!==this.mcFirma){ const mc=m.marco; SB.from('publico').update({marco:mc}).eq('user_id',Auth.user.id).then(({error})=>{ if(!error) this.mcFirma=mc; }); }
     const fila={avatar:m.avatar,titulo:m.titulo,nivel:m.nivel,xp:m.xp,racha:m.racha,chapitas:m.chapitas}, f=JSON.stringify(fila); if(f===this.firma) return;
     clearTimeout(this.t); this.t=setTimeout(async()=>{ fila.actualizado=new Date().toISOString(); const {error}=await SB.from('publico').update(fila).eq('user_id',Auth.user.id); if(!error) this.firma=f; },3000); }
 };
@@ -1962,7 +1978,7 @@ function ppBotones(u){ const r=Pp.rel(u);
 function ppHTML(p){
   const i=Math.max(0,Math.min(9,(p.nivel||1)-1)), next=LV[i+1], pct=next?Math.max(0,Math.min(100,Math.round((p.xp-LV[i][0])/(next[0]-LV[i][0])*100))):100;
   const pins=PINS.filter(x=>p.chapitas&&p.chapitas[x.id]).sort((a,b)=>RANKP[a.r]-RANKP[b.r]);
-  return '<div class="pp"><div class="pp-av" aria-hidden="true">'+avH(p.avatar||'🌱',LV[i][2])+'</div><h3 class="sim-h" id="nwTecTitle">'+ppEsc(p.nombre||'@'+p.usuario)+'</h3><p class="pp-handle">@'+ppEsc(p.usuario)+'</p><span class="pp-ttl">'+ppEsc(p.titulo||LV[i][1])+'</span>'+
+  return '<div class="pp"><div class="pp-av" aria-hidden="true">'+avH(p.avatar||'🌱',LV[i][2])+mcH(p.marco)+'</div><h3 class="sim-h" id="nwTecTitle">'+ppEsc(p.nombre||'@'+p.usuario)+'</h3><p class="pp-handle">@'+ppEsc(p.usuario)+'</p><span class="pp-ttl">'+ppEsc(p.titulo||LV[i][1])+'</span>'+
     '<div class="pp-lv"><small>Nivel '+(i+1)+' · '+LV[i][1]+' · '+(p.xp||0)+' XP</small><div class="xp-bar"><i style="width:'+pct+'%"></i></div></div>'+
     '<div class="pp-stats"><div><b>🔥 '+(p.racha||0)+'</b><span>sem. de racha</span></div><div><b>🏅 '+pins.length+'</b><span>de '+PINS.length+' chapitas</span></div><div><b>👥 '+(p.amigos||0)+'</b><span>amigos</span></div></div>'+
     ppBotones(p.usuario)+'<p class="pp-pins-h">Chapitas <small>(las más raras primero)</small></p>'+
@@ -1971,7 +1987,7 @@ async function openPerfil(u){ S.amSheet='perfil'; S.ppU=u; openSheet('<div class
   let p=null; try{ p=await Pp.ver(u); }catch(e){}
   if(S.ppU!==u||S.amSheet!=='perfil') return;
   openSheet(p?ppHTML(p):'<h3 class="sim-h" id="nwTecTitle">No encontramos a @'+ppEsc(u)+'</h3><p class="sim-sub">Puede que haya cambiado su usuario.</p>'); }
-const ppFila=x=>'<button type="button" class="am-pick pp-row" data-ppver="'+ppEsc(x.usuario)+'">'+(x.avatar?'<span class="pp-mini" aria-hidden="true">'+avH(x.avatar,x.nivel?LV[Math.max(0,Math.min(9,x.nivel-1))][2]:'🌱')+'</span>':amAv(x.usuario))+'<span class="t"><b>'+ppEsc(x.nombre||'@'+x.usuario)+'</b><small>@'+ppEsc(x.usuario)+(x.nivel?' · Nv '+x.nivel+' '+LV[Math.max(0,Math.min(9,x.nivel-1))][1]:'')+'</small></span><span class="pp-go" aria-hidden="true">›</span></button>';
+const ppFila=x=>'<button type="button" class="am-pick pp-row" data-ppver="'+ppEsc(x.usuario)+'">'+(x.avatar?'<span class="pp-mini" aria-hidden="true">'+avH(x.avatar,x.nivel?LV[Math.max(0,Math.min(9,x.nivel-1))][2]:'🌱')+mcH(x.marco)+'</span>':amAv(x.usuario))+'<span class="t"><b>'+ppEsc(x.nombre||'@'+x.usuario)+'</b><small>@'+ppEsc(x.usuario)+(x.nivel?' · Nv '+x.nivel+' '+LV[Math.max(0,Math.min(9,x.nivel-1))][1]:'')+'</small></span><span class="pp-go" aria-hidden="true">›</span></button>';
 async function ppRefrescar(){ await new Promise(r=>setTimeout(r,0)); renderAmigos(); if(S.amSheet==='perfil'&&S.ppU) openPerfil(S.ppU); }
 document.addEventListener('click',async e=>{ const t=e.target; if(!t.closest) return;
   const v=t.closest('[data-ppver]'); if(v){ e.stopPropagation(); openPerfil(v.dataset.ppver); return; }
@@ -2594,6 +2610,7 @@ function abrirBienvenidaPro(t){ const u=S.user||{}, b=betaPro(), hasta=Auth.proH
   if(!sports().length) L.push(it('🏅','Agrega tus deportes','Suma hasta 2 (fútbol, pádel, running…) y Newen combina todo en tu semana.','dep'));
   L.push(it('📝','Cuéntanos qué has entrenado','En tu perfil marca los deportes que practicas o practicaste: tu rutina parte desde donde vas.','hist'));
   if(sports().length) L.push(it('🏋️','¿Solo haces deportes?','Si quieres, saca el gym y entrena solo tus deportes desde Mis deportes.','dep'));
+  L.push(it('✨','Ponle un marco a tu avatar','Rayo, brillo dorado, arcoíris neón o burbujas. Se ve en tu perfil.','mc'));
   L.push(it('📈','Mira tus estadísticas avanzadas','1RM estimado, volumen y récords en Tú → Avance.','av'));
   L.push(it('📸','Fotos de comida con IA','Muy pronto: saca una foto a tu plato y Newen calcula lo que comiste.',''));
   openSheet('<div class="bp"><div class="bp-star" aria-hidden="true">⭐</div><h3 class="sim-h" id="nwTecTitle">¡Ahora eres PRO'+(u.name?', '+esc(limpioNom(u.name)):'')+'!</h3><p class="bp-sub">'+sub+'</p>'+
@@ -2603,7 +2620,8 @@ function abrirBienvenidaPro(t){ const u=S.user||{}, b=betaPro(), hasta=Auth.proH
 document.addEventListener('click',e=>{ const g=e.target.closest('[data-bpgo]'); if(!g) return; const k=g.dataset.bpgo; closeTec();
   if(k==='dep'){ go('rutina'); setTimeout(()=>{ try{ openSportSheet(); }catch(_){} },250); }
   else if(k==='hist'){ go('tu','perfil'); if(S.user){ S.pfEdit=true; pfFill(S.user); renderPerfil(); } setTimeout(()=>{ const ex=$('#profileForm input[name="exp"][value="poco"]'), cur=$('#profileForm input[name="exp"]:checked'); if(ex&&cur&&cur.value==='nunca'){ ex.checked=true; ex.dispatchEvent(new Event('change',{bubbles:true})); } try{ histVis(); }catch(_){} const h=$('#histBox')&&!$('#histBox').hidden?$('#histBox'):$('#profileForm'); if(h) window.scrollTo({top:h.getBoundingClientRect().top+scrollY-90,behavior:'smooth'}); },300); }
-  else if(k==='av') go('tu','avance'); });
+  else if(k==='av') go('tu','avance');
+  else if(k==='mc') setTimeout(()=>{ try{ openAvatares(); }catch(_){} },250); });
 
 const Adm={ esAdmin:false, dias:7, q:'',
   async api(cuerpo){ const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify(cuerpo)}); const d=await r.json().catch(()=>({})); if(!r.ok) throw (d.error||r.status)+(d.detalle?' · '+d.detalle:''); return d; },
@@ -3285,7 +3303,7 @@ function renderAmigos(){
   const med=['🥇','🥈','🥉']; d.desafios=d.desafios||[]; const fd=d.feed.filter(a=>!(a.t==='animo'&&(a.u==='yo'||d.priv.animos===false))); // los ánimos que tú mandas no salen en Actividad
   c.innerHTML=
     '<div class="rw-card" style="margin-top:22px"><h3>Tu usuario <small>👥</small></h3>'+(S.amEdit?'<div style="margin-top:8px"><label class="field"><span>Nuevo usuario</span><span class="u-wrap"><b aria-hidden="true">@</b><input id="amNewUser" value="'+d.usuario+'" autocapitalize="none" spellcheck="false" maxlength="20" aria-describedby="amNewSt"></span></label><div id="amNewSt" class="u-box" aria-live="polite"></div><p class="u-mes">'+(userLibre()?'⏳ Ya lo cambiaste este mes. Podrás cambiarlo de nuevo el <b>'+fechaUser(userLibre())+'</b>.':'Puedes cambiar tu usuario <b>1 vez al mes</b>. Tus amigos se mantienen: solo cambia cómo te encuentran.')+'</p><div class="sum-actions"><button type="button" class="btn btn-primary" id="amSaveUser">Guardar</button><button type="button" class="reset" data-amedit>Cancelar</button></div></div>':
-      '<div class="nw-food" style="border:0"><button type="button" class="avp-me avp-btn" data-avpick aria-label="Cambiar avatar">'+avH(S.lvInfo?S.lvInfo.activeAv:'🌱')+'<i class="avp-pen" aria-hidden="true">✏️</i></button><div class="t"><b style="font-size:1.1rem">@'+d.usuario+'</b><small>Compártelo para que te agreguen · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-amedit>Cambiar</button> · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-ppmio>Ver mi perfil</button></small></div><button type="button" class="btn btn-ghost" style="min-height:40px;padding:8px 14px" id="amInv">Invitar</button></div>')+
+      '<div class="nw-food" style="border:0"><button type="button" class="avp-me avp-btn" data-avpick aria-label="Cambiar avatar">'+avH(S.lvInfo?S.lvInfo.activeAv:'🌱')+mcH(marcoMio())+'<i class="avp-pen" aria-hidden="true">✏️</i></button><div class="t"><b style="font-size:1.1rem">@'+d.usuario+'</b><small>Compártelo para que te agreguen · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-amedit>Cambiar</button> · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-ppmio>Ver mi perfil</button></small></div><button type="button" class="btn btn-ghost" style="min-height:40px;padding:8px 14px" id="amInv">Invitar</button></div>')+
       '<button type="button" class="btn btn-primary btn-block" style="margin-top:8px" data-amadd>➕ Agregar amigos'+(d.recibidas.length&&d.priv.solicitudes!==false?' · '+d.recibidas.length+(d.recibidas.length>1?' solicitudes':' solicitud'):'')+'</button></div>'+
     (d.recibidas.length&&d.priv.solicitudes!==false?'<div class="rw-card"><h3>Solicitudes <small>'+d.recibidas.length+'</small></h3>'+d.recibidas.map(u=>'<div class="nw-food"><button type="button" class="t pp-t" data-ppver="'+u+'"><b>'+Am.nombre(u)+'</b><small>@'+u+' quiere ser tu amigo · ver perfil</small></button><button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 12px;font-size:.85rem" data-amacc="'+u+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-amrej="'+u+'">No</button></div>').join('')+'</div>':'')+
     dsCard(d)+
