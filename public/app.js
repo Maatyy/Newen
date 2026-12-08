@@ -2196,7 +2196,7 @@ const Auth={
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
     try{ const {data:pb}=await SB.from('publico').select('*').eq('user_id',u.id).maybeSingle(); if(pb){ this.user.usuario=limpioU(pb.usuario); this.user.usuarioCambiado=pb.usuario_cambiado||null; this.user.usuarioRevisar=!!pb.usuario_revisar; if(pb.usuario_revisar) setTimeout(abrirRevisarUser,1200); } }catch(e){}
-    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); }catch(e){} },0); },
+    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); DsR.init(); dsLatido(); Push.luego(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
       this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0;
@@ -3052,7 +3052,7 @@ const dsShare=(x,a,b)=>{ if(Am.dsModo(x)==='min'){ if(a&&b) return b/(a+b); retu
 const dsRank=x=>['yo'].concat(x.con).map(u=>({u,n:Am.dsVal(x,u)})).sort((p,q)=>-dsCmp(x,p.n,q.n));
 /* Desafíos rápidos reales (supabase/desafios-rapidos.sql): llegan al rival, sea o no tu amigo */
 const DsR={ ch:null, cargando:null,
-  on(){ return !!(SB&&Auth.user&&Am.d); },
+  on(){ if(!SB||!Auth.user) return false; if(!Am.d) try{ Am._load(); }catch(e){} return !!Am.d; },
   async crear(u,c){ const {data,error}=await SB.rpc('ds_crear',{para_usuario:u,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,unit:c.unit||'',meta:c.meta||null,horas:c.rapido?1:c.dias*24});
     if(error){ const m=error.message||''; throw /no-busca/.test(m)?Am.nombre(u)+' ya no está buscando desafío. Prueba con otro.':/solo-amigos/.test(m)?'Los desafíos de varios días son solo entre amigos.':/muchos/.test(m)?'Enviaste muchos desafíos en la última hora. Espera un poco.':/ya-enviado/.test(m)?'Ya le mandaste ese desafío a '+Am.nombre(u)+'.':/no-existe/.test(m)?'No encontramos a @'+u+'.':'No pudimos enviar el desafío a '+Am.nombre(u)+'.'; }
     dsAviso(data); },
