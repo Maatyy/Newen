@@ -3445,7 +3445,7 @@ const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
   pintar(){ if(this.tp) return; this.tp=setTimeout(()=>{ this.tp=null; amRepintar(); },1000); },
   /* Ranking global de verdad: trae TODAS las cuentas registradas (menos las ocultas por el admin).
      Quien aún no gana XP este mes aparece con 0. Hasta 1.000 cuentas se ordenan aquí */
-  async cargar(){ if(!SB||!Auth.user||this.cargando) return; if(this.mes===this.mesHoy()&&Date.now()-this.t<60000) return;
+  async cargar(){ if(!SB||!Auth.user||this.cargando) return; if(this.mes===this.mesHoy()&&Date.now()-this.t<20000) return; // respaldo si el aviso en vivo no llega: como mucho cada 20 s
     if(Date.now()-(this.tErr||0)<120000) return; this.cargando=true; const mes=this.mesHoy(), yo=Auth.user.id;
     try{ const t=await SB.from('publico').select('user_id,usuario,nombre,xp_mes,xp_mes_mes').not('oculto','is',true).limit(1000);
       if(t.error) throw t.error;
