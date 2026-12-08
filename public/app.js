@@ -2196,7 +2196,7 @@ const Auth={
   },
   async _set(u){ this.user={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.nombre)||'',usuario:(u.user_metadata&&u.user_metadata.usuario)||''};
     try{ const {data:pb}=await SB.from('publico').select('*').eq('user_id',u.id).maybeSingle(); if(pb){ this.user.usuario=limpioU(pb.usuario); this.user.usuarioCambiado=pb.usuario_cambiado||null; this.user.usuarioRevisar=!!pb.usuario_revisar; if(pb.usuario_revisar) setTimeout(abrirRevisarUser,1200); } }catch(e){}
-    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); DsR.init(); dsLatido(); Push.luego(); }catch(e){} },0); },
+    await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); DsR.init(); RkG.vivo(); dsLatido(); Push.luego(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
       this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0;
@@ -2784,9 +2784,10 @@ function revisarAmigoLink(){ let u=null; try{ u=localStorage.getItem('newen.v3.a
   if(Am.d&&u===Am.d.usuario) return;
   setTimeout(()=>{ try{ openPerfil(u); }catch(e){} },600); }
 async function cuentasInit(){
-  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); DsR.init(); try{ Push.luego(); }catch(e){} Adm.revisar(); revisarAmigoLink(); },0);
+  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); DsR.init(); RkG.vivo(); try{ Push.luego(); }catch(e){} Adm.revisar(); revisarAmigoLink(); },0);
   const _lg=lgSave, _pf=pfSave, _st=stSave;
-  lgSave=function(){ _lg(); Sync.luego(); RkG.subir(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); };
+  lgSave=function(){ _lg(); Sync.luego(); RkG.subir(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); RkG.subir(); };
+  const _nv=nvSave; nvSave=function(){ _nv(); RkG.subir(); };
   // Amigos, desafíos y fondo también se suben solos al cambiar
   const _am=Am._save.bind(Am); Am._save=function(){ _am(); Sync.luego(); };
   const _sf=setFondo; setFondo=function(k,save){ _sf(k,save); if(save) Sync.luego(); };
@@ -3423,16 +3424,28 @@ function rkDuel(x){
 /* RkG: sube tu XP del mes a publico y trae el top 10 de todas las cuentas + tu puesto (supabase/ranking-mes.sql) */
 const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
   mesHoy(){ return hoyISO().slice(0,7); },
-  subir(){ if(!SB||!Auth.user) return; clearTimeout(this.ts); this.ts=setTimeout(async()=>{
+  subir(){ if(!SB||!Auth.user) return; clearTimeout(this.ts); this.ts=setTimeout(async()=>{ try{ syncHabitos(); }catch(e){}
     const fila={xp_mes:Math.min(50000,xpMesYo()),xp_mes_mes:this.mesHoy()}, f=JSON.stringify(fila); if(f===this.firma) return;
-    const {error}=await SB.from('publico').update(fila).eq('user_id',Auth.user.id); if(!error){ this.firma=f; this.t=0; } },4000); },
+    const {error}=await SB.from('publico').update(fila).eq('user_id',Auth.user.id); if(!error){ this.firma=f; } },1500); },
+  /* En vivo: cuando otra cuenta sube su XP, Supabase avisa al instante y se mueve en el ranking sin recargar */
+  vivo(){ if(!SB||!Auth.user||this.chv) return;
+    try{ this.chv=SB.channel('rk-vivo').on('postgres_changes',{event:'UPDATE',schema:'public',table:'publico'},p=>this.cambio(p&&p.new)).subscribe(); }catch(e){} },
+  cambio(r){ if(!r||!r.user_id||!Auth.user||r.user_id===Auth.user.id||!this.mes) return; const u=limpioU(r.usuario||''); if(!u) return;
+    const i=this.top.findIndex(x=>x.u===u||x.id===r.user_id);
+    if(r.oculto){ if(i>=0){ this.top.splice(i,1); this.total=this.top.length+1; this.pintar(); } return; }
+    const n=limpioNom(r.nombre||''); if(n) this.nom[u]=n;
+    const xp=r.xp_mes_mes===this.mesHoy()?Math.max(0,Math.min(50000,+r.xp_mes||0)):0;
+    if(i>=0){ if(this.top[i].xp===xp&&this.top[i].u===u) return; this.top[i].xp=xp; this.top[i].u=u; } else this.top.push({u,xp,id:r.user_id});
+    this.top.sort((a,b)=>b.xp-a.xp||a.u.localeCompare(b.u)); this.total=this.top.length+1; this.pintar(); },
+  /* Repinta como máximo una vez por segundo */
+  pintar(){ if(this.tp) return; this.tp=setTimeout(()=>{ this.tp=null; try{ renderAmigos(); }catch(e){} },1000); },
   /* Ranking global de verdad: trae TODAS las cuentas registradas (menos las ocultas por el admin).
      Quien aún no gana XP este mes aparece con 0. Hasta 1.000 cuentas se ordenan aquí */
   async cargar(){ if(!SB||!Auth.user||this.cargando) return; if(this.mes===this.mesHoy()&&Date.now()-this.t<60000) return;
     if(Date.now()-(this.tErr||0)<120000) return; this.cargando=true; const mes=this.mesHoy(), yo=Auth.user.id;
     try{ const t=await SB.from('publico').select('user_id,usuario,nombre,xp_mes,xp_mes_mes').not('oculto','is',true).limit(1000);
       if(t.error) throw t.error;
-      const L=(t.data||[]).filter(r=>r.user_id!==yo).map(r=>{ const u=limpioU(r.usuario), n=limpioNom(r.nombre); if(u&&n) this.nom[u]=n; return {u,xp:r.xp_mes_mes===mes?Math.max(0,Math.min(50000,+r.xp_mes||0)):0}; }).filter(r=>r.u&&r.u!=='yo');
+      const L=(t.data||[]).filter(r=>r.user_id!==yo).map(r=>{ const u=limpioU(r.usuario), n=limpioNom(r.nombre); if(u&&n) this.nom[u]=n; return {u,id:r.user_id,xp:r.xp_mes_mes===mes?Math.max(0,Math.min(50000,+r.xp_mes||0)):0}; }).filter(r=>r.u&&r.u!=='yo');
       L.sort((a,b)=>b.xp-a.xp||a.u.localeCompare(b.u));
       this.mes=mes; this.top=L; this.total=L.length+1; this.t=Date.now(); renderAmigos();
     }catch(e){ this.tErr=Date.now(); } finally{ this.cargando=false; } }
