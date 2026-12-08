@@ -2199,7 +2199,7 @@ const Auth={
     await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); DsR.init(); RkG.vivo(); dsLatido(); Push.luego(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
-      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0;
+      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0; this.xpExtraMes=(data&&data.xp_extra_mes_mes===hoyISO().slice(0,7)&&+data.xp_extra_mes)||0;
       if(data&&data.baneado){ await this.signOut(); try{ abrirAuth('🚫 Esta cuenta fue suspendida. Si crees que es un error, escríbenos.'); }catch(_){} return; }
       if(this.plan==='pro'&&this.proHasta&&new Date(this.proHasta)<new Date()) this.plan='gratis'; }catch(e){ this.plan='gratis'; } },
   _accs(){ try{ return JSON.parse(localStorage.getItem(LOCAL_ACC))||{}; }catch(e){ return {}; } },
@@ -3429,7 +3429,8 @@ const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
     const {error}=await SB.from('publico').update(fila).eq('user_id',Auth.user.id); if(!error){ this.firma=f; } },1500); },
   /* En vivo: cuando otra cuenta sube su XP, Supabase avisa al instante y se mueve en el ranking sin recargar */
   vivo(){ if(!SB||!Auth.user||this.chv) return;
-    try{ this.chv=SB.channel('rk-vivo').on('postgres_changes',{event:'UPDATE',schema:'public',table:'publico'},p=>this.cambio(p&&p.new)).subscribe(); }catch(e){} },
+    try{ this.chv=SB.channel('rk-vivo').on('postgres_changes',{event:'UPDATE',schema:'public',table:'publico'},p=>this.cambio(p&&p.new))
+      .on('postgres_changes',{event:'*',schema:'public',table:'perfiles',filter:'user_id=eq.'+Auth.user.id},async()=>{ try{ await Auth.leerPlan(); setPro(esPro()); renderNivel(); this.subir(); }catch(e){} }).subscribe(); }catch(e){} },
   cambio(r){ if(!r||!r.user_id||!Auth.user||r.user_id===Auth.user.id||!this.mes) return; const u=limpioU(r.usuario||''); if(!u) return;
     const i=this.top.findIndex(x=>x.u===u||x.id===r.user_id);
     if(r.oculto){ if(i>=0){ this.top.splice(i,1); this.total=this.top.length+1; this.pintar(); } return; }
@@ -3459,7 +3460,7 @@ function xpMesYo(){ const ini=hoyISO().slice(0,8)+'01'; let st; try{ st=calcRach
   const hoy=hoyISO(), extra=extraMarcadosHoy(); if(extra>0) xp+=10*extra*m(hoy);
   Object.entries((S.nv&&S.nv.hab)||{}).forEach(([f,n])=>{ if(f>=ini) xp+=n*5*m(f); });
   PINS.forEach(p=>{ const f=S.nv&&S.nv.pins&&S.nv.pins[p.id]; if(f&&String(f)>=ini) xp+=RARE_XP[p.r]||0; });
-  xp+=dsXP(ini);
+  xp+=dsXP(ini); xp+=(Auth&&Auth.user&&Auth.xpExtraMes)||0;
   return Math.max(0,Math.min(50000,Math.round(xp))); }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-rkall]')){ S.rkAll=!S.rkAll; renderAmigos(); } });
 function rkMes(d){

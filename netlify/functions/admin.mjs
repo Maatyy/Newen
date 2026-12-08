@@ -63,7 +63,12 @@ export default async (req) => {
       if (!d || Math.abs(d) > 100000) return json(400, { error: 'delta' });
       const p = await perfil(id);
       const nuevo = Math.max(-1000000, Math.min(1000000, ((p && p.xp_extra) || 0) + d));
-      await guardarPerfil(id, { xp_extra: nuevo });
+      // También el XP del mes (hora de Chile), para que cuente en el ranking de este mes
+      const mes = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
+      const previo = p && p.xp_extra_mes_mes === mes ? (p.xp_extra_mes || 0) : 0;
+      const delMes = Math.max(-1000000, Math.min(1000000, previo + d));
+      try { await guardarPerfil(id, { xp_extra: nuevo, xp_extra_mes: delMes, xp_extra_mes_mes: mes }); }
+      catch { await guardarPerfil(id, { xp_extra: nuevo }); } // si aún no se corrió ranking-en-vivo.sql
       return json(200, { ok: true, xp_extra: nuevo });
     }
     if (accion === 'renombrar') {
