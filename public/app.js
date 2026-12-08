@@ -3425,7 +3425,7 @@ function rkDuel(x){
 }
 /* ---------- Ranking global del mes: quien junta más XP entre todos los usuarios ---------- */
 /* RkG: sube tu XP del mes a publico y trae el top 10 de todas las cuentas + tu puesto (supabase/ranking-mes.sql) */
-const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
+const RkG={mes:'',top:[],nom:{},av:{},pos:0,total:0,t:0,firma:'',
   mesHoy(){ return hoyISO().slice(0,7); },
   subir(){ if(!SB||!Auth.user) return; clearTimeout(this.ts); this.ts=setTimeout(async()=>{ try{ syncHabitos(); }catch(e){}
     const fila={xp_mes:Math.min(50000,xpMesYo()),xp_mes_mes:this.mesHoy()}, f=JSON.stringify(fila); if(f===this.firma) return;
@@ -3437,19 +3437,21 @@ const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
   cambio(r){ if(!r||!r.user_id||!Auth.user||r.user_id===Auth.user.id||!this.mes) return; const u=limpioU(r.usuario||''); if(!u) return;
     const i=this.top.findIndex(x=>x.u===u||x.id===r.user_id);
     if(r.oculto){ if(i>=0){ this.top.splice(i,1); this.total=this.top.length+1; this.pintar(); } return; }
-    const n=limpioNom(r.nombre||''); if(n) this.nom[u]=n;
+    const n=limpioNom(r.nombre||''); if(n) this.nom[u]=n; const avAntes=JSON.stringify(this.av[u]||null); this.avDe(u,r); const avCambio=avAntes!==JSON.stringify(this.av[u]||null);
     const xp=r.xp_mes_mes===this.mesHoy()?Math.max(0,Math.min(50000,+r.xp_mes||0)):0;
-    if(i>=0){ if(this.top[i].xp===xp&&this.top[i].u===u) return; this.top[i].xp=xp; this.top[i].u=u; } else this.top.push({u,xp,id:r.user_id});
+    if(i>=0){ if(this.top[i].xp===xp&&this.top[i].u===u){ if(avCambio) this.pintar(); return; } this.top[i].xp=xp; this.top[i].u=u; } else this.top.push({u,xp,id:r.user_id});
     this.top.sort((a,b)=>b.xp-a.xp||a.u.localeCompare(b.u)); this.total=this.top.length+1; this.pintar(); },
+  /* Avatar, marco y nivel de cada cuenta (los mismos de su perfil) */
+  avDe(u,r){ if(r&&(r.avatar||r.marco||r.nivel)) this.av[u]={avatar:r.avatar||'',marco:r.marco||'',nivel:+r.nivel||1}; },
   /* Repinta como máximo una vez por segundo */
   pintar(){ if(this.tp) return; this.tp=setTimeout(()=>{ this.tp=null; amRepintar(); },1000); },
   /* Ranking global de verdad: trae TODAS las cuentas registradas (menos las ocultas por el admin).
      Quien aún no gana XP este mes aparece con 0. Hasta 1.000 cuentas se ordenan aquí */
   async cargar(){ if(!SB||!Auth.user||this.cargando) return; if(this.mes===this.mesHoy()&&Date.now()-this.t<20000) return; // respaldo si el aviso en vivo no llega: como mucho cada 20 s
     if(Date.now()-(this.tErr||0)<120000) return; this.cargando=true; const mes=this.mesHoy(), yo=Auth.user.id;
-    try{ const t=await SB.from('publico').select('user_id,usuario,nombre,xp_mes,xp_mes_mes').not('oculto','is',true).limit(1000);
+    try{ const t=await SB.from('publico').select('user_id,usuario,nombre,xp_mes,xp_mes_mes,avatar,marco,nivel').not('oculto','is',true).limit(1000);
       if(t.error) throw t.error;
-      const L=(t.data||[]).filter(r=>r.user_id!==yo).map(r=>{ const u=limpioU(r.usuario), n=limpioNom(r.nombre); if(u&&n) this.nom[u]=n; return {u,id:r.user_id,xp:r.xp_mes_mes===mes?Math.max(0,Math.min(50000,+r.xp_mes||0)):0}; }).filter(r=>r.u&&r.u!=='yo');
+      const L=(t.data||[]).filter(r=>r.user_id!==yo).map(r=>{ const u=limpioU(r.usuario), n=limpioNom(r.nombre); if(u&&n) this.nom[u]=n; if(u) this.avDe(u,r); return {u,id:r.user_id,xp:r.xp_mes_mes===mes?Math.max(0,Math.min(50000,+r.xp_mes||0)):0}; }).filter(r=>r.u&&r.u!=='yo');
       L.sort((a,b)=>b.xp-a.xp||a.u.localeCompare(b.u));
       this.mes=mes; this.top=L; this.total=L.length+1; this.t=Date.now(); renderAmigos();
     }catch(e){ this.tErr=Date.now(); } finally{ this.cargando=false; } }
@@ -3477,8 +3479,12 @@ function rkMes(d){
   // Fuera del top 10: tu puesto y el total vienen de Supabase
   const posTxt=pos, totTxt=real?Math.max(RkG.total,rows.length):rows.length;
   const nom=u=>u==='yo'?'Tú':XP_NOM[u]||RkG.nom[u]||Am.nombre(u), med=['🥇','🥈','🥉'];
+  // Avatar con su marco: el tuyo desde tu nivel, el de los demás desde su perfil público
+  const rkAv=u=>{ if(u==='yo'){ const L=S.lvInfo; return L?'<span class="pp-mini" aria-hidden="true">'+avH(L.activeAv,LV[L.i][2])+mcH(marcoMio())+'</span>':amAv('yo'); }
+    const a=RkG.av[u]; if(!a||!a.avatar) return amAv(u);
+    return '<span class="pp-mini" aria-hidden="true">'+avH(a.avatar,LV[Math.max(0,Math.min(9,a.nivel-1))][2])+mcH(a.marco)+'</span>'; };
   const fila=(r,i)=>{ const amigo=d.amigos.indexOf(r.u)>=0;
-    return '<div class="nw-food"'+(r.u==='yo'?' style="background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:12px;padding-left:6px;padding-right:6px"':'')+'><span style="width:28px;text-align:center;font-weight:700;'+(i<3?'font-size:1.2rem':'color:var(--ink-soft);font-size:.9rem')+'">'+(i<3?med[i]:i+1)+'</span>'+amAv(r.u)+(r.u==='yo'?'<div class="t">':'<button type="button" class="t pp-t" data-ppver="'+r.u+'" aria-label="Ver el perfil de '+nom(r.u)+'">')+'<b>'+nom(r.u)+(amigo?' <span class="am-st" style="font-size:.65rem">Amigo</span>':'')+'</b><small>@'+(r.u==='yo'?d.usuario:r.u)+'</small>'+(r.u==='yo'?'</div>':'</button>')+'<span class="k">'+r.xp.toLocaleString('es-CL')+' XP</span>'+(amigo?'<button type="button" class="stat wchip" data-amanimo="'+r.u+'" aria-label="Mandar ánimo a '+nom(r.u)+'">💬</button>':'')+'</div>'; };
+    return '<div class="nw-food"'+(r.u==='yo'?' style="background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:12px;padding-left:6px;padding-right:6px"':'')+'><span style="width:28px;text-align:center;font-weight:700;'+(i<3?'font-size:1.2rem':'color:var(--ink-soft);font-size:.9rem')+'">'+(i<3?med[i]:i+1)+'</span>'+rkAv(r.u)+(r.u==='yo'?'<div class="t">':'<button type="button" class="t pp-t" data-ppver="'+r.u+'" aria-label="Ver el perfil de '+nom(r.u)+'">')+'<b>'+nom(r.u)+(amigo?' <span class="am-st" style="font-size:.65rem">Amigo</span>':'')+'</b><small>@'+(r.u==='yo'?d.usuario:r.u)+'</small>'+(r.u==='yo'?'</div>':'</button>')+'<span class="k">'+r.xp.toLocaleString('es-CL')+' XP</span>'+(amigo?'<button type="button" class="stat wchip" data-amanimo="'+r.u+'" aria-label="Mandar ánimo a '+nom(r.u)+'">💬</button>':'')+'</div>'; };
   const top=(S.rkAll?rows.map(fila).join(''):rows.slice(0,10).map(fila).join('')+(pos>=10?'<p class="sum-note" style="text-align:center;margin:2px 0">⋯</p>'+fila(rows[pos],posTxt):''))+
     (rows.length>10?'<button type="button" class="adm-masbtn" style="display:block;margin:6px auto 0" data-rkall aria-expanded="'+!!S.rkAll+'">'+(S.rkAll?'▴ Ver solo el top 10':'▾ Ver a todos ('+rows.length+')')+'</button>':'');
   const sig=pos>0?rows[pos-1].xp-rows[pos].xp:0;
