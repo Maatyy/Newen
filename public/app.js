@@ -1846,7 +1846,7 @@ const PHRASES=['La constancia vale más que la perfección.','Un entrenamiento m
 
 /* Todo lo del nivel se guarda en una sola clave; viaja en el respaldo y en la cuenta (progreso.datos) */
 const NV_KEY='newen.v3.nivel';
-S.nv=(()=>{ const x=leerLS(NV_KEY,1)||{}; return {equip:x.equip||{av:null,ttl:null,lastLv:null},pins:x.pins||{},hab:x.hab||{}}; })();
+S.nv=(()=>{ const x=leerLS(NV_KEY,1)||{}; return {equip:x.equip||{av:null,ttl:null,lastLv:null},pins:x.pins||{},hab:x.hab||{},ds:x.ds||{}}; })();
 S.pinsAll=false; S.pinFilter='all';
 function nvSave(){ try{ localStorage.setItem(NV_KEY,JSON.stringify(S.nv)); }catch(e){} try{ Sync.luego(); }catch(e){} }
 
@@ -1904,7 +1904,7 @@ function xpBreakdown(){
   const habXP=Object.entries(S.nv.hab).reduce((a,[f,n])=>a+Math.round(n*5*(st.multByWeek.get(nvLunes(f))||1)),0);
   const pinXP=()=>PINS.reduce((a,p)=>a+(S.nv.pins[p.id]?RARE_XP[p.r]:0),0);
   let nuevas=[]; for(let k=0;k<4;k++){ const n=chequearChapitas(lvOf(st.exXP+habXP+pinXP()),st); if(!n.length) break; nuevas=nuevas.concat(n); }
-  const px=pinXP(), ex=(Auth&&Auth.user&&Auth.xpExtra)||0; return {exXP:st.exXP,habXP,pinXP:px,adminXP:ex,total:Math.max(0,st.exXP+habXP+px+ex),st,nuevas};
+  const px=pinXP(), ex=(Auth&&Auth.user&&Auth.xpExtra)||0, dx=dsXP(); return {exXP:st.exXP,habXP,pinXP:px,adminXP:ex,dsXP:dx,total:Math.max(0,st.exXP+habXP+px+ex+dx),st,nuevas};
 }
 
 function launchConfetti(){ const box=$('#confettiBox'); if(!box||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -2519,11 +2519,11 @@ function evNombre(el){
 
 /* Personas con la app abierta en este momento (Supabase Realtime Presence) */
 const EnLinea={ ch:null, n:{total:0,cuentas:0,invitados:0}, oyentes:[], gente:[],
-  init(){ if(!SB||this.ch) return; const key=(Auth.user&&Auth.user.id)||(Ev.anon||('a'+Math.random()));
+  init(){ if(!SB||this.ch) return; const key='p'+Math.random().toString(36).slice(2)+Date.now().toString(36); this.key=key;
     this.ch=SB.channel('newen-en-linea',{config:{presence:{key}}});
-    this.ch.on('presence',{event:'sync'},()=>{ const st=this.ch.presenceState(); let c=0,g=0; const yo=(Auth.user&&Auth.user.id)||'', gen=[]; Object.entries(st).forEach(([key,arr])=>{ const a=arr[0]||{}; a.cuenta?c++:g++; if(a.cuenta&&a.usuario&&key!==yo) gen.push({u:limpioU(a.usuario),n:limpioNom(a.nombre||''),dep:Array.isArray(a.dep)?a.dep.slice(0,8):null,busca:+a.busca||0}); }); this.gente=gen; this.n={total:c+g,cuentas:c,invitados:g}; this.oyentes.forEach(f=>{ try{ f(this.n); }catch(e){} }); })
+    this.ch.on('presence',{event:'sync'},()=>{ const st=this.ch.presenceState(); let c=0,g=0; const yo=this.key||'', gen=[]; Object.entries(st).forEach(([key,arr])=>{ const a=arr[0]||{}; a.cuenta?c++:g++; if(a.cuenta&&a.usuario&&key!==yo) gen.push({u:limpioU(a.usuario),n:limpioNom(a.nombre||''),dep:Array.isArray(a.dep)?a.dep.slice(0,8):null,busca:+a.busca||0}); }); this.gente=gen; this.n={total:c+g,cuentas:c,invitados:g}; this.oyentes.forEach(f=>{ try{ f(this.n); }catch(e){} }); })
       .subscribe(async st=>{ if(st==='SUBSCRIBED') await this.ch.track(this.yo()); }); },
-  yo(){ const o={cuenta:!!Auth.user,desde:new Date().toISOString()}; if(Auth.user){ o.usuario=(Am.d&&Am.d.usuario)||Auth.user.usuario||''; o.nombre=Auth.user.name||''; o.dep=(S.mine||[]).slice(0,8); if(dsBuscando()) o.busca=S.dsBusca; } return o; },
+  yo(){ const o={cuenta:!!Auth.user,desde:new Date().toISOString()}; if(Auth.user&&dsBuscando()){ o.usuario=(Am.d&&Am.d.usuario)||Auth.user.usuario||''; o.nombre=Auth.user.name||''; o.dep=(S.mine||[]).slice(0,8); o.busca=S.dsBusca; } return o; },
   async retrack(){ if(this.ch) try{ await this.ch.track(this.yo()); }catch(e){} } };
 
 /* ============================================================
@@ -2555,7 +2555,8 @@ const Push={
       today:{date:hoy,habits:hab,session:Object.values(S.done||{}).some(Boolean)||logs.some(x=>x&&x.f===hoy)},
       week:{mon:lun,cur:sem(lun,'9999'),prev:sem(lunAnt,lun),freq:Math.min(6,Math.max(1,u.freq||dias.length||3))},
       name:limpioNom(u.name||''), sess:dias.map(()=>['tu rutina',u.ptime||45])}; },
-  async enviar(x){ const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:x.toJSON(),state:this.estado()})}); if(!r.ok) throw 'subscribe-'+r.status; },
+  async enviar(x){ const h={'Content-Type':'application/json'}; if(SB&&Auth.user) try{ h.Authorization='Bearer '+await Auth.token(); }catch(e){}
+    const r=await fetch('/api/subscribe',{method:'POST',headers:h,body:JSON.stringify({sub:x.toJSON(),state:this.estado()})}); if(!r.ok) throw 'subscribe-'+r.status; },
   async activar(){ if(MODO_PREVIEW&&!this.soporta()){ try{ localStorage.setItem(PUSH_KEY,'1'); }catch(e){} renderNotifAd(); return 'ok'; } if(!this.soporta()) return 'no-soporta';
     let p='default'; try{ p=await Notification.requestPermission(); }catch(e){} if(p!=='granted') return p==='denied'?'bloqueado':'no';
     try{ const x=await this.sub(true); await this.enviar(x); localStorage.setItem(PUSH_KEY,'1'); renderNotifAd(); return 'ok'; }
@@ -2783,7 +2784,7 @@ function revisarAmigoLink(){ let u=null; try{ u=localStorage.getItem('newen.v3.a
   if(Am.d&&u===Am.d.usuario) return;
   setTimeout(()=>{ try{ openPerfil(u); }catch(e){} },600); }
 async function cuentasInit(){
-  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); DsR.init(); Adm.revisar(); revisarAmigoLink(); },0);
+  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); DsR.init(); try{ Push.luego(); }catch(e){} Adm.revisar(); revisarAmigoLink(); },0);
   const _lg=lgSave, _pf=pfSave, _st=stSave;
   lgSave=function(){ _lg(); Sync.luego(); RkG.subir(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); };
   // Amigos, desafíos y fondo también se suben solos al cambiar
@@ -2967,10 +2968,10 @@ const Am={
   dsModo(x){ return x.modo||(x.tipo==='meta'?'metaDias':'dias'); },
   dsVal(x,u){ const m=this.dsModo(x); if(m==='rango'){ const r=rkDe(u); return r.i<0?0:Math.round((r.i+1+r.p)*100)/100; } if(m==='dias'||m==='metaDias'){ const h=hoyISO(); return (this.d.dias[u]||[]).filter(f=>f>=x.ini&&f<=x.fin&&f<=h).length; } return +((x.prog||{})[u]||0); },
   dsCuenta(x,u){ return this.dsVal(x,u); },
-  dsFin(x){ const m=this.dsModo(x); if(x.rapido) return !!x.finTs&&(Date.now()>=x.finTs||(m==='meta'&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta))); return x.fin<hoyISO()||((m==='meta'||m==='metaDias')&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta)); },
+  dsFin(x){ const m=this.dsModo(x); if(x.rapido||x.sb) return !!x.finTs&&(Date.now()>=x.finTs||((m==='meta'||m==='metaDias')&&x.meta&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta))); return x.fin<hoyISO()||((m==='meta'||m==='metaDias')&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta)); },
   async dsCrear(con,k){ const c=dsCat(k); con=[].concat(con).filter(Boolean); if(!c||!con.length) return;
     if(c.rapido&&dsBuscando()) dsSala(false);
-    if(c.rapido&&DsR.on()){ const errs=[]; for(const u of con){ try{ await DsR.crear(u,c); }catch(e){ errs.push(String(e)); } } await DsR.cargar(); if(errs.length) throw errs.join(' '); return; }
+    if(DsR.on()){ const errs=[]; for(const u of con){ try{ await DsR.crear(u,c); }catch(e){ errs.push(String(e)); } } await DsR.cargar(); if(errs.length) throw errs.join(' '); return; }
     con.forEach((u,i)=>{ const x={id:'d'+Date.now()+i,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,meta:c.meta||null,unit:c.unit||'',con:[u],de:'yo',ini:hoyISO(),fin:c.rapido?hoyISO():diasAtras(-(c.dias-1)),estado:'enviado',prog:{}}; if(c.rapido){ x.rapido=true; x.horas=c.horas||1; } this.d.desafios.unshift(x);
       setTimeout(()=>{ const y=this.d.desafios.find(z=>z.id===x.id); if(y&&y.estado==='enviado'){ y.estado='activo'; if(y.rapido) dsArrancar(y); this.d.feed.unshift({id:'f'+Date.now()+i,u,t:'desafio',x:'Aceptó tu desafío “'+y.t+'”',f:new Date().toISOString(),r:[]}); this._save(); renderAmigos(); toast(this.nombre(u)+' aceptó tu desafío 🔥'); } },3000+i*1500); });
     this._save(); },
@@ -3011,6 +3012,15 @@ const DS_RAP={
 Object.values(DS_RAP).forEach(a=>a.forEach(c=>{ c.rapido=true; c.horas=1; }));
 const DS_ALL=Object.entries(DS_CAT).concat(Object.entries(DS_RAP)).flatMap(([sp,arr])=>arr.map(c=>Object.assign({sp},c)));
 /* Desafío rápido del día: el mismo para todos ese día (según la fecha); "Buscar otro" pasa al siguiente */
+/* Topes realistas por reto [mínimo, máximo] (los mismos que supabase/desafios-reales.sql). En carreras por tiempo el mínimo es el récord posible */
+const DS_TOPE={qflex:[0,3000],qsent:[0,3000],qplan:[0,1800],qseries:[0,80],qrunkm:[0,25],qrun1k:[2,30],qrun3k:[7,60],qbikekm:[0,70],qbikedes:[0,2500],qpadban:[0,300],qpadvol:[0,500],qdomin:[0,3000],qgoles:[0,20],qtriples:[0,20],qlibres:[0,30],qpelo:[0,1500],qsaque:[0,20],
+  prsq:[0,60],prbp:[0,40],prdl:[0,60],series:[0,300],run30:[0,300],runsem:[0,300],run5k:[12.5,90],run10k:[26,180],bike100:[0,1500],bikesem:[0,1500],bikedes:[0,30000],padwin:[0,60],padjug:[0,60],padban:[0,300],goles:[0,200],futjug:[0,60],domin:[0,3000],triples:[0,20],libres:[0,2000],tenwin:[0,60],aces:[0,40],peloteo:[0,1500]};
+/* ¿El nuevo total/marca es creíble? Devuelve el texto de error o '' */
+function dsTopeErr(x,v){ const t=DS_TOPE[x.k]; if(!t) return ''; const m=Am.dsModo(x), cur=+((x.prog||{}).yo)||0;
+  const tot=m==='suma'||m==='meta'?cur+v:m==='max'?Math.max(cur,v):v;
+  if(m==='min'&&v<t[0]) return 'Ese tiempo es más rápido que el récord mundial. Revisa que esté bien escrito.';
+  if(tot>t[1]) return 'Ese número no parece real (el máximo para este reto es '+dsNum(t[1])+(x.unit&&x.unit!=='min'?' '+x.unit:'')+').';
+  return ''; }
 const dsDelDia=(sp,salto)=>{ const a=DS_RAP[sp]; if(!a) return null; const h=[...(hoyISO()+sp)].reduce((n,ch)=>(n*31+ch.charCodeAt(0))%9973,7); return a[(h+(salto||0))%a.length]; };
 const dsCat=k=>DS_ALL.find(c=>c.k===k);
 const dsNum=n=>String(Math.round(n*10)/10).replace('.',',');
@@ -3043,31 +3053,46 @@ const dsRank=x=>['yo'].concat(x.con).map(u=>({u,n:Am.dsVal(x,u)})).sort((p,q)=>-
 /* Desafíos rápidos reales (supabase/desafios-rapidos.sql): llegan al rival, sea o no tu amigo */
 const DsR={ ch:null, cargando:null,
   on(){ return !!(SB&&Auth.user&&Am.d); },
-  async crear(u,c){ const {error}=await SB.rpc('ds_rapido_crear',{para_usuario:u,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,unit:c.unit||''});
-    if(error){ const m=error.message||''; throw /no-busca/.test(m)?Am.nombre(u)+' ya no está buscando desafío. Prueba con otro.':/muchos/.test(m)?'Enviaste muchos desafíos en la última hora. Espera un poco.':/ya-enviado/.test(m)?'Ya le mandaste un desafío rápido a '+Am.nombre(u)+'.':/no-existe/.test(m)?'No encontramos a @'+u+'.':'No pudimos enviar el desafío a '+Am.nombre(u)+'.'; } },
-  async responder(x,ok){ await SB.rpc('ds_rapido_responder',{did:x.sb,ok}); await this.cargar(); },
-  async anotar(x){ await SB.rpc('ds_rapido_anotar',{did:x.sb,valor:+((x.prog||{}).yo)||0}); },
+  async crear(u,c){ const {data,error}=await SB.rpc('ds_crear',{para_usuario:u,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,unit:c.unit||'',meta:c.meta||null,horas:c.rapido?1:c.dias*24});
+    if(error){ const m=error.message||''; throw /no-busca/.test(m)?Am.nombre(u)+' ya no está buscando desafío. Prueba con otro.':/solo-amigos/.test(m)?'Los desafíos de varios días son solo entre amigos.':/muchos/.test(m)?'Enviaste muchos desafíos en la última hora. Espera un poco.':/ya-enviado/.test(m)?'Ya le mandaste ese desafío a '+Am.nombre(u)+'.':/no-existe/.test(m)?'No encontramos a @'+u+'.':'No pudimos enviar el desafío a '+Am.nombre(u)+'.'; }
+    dsAviso(data); },
+  async responder(x,ok){ await SB.rpc('ds_rapido_responder',{did:x.sb,ok}); if(ok) dsAviso(x.sb); await this.cargar(); },
+  async anotar(x){ const {error}=await SB.rpc('ds_rapido_anotar',{did:x.sb,valor:+((x.prog||{}).yo)||0}); if(error) toast('No pudimos guardar tu marca en el desafío'); },
   /* Trae los de las últimas 24 h y los mezcla con tus desafíos */
   cargar(){ if(!this.on()) return Promise.resolve(); if(this.cargando) return this.cargando;
-    this.cargando=(async()=>{ try{ const {data,error}=await SB.rpc('ds_rapido_mios'); if(error||!data) return; const d=Am.d; d.nombres=d.nombres||{};
+    this.cargando=(async()=>{ try{ const {data,error}=await SB.rpc('ds_mios'); if(error||!data) return; const d=Am.d; d.nombres=d.nombres||{};
       const viejos=Object.fromEntries(d.desafios.filter(x=>x.sb).map(x=>[x.sb,x])), ahora=Date.now(), nuevos=[];
       data.forEach(r=>{ const u=limpioU(r.otro_usuario||''); if(!u) return; if(r.otro_nombre) d.nombres[u]=limpioNom(r.otro_nombre);
-        if(r.estado==='rechazado'){ if(r.soy_de&&viejos[r.id]&&viejos[r.id].estado==='enviado') toast(Am.nombre(u)+' no aceptó el desafío rápido'); return; }
-        if(r.estado==='pendiente'&&ahora-new Date(r.creado)>36e5) return; // la invitación venció
-        const v=viejos[r.id]||{}, x={id:'r'+r.id,sb:r.id,k:r.k,t:r.t,ic:r.ic,sp:r.sp,modo:r.modo,meta:null,unit:r.unit||'',rapido:true,horas:1,con:[u],de:r.soy_de?'yo':u,
+        if(r.estado==='rechazado'){ if(r.soy_de&&viejos[r.id]&&viejos[r.id].estado==='enviado') toast(Am.nombre(u)+' no aceptó el desafío'); return; }
+        const h=+r.horas||1, rap=h===1;
+        if(r.estado==='pendiente'&&ahora-new Date(r.creado)>(rap?36e5:2*864e5)) return; // la invitación venció
+        const v=viejos[r.id]||{}, x={id:'r'+r.id,sb:r.id,k:r.k,t:r.t,ic:r.ic,sp:r.sp,modo:r.modo,meta:r.meta!=null?+r.meta:null,unit:r.unit||'',rapido:rap,horas:h,con:[u],de:r.soy_de?'yo':u,
           estado:r.estado==='activo'?'activo':r.soy_de?'enviado':'recibido',ini:hoyISO(),fin:hoyISO(),prog:{yo:+r.mio||0,[u]:+r.suyo||0},avisado:v.avisado};
-        if(r.ini){ x.iniTs=new Date(r.ini).getTime(); x.finTs=new Date(r.fin).getTime(); x.ini=diaLocal(r.ini); x.fin=diaLocal(r.fin); }
-        if(v.estado==='enviado'&&x.estado==='activo') toast(Am.nombre(u)+' aceptó tu desafío rápido ⚡ ¡Corre la hora!');
-        if(!viejos[r.id]&&x.estado==='recibido') toast('⚡ '+Am.nombre(u)+' te desafía: «'+x.t+'»');
+        if(r.ini){ x.iniTs=new Date(r.ini).getTime(); x.finTs=new Date(r.fin).getTime(); x.ini=diaLocal(r.ini); x.fin=diaLocal(new Date(x.finTs-1).toISOString()); }
+        if(v.estado==='enviado'&&x.estado==='activo') toast(Am.nombre(u)+' aceptó tu desafío'+(rap?' rápido ⚡ ¡Corre la hora!':' 🔥'));
+        if(!viejos[r.id]&&x.estado==='recibido') toast((rap?'⚡ ':'⚔️ ')+Am.nombre(u)+' te desafía: «'+x.t+'»');
         nuevos.push(x); });
-      d.desafios=nuevos.concat(d.desafios.filter(x=>!x.sb)); Am._save(); }catch(e){} finally{ this.cargando=null; } })();
+      d.desafios=nuevos; this.ok=true; dsPremiar(); Am._save(); }catch(e){} finally{ this.cargando=null; } })();
     return this.cargando; },
   init(){ if(!this.on()||this.ch) return; this.cargar().then(()=>renderAmigos());
     try{ this.ch=SB.channel('ds-rapidos').on('postgres_changes',{event:'*',schema:'public',table:'desafios_rapidos'},()=>this.cargar().then(()=>renderAmigos())).subscribe(); }catch(e){} } };
+/* Aviso al celular del rival (Netlify lo manda solo una vez por paso) */
+async function dsAviso(id){ if(!id||!SB||!Auth.user) return; try{ await fetch('/api/ds-aviso',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify({id})}); }catch(e){} }
 /* La hora corre desde que el rival acepta */
+/* XP por desafío terminado: ganar 50, empatar 25, jugar y perder 15 (hay que haber anotado o entrenado algo) */
+const DS_XP={gana:50,empate:25,juega:15};
+function dsPremiar(){ if(!Am.d||!S.nv) return; S.nv.ds=S.nv.ds||{}; let n=0, msg='';
+  Am.d.desafios.forEach(x=>{ if(!x.sb||x.estado!=='activo'||S.nv.ds[x.sb]||!Am.dsFin(x)) return;
+    const a=Am.dsVal(x,'yo'), b=Am.dsVal(x,x.con[0]), l=dsCmp(x,a,b), jugo=a>0;
+    const xp=!jugo?0:l>0?DS_XP.gana:l===0?DS_XP.empate:DS_XP.juega;
+    S.nv.ds[x.sb]={f:hoyISO(),xp}; n++;
+    if(l>0&&jugo){ msg='🏆 ¡Ganaste «'+x.t+'» a '+Am.nombre(x.con[0])+'! +'+xp+' XP'; Am.publicar('desafio','Ganó el desafío «'+x.t+'» contra @'+x.con[0]+' 🏆').catch(()=>{}); }
+    else if(xp&&!msg) msg='🏁 Terminó «'+x.t+'» · +'+xp+' XP por jugar'; });
+  if(n){ nvSave(); if(msg) toast(msg); try{ renderNivel(); }catch(e){} } }
+const dsXP=(desde)=>Object.values((S.nv&&S.nv.ds)||{}).reduce((a,o)=>a+(!desde||o.f>=desde?(+o.xp||0):0),0);
 function dsArrancar(x){ const t=Date.now(); x.iniTs=t; x.finTs=t+(x.horas||1)*36e5; x.fin=diaLocal(new Date(x.finTs).toISOString()); }
 const dsQueda=x=>{ const ms=(x.finTs||0)-Date.now(); if(ms<=0) return 'terminó'; const m=Math.ceil(ms/6e4); return m>=60?'queda 1 hora':m===1?'queda 1 min':'quedan '+m+' min'; };
-const dsDlX=x=>x.rapido?(x.finTs?'⚡ '+dsQueda(x):'⚡ 1 hora al aceptar'):dsDl(x.fin);
+const dsDlX=x=>x.rapido?(x.finTs?'⚡ '+dsQueda(x):'⚡ 1 hora al aceptar'):x.sb&&!x.finTs?'empieza al aceptar':dsDl(x.fin);
 const dsDl=f=>{ const n=Math.round((new Date(f)-new Date(hoyISO()))/864e5); return n<=0?'termina hoy':n===1?'queda 1 día':'quedan '+n+' días'; };
 function dsCard(d){
   const pend=d.desafios.filter(x=>x.estado==='recibido'), env=d.desafios.filter(x=>x.estado==='enviado'),
@@ -3075,7 +3100,7 @@ function dsCard(d){
   const tile=x=>{ const f=x.con[0], a=Am.dsVal(x,'yo'), b=Am.dsVal(x,f), l=dsCmp(x,a,b);
     return '<button type="button" class="am-ds" data-dsver="'+x.id+'"><span class="am-ds-ic" aria-hidden="true">'+dsIc(x)+'</span><span class="t"><span class="am-ds-top"><b>'+x.t+'</b><span class="am-st'+(l>0?' w':l<0?' l':'')+'">'+(l>0?'Vas ganando':l<0?'Vas perdiendo':'Empate')+'</span></span><small>vs '+Am.nombre(f)+' · '+dsDlX(x)+'</small>'+
       '<span class="am-vs">'+amAv('yo')+'<b>'+dsFmt(x,a,1)+'</b><span class="am-split" aria-hidden="true"><i style="width:'+Math.round(dsShare(x,a,b)*100)+'%"></i></span><b>'+dsFmt(x,b,1)+'</b>'+amAv(f)+'</span></span></button>'; };
-  return '<div class="rw-card"><div class="am-hd"><h3>Desafíos <small>'+act.length+(act.length===1?' activo':' activos')+'</small></h3>'+'<span style="display:flex;gap:6px"><button type="button" class="am-chip" data-dsquick>⚡ Rápido</button>'+(d.amigos.length?'<button type="button" class="am-chip" data-dsnew>+ Desafiar</button>':'')+'</span></div>'+
+  return '<div class="rw-card"><div class="am-hd"><h3>Desafíos <small>'+act.length+'</small></h3>'+'<span style="display:flex;gap:6px;flex:none"><button type="button" class="am-chip" style="padding:6px 10px" data-dsquick>⚡ Rápido</button>'+(d.amigos.length?'<button type="button" class="am-chip" style="padding:6px 10px" data-dsnew>+ Desafiar</button>':'')+'</span></div>'+
     (!apagado?pend.map(x=>'<div class="am-inv">'+amAv(x.de)+'<div class="t"><b>'+Am.nombre(x.de)+' te desafía</b><small>'+dsIc(x)+' '+x.t+' · '+dsDesc(x)+(x.rapido?' · ⚡ 1 hora':'')+'</small></div><div class="am-inv-b"><button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 14px;font-size:.85rem" data-dsacc="'+x.id+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-dsrej="'+x.id+'">Rechazar</button></div></div>').join(''):(pend.length?'<p class="sum-note">Tienes apagada la recepción de desafíos.</p>':''))+
     act.map(tile).join('')+
     env.map(x=>'<p class="sum-note" style="margin:10px 4px 0">⏳ Esperando a '+Am.nombre(x.con[0])+' · '+x.t+'</p>').join('')+
@@ -3421,6 +3446,7 @@ function xpMesYo(){ const ini=hoyISO().slice(0,8)+'01'; let st; try{ st=calcRach
   const hoy=hoyISO(), extra=extraMarcadosHoy(); if(extra>0) xp+=10*extra*m(hoy);
   Object.entries((S.nv&&S.nv.hab)||{}).forEach(([f,n])=>{ if(f>=ini) xp+=n*5*m(f); });
   PINS.forEach(p=>{ const f=S.nv&&S.nv.pins&&S.nv.pins[p.id]; if(f&&String(f)>=ini) xp+=RARE_XP[p.r]||0; });
+  xp+=dsXP(ini);
   return Math.max(0,Math.min(50000,Math.round(xp))); }
 document.addEventListener('click',e=>{ if(e.target.closest('[data-rkall]')){ S.rkAll=!S.rkAll; renderAmigos(); } });
 function rkMes(d){
@@ -3485,6 +3511,7 @@ document.addEventListener('click',async e=>{
     let v=Am.dsModo(x)==='min'?leerTiempo(raw):parseFloat(raw);
     if(v===-1){ $('#dsLogErr').textContent='Los segundos van de 00 a 59.'; return; }
     if(!(v>0)){ $('#dsLogErr').textContent=Am.dsModo(x)==='min'?'Escribe tu tiempo, por ejemplo 27:30 o 03:42.15.':'Escribe un número mayor a 0.'; return; }
+    const te=dsTopeErr(x,v); if(te){ $('#dsLogErr').textContent=te; return; }
     const parte=x.sp==='gym'&&!x.rapido?amSel('dsParte')[0]:null; if(x.sp==='gym'&&!x.rapido&&!parte){ $('#dsLogErr').textContent='Elige de qué parte del cuerpo es.'; return; }
     const antes=Am.dsFin(x); Am.dsAnotar(id,v,parte); renderAmigos(); openDsVer(id);
     if(!antes&&Am.dsFin(x)) toast(dsLider(x)>0?'¡Ganaste el desafío! 🏆':'Desafío terminado 🏁'); else toast('Avance anotado ✓'); return; }
@@ -3520,6 +3547,7 @@ document.addEventListener('change',e=>{ const p=e.target.closest('[data-ampriv]'
 const AM_ON={cami:{on:1,txt:'entrenando pádel'},mati:{on:1,txt:'en línea'},vale:{on:1,txt:'en línea'},joaco:{on:0,mins:20},nico:{on:0,mins:180}};
 function amOnline(u){
   if(!SB&&AM_ON[u]) return AM_ON[u];
+  if(SB&&S.amOn&&S.amOn.has(u)){ const a=Am.d&&Am.d.feed.find(x=>x.u===u&&x.t==='entreno'); return {on:1,txt:a&&Date.now()-new Date(a.f)<36e5?'entrenando':'en línea'}; }
   const a=Am.d&&Am.d.feed.find(x=>x.u===u); if(!a) return {on:0};
   const m=(Date.now()-new Date(a.f))/60000; return m<15?{on:1,txt:a.t==='entreno'?'entrenando':'en línea'}:{on:0,mins:Math.round(m)};
 }
@@ -3542,7 +3570,14 @@ function renderHomeAmigos(){
     '<button type="button" class="hm-go" data-homeam>Ver amigos ›</button>';
 }
 /* Los desafíos rápidos se actualizan cada 30 s (minutos que quedan y aviso al terminar) */
-setInterval(async()=>{ if(document.hidden||!Am.d||!Am.d.desafios) return; if(DsR.on()) await DsR.cargar(); const r=Am.d.desafios.filter(x=>x.rapido&&x.estado==='activo'&&x.finTs);
+/* Latido: cada minuto avisa que sigues conectada y trae qué amigos están en línea (solo ellos lo ven) */
+async function dsLatido(){ if(!SB||!Auth.user||document.hidden) return; try{ const {data}=await SB.rpc('ds_latido'); if(data){ S.amOn=new Set(data.map(r=>limpioU(r.usuario||''))); } }catch(e){} }
+setInterval(dsLatido,60000); setTimeout(dsLatido,4000);
+S.dsTick=0;
+setInterval(async()=>{ if(document.hidden||!Am.d||!Am.d.desafios) return; S.dsTick++;
+  // con tiempo real solo hace falta preguntar si hay desafíos en juego; igual, cada 3 min por si se cortó la conexión
+  const enJuego=Am.d.desafios.some(x=>x.sb&&(x.estado!=='activo'||!Am.dsFin(x)));
+  if(DsR.on()&&(enJuego||S.amSheet==='ds'||S.dsTick%6===0)) await DsR.cargar(); dsPremiar(); const r=Am.d.desafios.filter(x=>x.rapido&&x.estado==='activo'&&x.finTs);
   if(!r.length&&!DsR.on()) return; let fin=false; r.forEach(x=>{ if(!x.avisado&&Am.dsFin(x)){ x.avisado=true; fin=true; toast((dsLider(x)>0?'🏆 ¡Ganaste el desafío rápido! ':'🏁 Terminó el desafío rápido ')+'«'+x.t+'»'); } });
   if(fin) Am._save(); if(S.dsBusca&&!dsBuscando()){ dsSala(false); } if(S.amSheet==='ds'&&$('#dsGente')) dsSalaPintar(); renderAmigos(); },30000);
 setInterval(()=>{ if(S.amSheet==='ds'&&dsBuscando()&&$('#dsGente')) dsSalaPintar(); },8000);

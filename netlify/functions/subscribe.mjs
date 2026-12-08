@@ -2,6 +2,19 @@
 // DELETE /api/subscribe { sub }         → la borra
 import { validSubscription, cleanState, subId } from '../lib/core.mjs';
 import { subsStore, json, sameOrigin, readJson } from '../lib/push.mjs';
+import { supaReady, userFromReq } from '../lib/supa.mjs';
+import { getStore } from '@netlify/blobs';
+
+// Si viene con sesión, recuerda qué teléfonos son de esa cuenta (para los avisos de desafíos). Máximo 5.
+async function ligar(req, id) {
+  if (!supaReady() || !req.headers.get('authorization')) return;
+  const user = await userFromReq(req).catch(() => null);
+  if (!user) return;
+  const st = getStore({ name: 'push-users', consistency: 'strong' });
+  const ids = (await st.get(user.id, { type: 'json' }).catch(() => null)) || [];
+  if (ids[0] === id) return;
+  await st.setJSON(user.id, [id].concat(ids.filter(x => x !== id)).slice(0, 5));
+}
 
 export default async (req) => {
   if (req.method !== 'POST' && req.method !== 'DELETE') return json(405, { error: 'method' });
@@ -22,6 +35,7 @@ export default async (req) => {
     lastTest: (prev && prev.lastTest) || 0,
     updated: Date.now(),
   });
+  await ligar(req, id).catch(() => {});
   return json(200, { ok: true });
 };
 export const config = { path: '/api/subscribe' };
