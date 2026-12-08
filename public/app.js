@@ -2070,7 +2070,8 @@ document.addEventListener('click',async e=>{
   if(t.closest('#simTest')||t.closest('#testPush')){ try{ if('Notification' in window&&Notification.permission==='granted'){ new Notification('Newen',{body:'💪 Así te llegan los avisos.'}); return; } }catch(_){} toast('Activa los avisos en Tú → Ajustes para recibir la prueba'); return; }
   if(t.closest('#toggleHabits')){ const b=$('#habitsBody'); b.hidden=!b.hidden; return; }
   if(t.closest('[data-firstoff]')){ $('#firstCard').hidden=true; return; }
-  if(t.closest('#installLater')){ $('#installCard').hidden=true; return; }
+  if(t.closest('#installLater')){ $('#installCard').hidden=true; try{ localStorage.setItem(INST_KEY,String(Date.now())); }catch(e){} return; }
+  if(t.closest('#installNative')&&Inst.prompt){ const pr=Inst.prompt; Inst.prompt=null; $('#installNative').hidden=true; try{ pr.prompt(); pr.userChoice.then(c=>{ if(c&&c.outcome==='accepted') Inst.revisar(); }).catch(()=>{}); }catch(e){} return; }
   if(t.closest('#nudgeLater')){ $('#nudge').hidden=true; return; }
   if(t.closest('[data-wlater]')){ $('#weighStrip').hidden=true; return; }
   if(t.closest('[data-wsave]')){ const w=parseFloat(String($('#wsW').value).replace(',','.')); if(isNaN(w)||!S.user){ toast('Anota tu peso en kg'); return; } S.user.meas.push({f:hoyISO(),w,c:null}); S.user.weight=w; pfSave(); renderTiles(); $('#weighStrip').hidden=true; toast('Peso anotado ✓'); return; }
@@ -3612,6 +3613,20 @@ const Version={ firma:null, avisado:false,
     d.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(d); } };
 Version.revisar(); setInterval(()=>{ if(!document.hidden) Version.revisar(); },5*60000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) Version.revisar(); });
+/* ¿La abrió como app instalada o desde el navegador? Si es un teléfono y está en el navegador, muestra la tarjeta "Instala la app"
+   (se puede ocultar con "Ahora no" por 7 días). En Android, si el navegador lo permite, aparece "⬇ Instalar ahora". */
+const INST_KEY='newen.v3.instalarLuego';
+const Inst={ prompt:null,
+  esApp(){ try{ return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true; }catch(e){ return false; } },
+  so(){ const u=navigator.userAgent||''; return /iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'ios':/Android/i.test(u)?'android':''; },
+  dentroDeApp(){ return /Instagram|FBAN|FBAV|WhatsApp|Line\/|TikTok|Snapchat|Twitter/i.test(navigator.userAgent||''); },
+  revisar(){ const c=$('#installCard'); if(!c) return; const so=this.so(); let luego=0; try{ luego=+localStorage.getItem(INST_KEY)||0; }catch(e){}
+    const ver=!this.esApp()&&!!so&&Date.now()-luego>7*864e5; c.hidden=!ver; if(!ver) return;
+    const w=$('#installWhy'); if(w) w.textContent=this.dentroDeApp()?'Estás dentro de otra app: ábrela en '+(so==='ios'?'Safari':'Chrome')+' y agrégala a tu pantalla de inicio.':so==='ios'?'En iPhone es la única forma de recibir los avisos de desafíos y entrenos.':'Se abre como app, más rápido y con avisos.';
+    const tab=$('#installSheet [data-os="'+so+'"]'); if(tab&&tab.getAttribute('aria-selected')!=='true') tab.click(); } };
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); Inst.prompt=e; const b=$('#installNative'); if(b) b.hidden=false; });
+window.addEventListener('appinstalled',()=>{ const c=$('#installCard'); if(c) c.hidden=true; });
+setTimeout(()=>Inst.revisar(),1500);
 const _renderAmigos=renderAmigos;
 renderAmigos=function(){ _renderAmigos(); renderHomeAmigos(); };
 document.addEventListener('click',e=>{ if(e.target.closest('[data-homeam]')){ go('tu','amigos'); renderAmigos(); } });
