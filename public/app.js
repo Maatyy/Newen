@@ -3439,7 +3439,7 @@ const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
     if(i>=0){ if(this.top[i].xp===xp&&this.top[i].u===u) return; this.top[i].xp=xp; this.top[i].u=u; } else this.top.push({u,xp,id:r.user_id});
     this.top.sort((a,b)=>b.xp-a.xp||a.u.localeCompare(b.u)); this.total=this.top.length+1; this.pintar(); },
   /* Repinta como máximo una vez por segundo */
-  pintar(){ if(this.tp) return; this.tp=setTimeout(()=>{ this.tp=null; try{ renderAmigos(); }catch(e){} },1000); },
+  pintar(){ if(this.tp) return; this.tp=setTimeout(()=>{ this.tp=null; amRepintar(); },1000); },
   /* Ranking global de verdad: trae TODAS las cuentas registradas (menos las ocultas por el admin).
      Quien aún no gana XP este mes aparece con 0. Hasta 1.000 cuentas se ordenan aquí */
   async cargar(){ if(!SB||!Auth.user||this.cargando) return; if(this.mes===this.mesHoy()&&Date.now()-this.t<60000) return;
@@ -3593,8 +3593,23 @@ setInterval(async()=>{ if(document.hidden||!Am.d||!Am.d.desafios) return; S.dsTi
   const enJuego=Am.d.desafios.some(x=>x.sb&&(x.estado!=='activo'||!Am.dsFin(x)));
   if(DsR.on()&&(enJuego||S.amSheet==='ds'||S.dsTick%6===0)) await DsR.cargar(); dsPremiar(); const r=Am.d.desafios.filter(x=>x.rapido&&x.estado==='activo'&&x.finTs);
   if(!r.length&&!DsR.on()) return; let fin=false; r.forEach(x=>{ if(!x.avisado&&Am.dsFin(x)){ x.avisado=true; fin=true; toast((dsLider(x)>0?'🏆 ¡Ganaste el desafío rápido! ':'🏁 Terminó el desafío rápido ')+'«'+x.t+'»'); } });
-  if(fin) Am._save(); if(S.dsBusca&&!dsBuscando()){ dsSala(false); } if(S.amSheet==='ds'&&$('#dsGente')) dsSalaPintar(); renderAmigos(); },30000);
+  if(fin) Am._save(); if(S.dsBusca&&!dsBuscando()){ dsSala(false); } if(S.amSheet==='ds'&&$('#dsGente')) dsSalaPintar(); amRepintar(); },30000);
 setInterval(()=>{ if(S.amSheet==='ds'&&dsBuscando()&&$('#dsGente')) dsSalaPintar(); },8000);
+/* Repintado automático de Amigos: si estás escribiendo ahí (por ejemplo tu @), espera a que termines para no borrarte el texto */
+function amRepintar(){ const a=document.activeElement, box=$('#amigosBody');
+  if(a&&box&&box.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ clearTimeout(S.amRepT); S.amRepT=setTimeout(amRepintar,3000); return; }
+  try{ renderAmigos(); }catch(e){} }
+/* ¿Hay una versión nueva publicada? Si la app quedó abierta desde antes, avisa con un botón para actualizar */
+const Version={ firma:null, avisado:false,
+  async leer(){ try{ const r=await fetch('/app.js',{method:'HEAD',cache:'no-store'}); if(!r.ok) return null; return r.headers.get('etag')||r.headers.get('last-modified')||null; }catch(e){ return null; } },
+  async revisar(){ if(this.avisado||MODO_PREVIEW||location.protocol!=='https:') return; const f=await this.leer(); if(!f) return;
+    if(!this.firma){ this.firma=f; return; } if(f!==this.firma) this.aviso(); },
+  aviso(){ this.avisado=true; if($('#nwVersion')) return; const d=document.createElement('div'); d.id='nwVersion'; d.setAttribute('role','status');
+    d.style.cssText='position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;justify-content:space-between;bottom:calc(96px + env(safe-area-inset-bottom));z-index:9999;background:#14171c;color:#fff;border:1.5px solid var(--accent,#A3E635);border-radius:99px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;font:600 .9rem Outfit,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:420px';
+    d.innerHTML='<span style="white-space:nowrap">✨ Hay una versión nueva</span><button type="button" style="appearance:none;border:0;border-radius:99px;background:var(--accent,#A3E635);color:#111;font:700 .85rem Outfit,sans-serif;padding:8px 14px;cursor:pointer">Actualizar</button>';
+    d.querySelector('button').onclick=()=>location.reload(); document.body.appendChild(d); } };
+Version.revisar(); setInterval(()=>{ if(!document.hidden) Version.revisar(); },5*60000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) Version.revisar(); });
 const _renderAmigos=renderAmigos;
 renderAmigos=function(){ _renderAmigos(); renderHomeAmigos(); };
 document.addEventListener('click',e=>{ if(e.target.closest('[data-homeam]')){ go('tu','amigos'); renderAmigos(); } });
