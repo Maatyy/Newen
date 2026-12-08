@@ -3321,23 +3321,28 @@ const RkG={mes:'',top:[],nom:{},pos:0,total:0,t:0,firma:'',
   subir(){ if(!SB||!Auth.user) return; clearTimeout(this.ts); this.ts=setTimeout(async()=>{
     const fila={xp_mes:Math.min(50000,xpMesYo()),xp_mes_mes:this.mesHoy()}, f=JSON.stringify(fila); if(f===this.firma) return;
     const {error}=await SB.from('publico').update(fila).eq('user_id',Auth.user.id); if(!error){ this.firma=f; this.t=0; } },4000); },
+  /* Ranking global de verdad: trae TODAS las cuentas registradas (menos las ocultas por el admin).
+     Quien aún no gana XP este mes aparece con 0. Hasta 1.000 cuentas se ordenan aquí */
   async cargar(){ if(!SB||!Auth.user||this.cargando) return; if(this.mes===this.mesHoy()&&Date.now()-this.t<60000) return;
-    if(Date.now()-(this.tErr||0)<120000) return; this.cargando=true; const mes=this.mesHoy(), yo=Auth.user.id, mio=xpMesYo();
-    try{ const base=()=>SB.from('publico').select('usuario',{count:'exact',head:true}).eq('xp_mes_mes',mes).not('oculto','is',true).neq('user_id',yo);
-      const [t,a,b]=await Promise.all([
-        SB.from('publico').select('usuario,nombre,xp_mes').eq('xp_mes_mes',mes).gt('xp_mes',0).not('oculto','is',true).neq('user_id',yo).order('xp_mes',{ascending:false}).limit(10),
-        base().gt('xp_mes',mio), base().gt('xp_mes',0)]);
+    if(Date.now()-(this.tErr||0)<120000) return; this.cargando=true; const mes=this.mesHoy(), yo=Auth.user.id;
+    try{ const t=await SB.from('publico').select('user_id,usuario,nombre,xp_mes,xp_mes_mes').not('oculto','is',true).limit(1000);
       if(t.error) throw t.error;
-      this.mes=mes; this.top=(t.data||[]).map(r=>({u:limpioU(r.usuario),xp:Math.max(0,Math.min(50000,+r.xp_mes||0))})).filter(r=>r.u&&r.u!=='yo'); (t.data||[]).forEach(r=>{ const n=limpioNom(r.nombre); if(n) this.nom[limpioU(r.usuario)]=n; });
-      this.pos=(a.count||0)+1; this.total=(b.count||0)+1; this.t=Date.now(); renderAmigos();
+      const L=(t.data||[]).filter(r=>r.user_id!==yo).map(r=>{ const u=limpioU(r.usuario), n=limpioNom(r.nombre); if(u&&n) this.nom[u]=n; return {u,xp:r.xp_mes_mes===mes?Math.max(0,Math.min(50000,+r.xp_mes||0)):0}; }).filter(r=>r.u&&r.u!=='yo');
+      L.sort((a,b)=>b.xp-a.xp||a.u.localeCompare(b.u));
+      this.mes=mes; this.top=L; this.total=L.length+1; this.t=Date.now(); renderAmigos();
     }catch(e){ this.tErr=Date.now(); } finally{ this.cargando=false; } }
 };
 const XP_DEMO={'fran.lifts':74,'coni.strong':66,'tomi.gym':61,'javi_fit':55,'isi.pump':50,'seba.power':44,'martu.fit':39,'benja.run':33,'nacho.07':27,'flo.gains':21,cami:48,mati:70,joaco:35,vale:24};
 const XP_NOM={'fran.lifts':'Francisca','coni.strong':'Constanza','tomi.gym':'Tomás','javi_fit':'Javiera','isi.pump':'Isidora','seba.power':'Sebastián','martu.fit':'Martina','benja.run':'Benjamín','nacho.07':'Ignacio','flo.gains':'Florencia'};
 /* Tu XP del mes: 10 por cada ejercicio anotado y 10 por cada nueva marca, desde el día 1 */
-function xpMesYo(){ const ini=hoyISO().slice(0,8)+'01';
-  const logs=Object.values((S.lg&&S.lg.d)||{}).reduce((a,h)=>a+h.filter(x=>x.f>=ini).length,0), mk=(S.rkMk||[]).filter(m=>m.f>=ini).length;
-  return (logs+mk)*10; }
+/* XP del mes: las mismas reglas que tu XP total (ejercicios con el multiplicador de racha, hábitos y chapitas), pero solo lo ganado desde el día 1 del mes */
+function xpMesYo(){ const ini=hoyISO().slice(0,8)+'01'; let st; try{ st=calcRacha(); }catch(e){ return 0; } const m=f=>(st.multByWeek.get(nvLunes(f))||1);
+  let xp=0; Object.values((S.lg&&S.lg.d)||{}).flat().forEach(x=>{ if(x&&x.f&&x.f>=ini) xp+=10*m(x.f); });
+  const hoy=hoyISO(), extra=extraMarcadosHoy(); if(extra>0) xp+=10*extra*m(hoy);
+  Object.entries((S.nv&&S.nv.hab)||{}).forEach(([f,n])=>{ if(f>=ini) xp+=n*5*m(f); });
+  PINS.forEach(p=>{ const f=S.nv&&S.nv.pins&&S.nv.pins[p.id]; if(f&&String(f)>=ini) xp+=RARE_XP[p.r]||0; });
+  return Math.max(0,Math.min(50000,Math.round(xp))); }
+document.addEventListener('click',e=>{ if(e.target.closest('[data-rkall]')){ S.rkAll=!S.rkAll; renderAmigos(); } });
 function rkMes(d){
   const hoy=new Date(), dia=hoy.getDate(), fin=new Date(hoy.getFullYear(),hoy.getMonth()+1,0).getDate(), quedan=fin-dia;
   const mes=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'][hoy.getMonth()];
@@ -3347,14 +3352,15 @@ function rkMes(d){
   lista.yo=xpMesYo();
   let rows=Object.entries(lista).map(([u,xp])=>({u,xp})).sort((a,b)=>b.xp-a.xp||(a.u==='yo'?-1:1)), pos=rows.findIndex(r=>r.u==='yo');
   // Fuera del top 10: tu puesto y el total vienen de Supabase
-  const posTxt=real&&pos>=RkG.top.length&&RkG.top.length>=10?RkG.pos-1:pos, totTxt=real?Math.max(RkG.total,rows.length):rows.length;
+  const posTxt=pos, totTxt=real?Math.max(RkG.total,rows.length):rows.length;
   const nom=u=>u==='yo'?'Tú':XP_NOM[u]||RkG.nom[u]||Am.nombre(u), med=['🥇','🥈','🥉'];
   const fila=(r,i)=>{ const amigo=d.amigos.indexOf(r.u)>=0;
-    return '<div class="nw-food"'+(r.u==='yo'?' style="background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:12px;padding-left:6px;padding-right:6px"':'')+'><span style="width:28px;text-align:center;font-weight:700;'+(i<3?'font-size:1.2rem':'color:var(--ink-soft);font-size:.9rem')+'">'+(i<3?med[i]:i+1)+'</span>'+amAv(r.u)+'<div class="t"><b>'+nom(r.u)+(amigo?' <span class="am-st" style="font-size:.65rem">Amigo</span>':'')+'</b><small>@'+(r.u==='yo'?d.usuario:r.u)+'</small></div><span class="k">'+r.xp.toLocaleString('es-CL')+' XP</span>'+(amigo?'<button type="button" class="stat wchip" data-amanimo="'+r.u+'" aria-label="Mandar ánimo a '+nom(r.u)+'">💬</button>':'')+'</div>'; };
-  const top=rows.slice(0,10).map(fila).join('')+(pos>=10?'<p class="sum-note" style="text-align:center;margin:2px 0">⋯</p>'+fila(rows[pos],posTxt):'');
+    return '<div class="nw-food"'+(r.u==='yo'?' style="background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:12px;padding-left:6px;padding-right:6px"':'')+'><span style="width:28px;text-align:center;font-weight:700;'+(i<3?'font-size:1.2rem':'color:var(--ink-soft);font-size:.9rem')+'">'+(i<3?med[i]:i+1)+'</span>'+amAv(r.u)+(r.u==='yo'?'<div class="t">':'<button type="button" class="t pp-t" data-ppver="'+r.u+'" aria-label="Ver el perfil de '+nom(r.u)+'">')+'<b>'+nom(r.u)+(amigo?' <span class="am-st" style="font-size:.65rem">Amigo</span>':'')+'</b><small>@'+(r.u==='yo'?d.usuario:r.u)+'</small>'+(r.u==='yo'?'</div>':'</button>')+'<span class="k">'+r.xp.toLocaleString('es-CL')+' XP</span>'+(amigo?'<button type="button" class="stat wchip" data-amanimo="'+r.u+'" aria-label="Mandar ánimo a '+nom(r.u)+'">💬</button>':'')+'</div>'; };
+  const top=(S.rkAll?rows.map(fila).join(''):rows.slice(0,10).map(fila).join('')+(pos>=10?'<p class="sum-note" style="text-align:center;margin:2px 0">⋯</p>'+fila(rows[pos],posTxt):''))+
+    (rows.length>10?'<button type="button" class="adm-masbtn" style="display:block;margin:6px auto 0" data-rkall aria-expanded="'+!!S.rkAll+'">'+(S.rkAll?'▴ Ver solo el top 10':'▾ Ver a todos ('+rows.length+')')+'</button>':'');
   const sig=pos>0?rows[pos-1].xp-rows[pos].xp:0;
   return '<div class="rw-card"><h3>Ranking global <small>'+mes+' · '+(quedan?'quedan '+quedan+(quedan===1?' día':' días'):'último día')+'</small></h3>'+
-    '<p class="sum-note" style="margin:4px 0 8px"><b>Vas en el puesto '+(posTxt+1)+' de '+totTxt+'.</b> '+(pos>0?'Te faltan '+(sig+1)+' XP '+(posTxt>pos?'para entrar al top 10.':'para pasar a '+nom(rows[pos-1].u)+'.'):'¡Vas primero! 👑')+'</p>'+top+
+    '<p class="sum-note" style="margin:4px 0 2px">Cuenta la XP que ganas este mes: ejercicios, hábitos y chapitas. El día 1 parte de cero.</p><p class="sum-note" style="margin:4px 0 8px"><b>Vas en el puesto '+(posTxt+1)+' de '+totTxt+'.</b> '+(pos>0?'Te faltan '+(sig+1)+' XP '+(posTxt>pos?'para entrar al top 10.':'para pasar a '+nom(rows[pos-1].u)+'.'):'¡Vas primero! 👑')+'</p>'+top+
     (d.enviadas.length?'<p class="sum-note">Esperando respuesta: '+d.enviadas.map(u=>'@'+u).join(', ')+'</p>':'')+
     '<p class="sum-note" style="margin-top:8px">Compites con todas las cuentas de Newen. Ganas 10 XP por cada ejercicio que anotas y por cada nueva marca. El ranking se reinicia el 1 de cada mes.</p></div>';
 }
@@ -3370,6 +3376,8 @@ function renderAmigos(){
       '<div class="nw-food" style="border:0"><button type="button" class="avp-me avp-btn" data-avpick aria-label="Cambiar avatar">'+avH(S.lvInfo?S.lvInfo.activeAv:'🌱')+mcH(marcoMio())+'<i class="avp-pen" aria-hidden="true">✏️</i></button><div class="t"><b style="font-size:1.1rem">@'+d.usuario+'</b><small>Compártelo para que te agreguen · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-amedit>Cambiar</button> · <button type="button" class="nw-link" style="margin:0;padding:0;font-size:.8rem" data-ppmio>Ver mi perfil</button></small></div><button type="button" class="btn btn-ghost" style="min-height:40px;padding:8px 14px" id="amInv">Invitar</button></div>')+
       '<button type="button" class="btn btn-primary btn-block" style="margin-top:8px" data-amadd>➕ Agregar amigos'+(d.recibidas.length&&d.priv.solicitudes!==false?' · '+d.recibidas.length+(d.recibidas.length>1?' solicitudes':' solicitud'):'')+'</button></div>'+
     (d.recibidas.length&&d.priv.solicitudes!==false?'<div class="rw-card"><h3>Solicitudes <small>'+d.recibidas.length+'</small></h3>'+d.recibidas.map(u=>'<div class="nw-food"><button type="button" class="t pp-t" data-ppver="'+u+'"><b>'+Am.nombre(u)+'</b><small>@'+u+' quiere ser tu amigo · ver perfil</small></button><button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 12px;font-size:.85rem" data-amacc="'+u+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-amrej="'+u+'">No</button></div>').join('')+'</div>':'')+
+    /* Tus amigos, a la vista (antes solo estaban dentro de Configuración) */
+    '<div class="rw-card"><h3>Tus amigos <small>'+d.amigos.length+'</small></h3>'+(d.amigos.length?rk.filter(x=>x.u!=='yo').map(x=>'<div class="nw-food">'+amAv(x.u)+'<button type="button" class="t pp-t" data-ppver="'+x.u+'"><b>'+Am.nombre(x.u)+'</b><small>@'+x.u+' · '+(x.n?'entrenó '+x.n+(x.n===1?' día':' días')+' esta semana':'aún no entrena esta semana')+'</small></button><button type="button" class="stat wchip" data-amanimo="'+x.u+'" aria-label="Mandar ánimo a '+Am.nombre(x.u)+'">💬</button></div>').join(''):'<p class="sum-note" style="margin-top:6px">Aún no tienes amigos. Toca <b>➕ Agregar amigos</b> y busca su @.</p>')+'</div>'+
     dsCard(d)+
     rkMes(d)+
     '<details class="rw-card"'+(S.amConf?' open':'')+'><summary style="cursor:pointer;font-weight:600">⚙️ Configuración de amigos</summary>'+
