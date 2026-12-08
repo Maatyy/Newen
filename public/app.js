@@ -2375,7 +2375,8 @@ function renderAuth(){
     const ent=S.authCtx==='entreno';
     g.innerHTML='<div class="tour-slide" style="padding-top:6px"><div class="big" aria-hidden="true">'+(ent?'🔥':'💪')+'</div>'+
       '<h3>'+(ent?'¡Primer entrenamiento listo!':'¡Tu rutina está lista!')+'</h3>'+
-      '<p>'+(ent?'No pierdas lo que llevas: crea una cuenta y tu rutina, tus series y tu racha quedan guardadas.':'Crea una cuenta para guardar tu rutina y tu progreso. Si cambias de teléfono, no pierdes nada.')+'</p></div>'+
+      '<p>'+(ent?'No pierdas lo que llevas: crea una cuenta y tu rutina, tus series y tu racha quedan guardadas.':'Crea una cuenta para guardar tu rutina y tu progreso. Si cambias de teléfono, no pierdes nada.')+'</p>'+
+      (()=>{ let u=null; try{ u=localStorage.getItem('newen.v3.amigoPend'); }catch(e){} return u?'<p class="nw-fb" style="margin-top:10px">👋 @'+limpioU(u)+' te invitó: con tu cuenta lo agregas como amigo.</p>':''; })()+'</div>'+
       '<div style="display:grid;gap:10px;margin-top:16px"><button type="button" class="btn btn-primary btn-block" data-authm="registro">Crear cuenta</button>'+
       '<button type="button" class="btn btn-ghost btn-block" data-authm="login">Ya tengo cuenta · Iniciar sesión</button></div>'+
       '<button type="button" class="reset" id="auGuest" style="display:block;margin:14px auto 0">Continuar sin cuenta</button>'+
@@ -2779,7 +2780,8 @@ function amigoLink(u){ const base=/^https:/.test(location.origin)?location.origi
 (function(){ try{ const q=new URLSearchParams(location.search).get('amigo'); if(q){ const u=String(q).toLowerCase().replace(/^@+/,'').replace(/[^a-z0-9._]/g,'').slice(0,20); if(u) localStorage.setItem('newen.v3.amigoPend',u);
   const p=new URLSearchParams(location.search); p.delete('amigo'); history.replaceState(null,'',location.pathname+(p.toString()?'?'+p:'')+location.hash); } }catch(e){} })();
 function revisarAmigoLink(){ let u=null; try{ u=localStorage.getItem('newen.v3.amigoPend'); }catch(e){} if(!u) return;
-  if(!Auth.user){ setTimeout(()=>{ try{ if(!Auth.user) abrirAuth('👋 @'+u+' te invitó a Newen. Crea tu cuenta o inicia sesión para agregarlo como amigo.'); }catch(e){} },400); return; }
+  if(!Auth.user){ if(!S.user) return; // es nueva: primero el paso a paso y su rutina; la cuenta se pide al terminar
+    setTimeout(()=>{ try{ if(!Auth.user) abrirAuth('👋 @'+u+' te invitó a Newen. Crea tu cuenta o inicia sesión para agregarlo como amigo.'); }catch(e){} },400); return; }
   try{ localStorage.removeItem('newen.v3.amigoPend'); }catch(e){}
   if(Am.d&&u===Am.d.usuario) return;
   setTimeout(()=>{ try{ openPerfil(u); }catch(e){} },600); }
@@ -2795,7 +2797,7 @@ async function cuentasInit(){
     if(S.user&&!S.user.name&&Auth.user.name){ S.user.name=Auth.user.name; pfFill(S.user); renderPerfil(); }
     const pn=$('#pName'); if(pn&&!pn.value&&Auth.user.name) pn.value=Auth.user.name; Sync.luego(); RkG.subir(); }
   else { if(S.pro&&!esPro()) setPro(false); else if(!S.pro&&esPro()) setPro(true); let visto=null, amigo=null; try{ visto=localStorage.getItem(TOUR_KEY); amigo=localStorage.getItem('newen.v3.amigoPend'); }catch(e){}
-    if(!visto&&!S.user&&!amigo) setTimeout(abrirTour,300); }
+    if(!visto&&!S.user) setTimeout(abrirTour,300); }
   renderCuenta(); renderAmigos();
   let destino=null; try{ destino=sessionStorage.getItem('newen.v3.trasLogin'); sessionStorage.removeItem('newen.v3.trasLogin'); }catch(e){}
   if(destino==='pro'&&Auth.user) setTimeout(()=>{ openPro(); const c=$('#nwPro'); if(c) c.scrollIntoView({block:'start'}); },50);
