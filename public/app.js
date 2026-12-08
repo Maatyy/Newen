@@ -2518,12 +2518,13 @@ function evNombre(el){
 }
 
 /* Personas con la app abierta en este momento (Supabase Realtime Presence) */
-const EnLinea={ ch:null, n:{total:0,cuentas:0,invitados:0}, oyentes:[],
+const EnLinea={ ch:null, n:{total:0,cuentas:0,invitados:0}, oyentes:[], gente:[],
   init(){ if(!SB||this.ch) return; const key=(Auth.user&&Auth.user.id)||(Ev.anon||('a'+Math.random()));
     this.ch=SB.channel('newen-en-linea',{config:{presence:{key}}});
-    this.ch.on('presence',{event:'sync'},()=>{ const st=this.ch.presenceState(); let c=0,g=0; Object.values(st).forEach(arr=>{ (arr[0]&&arr[0].cuenta)?c++:g++; }); this.n={total:c+g,cuentas:c,invitados:g}; this.oyentes.forEach(f=>{ try{ f(this.n); }catch(e){} }); })
-      .subscribe(async st=>{ if(st==='SUBSCRIBED') await this.ch.track({cuenta:!!Auth.user,desde:new Date().toISOString()}); }); },
-  async retrack(){ if(this.ch) try{ await this.ch.track({cuenta:!!Auth.user,desde:new Date().toISOString()}); }catch(e){} } };
+    this.ch.on('presence',{event:'sync'},()=>{ const st=this.ch.presenceState(); let c=0,g=0; const yo=(Auth.user&&Auth.user.id)||'', gen=[]; Object.entries(st).forEach(([key,arr])=>{ const a=arr[0]||{}; a.cuenta?c++:g++; if(a.cuenta&&a.usuario&&key!==yo) gen.push({u:limpioU(a.usuario),n:limpioNom(a.nombre||''),dep:Array.isArray(a.dep)?a.dep.slice(0,8):null,busca:+a.busca||0}); }); this.gente=gen; this.n={total:c+g,cuentas:c,invitados:g}; this.oyentes.forEach(f=>{ try{ f(this.n); }catch(e){} }); })
+      .subscribe(async st=>{ if(st==='SUBSCRIBED') await this.ch.track(this.yo()); }); },
+  yo(){ const o={cuenta:!!Auth.user,desde:new Date().toISOString()}; if(Auth.user){ o.usuario=(Am.d&&Am.d.usuario)||Auth.user.usuario||''; o.nombre=Auth.user.name||''; o.dep=(S.mine||[]).slice(0,8); if(dsBuscando()) o.busca=S.dsBusca; } return o; },
+  async retrack(){ if(this.ch) try{ await this.ch.track(this.yo()); }catch(e){} } };
 
 /* ============================================================
    Panel de administración (solo cuentas en ADMIN_EMAILS de Netlify)
@@ -2782,7 +2783,7 @@ function revisarAmigoLink(){ let u=null; try{ u=localStorage.getItem('newen.v3.a
   if(Am.d&&u===Am.d.usuario) return;
   setTimeout(()=>{ try{ openPerfil(u); }catch(e){} },600); }
 async function cuentasInit(){
-  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); Adm.revisar(); revisarAmigoLink(); },0);
+  await demoCuenta(); await Auth.init(); setTimeout(()=>{ revisarPago().catch(()=>{}); Ev.init(); EnLinea.init(); DsR.init(); Adm.revisar(); revisarAmigoLink(); },0);
   const _lg=lgSave, _pf=pfSave, _st=stSave;
   lgSave=function(){ _lg(); Sync.luego(); RkG.subir(); }; pfSave=function(){ _pf(); Sync.luego(); }; stSave=function(){ _st(); Sync.luego(); };
   // Amigos, desafíos y fondo también se suben solos al cambiar
@@ -2966,17 +2967,19 @@ const Am={
   dsModo(x){ return x.modo||(x.tipo==='meta'?'metaDias':'dias'); },
   dsVal(x,u){ const m=this.dsModo(x); if(m==='rango'){ const r=rkDe(u); return r.i<0?0:Math.round((r.i+1+r.p)*100)/100; } if(m==='dias'||m==='metaDias'){ const h=hoyISO(); return (this.d.dias[u]||[]).filter(f=>f>=x.ini&&f<=x.fin&&f<=h).length; } return +((x.prog||{})[u]||0); },
   dsCuenta(x,u){ return this.dsVal(x,u); },
-  dsFin(x){ const m=this.dsModo(x); return x.fin<hoyISO()||((m==='meta'||m==='metaDias')&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta)); },
-  dsCrear(con,k){ const c=dsCat(k); con=[].concat(con).filter(Boolean); if(!c||!con.length) return;
-    con.forEach((u,i)=>{ const x={id:'d'+Date.now()+i,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,meta:c.meta||null,unit:c.unit||'',con:[u],de:'yo',ini:hoyISO(),fin:diasAtras(-(c.dias-1)),estado:'enviado',prog:{}}; this.d.desafios.unshift(x);
-      setTimeout(()=>{ const y=this.d.desafios.find(z=>z.id===x.id); if(y&&y.estado==='enviado'){ y.estado='activo'; this.d.feed.unshift({id:'f'+Date.now()+i,u,t:'desafio',x:'Aceptó tu desafío “'+y.t+'”',f:new Date().toISOString(),r:[]}); this._save(); renderAmigos(); toast(this.nombre(u)+' aceptó tu desafío 🔥'); } },3000+i*1500); });
+  dsFin(x){ const m=this.dsModo(x); if(x.rapido) return !!x.finTs&&(Date.now()>=x.finTs||(m==='meta'&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta))); return x.fin<hoyISO()||((m==='meta'||m==='metaDias')&&['yo'].concat(x.con).some(u=>this.dsVal(x,u)>=x.meta)); },
+  async dsCrear(con,k){ const c=dsCat(k); con=[].concat(con).filter(Boolean); if(!c||!con.length) return;
+    if(c.rapido&&dsBuscando()) dsSala(false);
+    if(c.rapido&&DsR.on()){ const errs=[]; for(const u of con){ try{ await DsR.crear(u,c); }catch(e){ errs.push(String(e)); } } await DsR.cargar(); if(errs.length) throw errs.join(' '); return; }
+    con.forEach((u,i)=>{ const x={id:'d'+Date.now()+i,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,meta:c.meta||null,unit:c.unit||'',con:[u],de:'yo',ini:hoyISO(),fin:c.rapido?hoyISO():diasAtras(-(c.dias-1)),estado:'enviado',prog:{}}; if(c.rapido){ x.rapido=true; x.horas=c.horas||1; } this.d.desafios.unshift(x);
+      setTimeout(()=>{ const y=this.d.desafios.find(z=>z.id===x.id); if(y&&y.estado==='enviado'){ y.estado='activo'; if(y.rapido) dsArrancar(y); this.d.feed.unshift({id:'f'+Date.now()+i,u,t:'desafio',x:'Aceptó tu desafío “'+y.t+'”',f:new Date().toISOString(),r:[]}); this._save(); renderAmigos(); toast(this.nombre(u)+' aceptó tu desafío 🔥'); } },3000+i*1500); });
     this._save(); },
   dsAnotar(id,v,parte){ const x=this.d.desafios.find(y=>y.id===id); if(!x||!(v>0)) return; const m=this.dsModo(x), p=x.prog=x.prog||{}, cur=+p.yo||0, r2=n=>Math.round(n*100)/100;
     if(m==='suma'||m==='meta') p.yo=r2(cur+v); else if(m==='max') p.yo=Math.max(cur,v); else if(m==='min') p.yo=cur?Math.min(cur,v):v;
     if(!SB&&Math.random()<.6){ const f=x.con[0], fv=+p[f]||0; // vista previa: el rival también avanza
       if(m==='suma'||m==='meta') p[f]=r2(fv+v*(.4+Math.random()*.7)); else if(m==='max') p[f]=Math.max(fv,Math.round(v*(.7+Math.random()*.5)*2)/2); else if(m==='min'){ const nv=r2(v*(.95+Math.random()*.12)); p[f]=fv?Math.min(fv,nv):nv; } }
-    this.d.feed.unshift({id:'y'+Date.now(),u:'yo',t:'desafio',x:dsLog(x,v)+(parte&&RK_PARTE[parte]?' de '+RK_PARTE[parte][0].toLowerCase():'')+' en “'+x.t+'”',f:new Date().toISOString(),r:[]}); this._save(); },
-  dsResp(id,ok){ const x=this.d.desafios.find(y=>y.id===id); if(!x) return; if(ok){ x.estado='activo'; x.ini=hoyISO(); } else this.d.desafios=this.d.desafios.filter(y=>y.id!==id); this._save(); },
+    if(x.sb) DsR.anotar(x).catch(()=>{}); this.d.feed.unshift({id:'y'+Date.now(),u:'yo',t:'desafio',x:dsLog(x,v)+(parte&&RK_PARTE[parte]?' de '+RK_PARTE[parte][0].toLowerCase():'')+' en “'+x.t+'”',f:new Date().toISOString(),r:[]}); this._save(); },
+  dsResp(id,ok){ const x=this.d.desafios.find(y=>y.id===id); if(!x) return; if(x.sb){ return DsR.responder(x,ok); } if(ok){ x.estado='activo'; x.ini=hoyISO(); if(x.rapido) dsArrancar(x); } else this.d.desafios=this.d.desafios.filter(y=>y.id!==id); this._save(); },
   animo(u,m){ this.d.feed.unshift({id:'y'+Date.now()+u,u:'yo',t:'animo',x:'Ánimo para '+this.nombre(u)+': “'+m+'”',f:new Date().toISOString(),r:[]}); this._save(); },
   async fuerza(id){ const a=this.d.feed.find(x=>x.id===id); if(!a) return; a.r=a.r.includes('yo')?a.r.filter(x=>x!=='yo'):a.r.concat('yo'); this._save();
     if(SB) await SB.rpc('dar_fuerza',{act_id:id}); }
@@ -2995,7 +2998,20 @@ const DS_CAT={
   basquet:[{k:'triples',ic:'🏀',t:'Más triples de 20 tiros',d:'Tu mejor serie de 20 tiros',modo:'max',unit:'triples',dias:7},{k:'libres',ic:'🎯',t:'Primero en 50 tiros libres encestados',modo:'meta',meta:50,unit:'tiros',dias:7}],
   tenis:[{k:'tenwin',ic:'🎾',t:'Primero en ganar 3 partidos',modo:'meta',meta:3,unit:'partidos',dias:21},{k:'aces',ic:'💥',t:'Más aces en un partido',d:'Tu mejor partido',modo:'max',unit:'aces',dias:14},{k:'peloteo',ic:'🔁',t:'Peloteo más largo',d:'Golpes seguidos sin fallar',modo:'max',unit:'golpes',dias:7}]
 };
-const DS_ALL=Object.entries(DS_CAT).flatMap(([sp,arr])=>arr.map(c=>Object.assign({sp},c)));
+/* Desafíos rápidos: duran 1 hora desde que el rival acepta y son de un solo deporte */
+const DS_RAP={
+  gym:[{k:'qflex',ic:'💪',t:'Más flexiones en 1 hora',modo:'suma',unit:'flexiones'},{k:'qsent',ic:'🦵',t:'Más sentadillas en 1 hora',d:'Sin peso, bien hechas',modo:'suma',unit:'sentadillas'},{k:'qplan',ic:'🧱',t:'Plancha más larga',d:'Tu mejor marca en la hora',modo:'max',unit:'seg'},{k:'qseries',ic:'📊',t:'Más series en 1 hora',modo:'suma',unit:'series'}],
+  running:[{k:'qrunkm',ic:'🏃',t:'Más km en 1 hora',modo:'suma',unit:'km'},{k:'qrun1k',ic:'⏱️',t:'Mejor tiempo en 1K',modo:'min',unit:'min'},{k:'qrun3k',ic:'⏱️',t:'Mejor tiempo en 3K',modo:'min',unit:'min'}],
+  ciclismo:[{k:'qbikekm',ic:'🚴',t:'Más km en 1 hora',modo:'suma',unit:'km'},{k:'qbikedes',ic:'⛰️',t:'Más desnivel en 1 hora',modo:'suma',unit:'m'}],
+  padel:[{k:'qpadban',ic:'🎯',t:'Más bandejas seguidas',d:'Tu mejor serie en la hora',modo:'max',unit:'bandejas'},{k:'qpadvol',ic:'🔁',t:'Más voleas seguidas sin fallar',d:'Tu mejor serie en la hora',modo:'max',unit:'voleas'}],
+  futbol:[{k:'qdomin',ic:'🦶',t:'Más dominadas seguidas',d:'Tu mejor marca en la hora',modo:'max',unit:'toques'},{k:'qgoles',ic:'⚽',t:'Más goles de 20 tiros al arco',d:'Tu mejor ronda de 20',modo:'max',unit:'goles'}],
+  basquet:[{k:'qtriples',ic:'🏀',t:'Más triples de 20 tiros',d:'Tu mejor ronda de 20',modo:'max',unit:'triples'},{k:'qlibres',ic:'🎯',t:'Más libres de 30 tiros',d:'Tu mejor ronda de 30',modo:'max',unit:'tiros'}],
+  tenis:[{k:'qpelo',ic:'🔁',t:'Peloteo más largo',d:'Golpes seguidos sin fallar',modo:'max',unit:'golpes'},{k:'qsaque',ic:'💥',t:'Más saques adentro de 20',d:'Tu mejor ronda de 20',modo:'max',unit:'saques'}]
+};
+Object.values(DS_RAP).forEach(a=>a.forEach(c=>{ c.rapido=true; c.horas=1; }));
+const DS_ALL=Object.entries(DS_CAT).concat(Object.entries(DS_RAP)).flatMap(([sp,arr])=>arr.map(c=>Object.assign({sp},c)));
+/* Desafío rápido del día: el mismo para todos ese día (según la fecha); "Buscar otro" pasa al siguiente */
+const dsDelDia=(sp,salto)=>{ const a=DS_RAP[sp]; if(!a) return null; const h=[...(hoyISO()+sp)].reduce((n,ch)=>(n*31+ch.charCodeAt(0))%9973,7); return a[(h+(salto||0))%a.length]; };
 const dsCat=k=>DS_ALL.find(c=>c.k===k);
 const dsNum=n=>String(Math.round(n*10)/10).replace('.',',');
 const dsMmss=n=>{ const s=Math.round(n*60); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
@@ -3024,15 +3040,43 @@ const dsCmp=(x,a,b)=>{ if(Am.dsModo(x)==='min'){ if(!a&&!b) return 0; if(!a) ret
 const dsLider=x=>dsCmp(x,Am.dsVal(x,'yo'),Am.dsVal(x,x.con[0]));
 const dsShare=(x,a,b)=>{ if(Am.dsModo(x)==='min'){ if(a&&b) return b/(a+b); return a?1:b?0:.5; } return a+b?a/(a+b):.5; };
 const dsRank=x=>['yo'].concat(x.con).map(u=>({u,n:Am.dsVal(x,u)})).sort((p,q)=>-dsCmp(x,p.n,q.n));
+/* Desafíos rápidos reales (supabase/desafios-rapidos.sql): llegan al rival, sea o no tu amigo */
+const DsR={ ch:null, cargando:null,
+  on(){ return !!(SB&&Auth.user&&Am.d); },
+  async crear(u,c){ const {error}=await SB.rpc('ds_rapido_crear',{para_usuario:u,k:c.k,t:c.t,ic:c.ic,sp:c.sp,modo:c.modo,unit:c.unit||''});
+    if(error){ const m=error.message||''; throw /no-busca/.test(m)?Am.nombre(u)+' ya no está buscando desafío. Prueba con otro.':/muchos/.test(m)?'Enviaste muchos desafíos en la última hora. Espera un poco.':/ya-enviado/.test(m)?'Ya le mandaste un desafío rápido a '+Am.nombre(u)+'.':/no-existe/.test(m)?'No encontramos a @'+u+'.':'No pudimos enviar el desafío a '+Am.nombre(u)+'.'; } },
+  async responder(x,ok){ await SB.rpc('ds_rapido_responder',{did:x.sb,ok}); await this.cargar(); },
+  async anotar(x){ await SB.rpc('ds_rapido_anotar',{did:x.sb,valor:+((x.prog||{}).yo)||0}); },
+  /* Trae los de las últimas 24 h y los mezcla con tus desafíos */
+  cargar(){ if(!this.on()) return Promise.resolve(); if(this.cargando) return this.cargando;
+    this.cargando=(async()=>{ try{ const {data,error}=await SB.rpc('ds_rapido_mios'); if(error||!data) return; const d=Am.d; d.nombres=d.nombres||{};
+      const viejos=Object.fromEntries(d.desafios.filter(x=>x.sb).map(x=>[x.sb,x])), ahora=Date.now(), nuevos=[];
+      data.forEach(r=>{ const u=limpioU(r.otro_usuario||''); if(!u) return; if(r.otro_nombre) d.nombres[u]=limpioNom(r.otro_nombre);
+        if(r.estado==='rechazado'){ if(r.soy_de&&viejos[r.id]&&viejos[r.id].estado==='enviado') toast(Am.nombre(u)+' no aceptó el desafío rápido'); return; }
+        if(r.estado==='pendiente'&&ahora-new Date(r.creado)>36e5) return; // la invitación venció
+        const v=viejos[r.id]||{}, x={id:'r'+r.id,sb:r.id,k:r.k,t:r.t,ic:r.ic,sp:r.sp,modo:r.modo,meta:null,unit:r.unit||'',rapido:true,horas:1,con:[u],de:r.soy_de?'yo':u,
+          estado:r.estado==='activo'?'activo':r.soy_de?'enviado':'recibido',ini:hoyISO(),fin:hoyISO(),prog:{yo:+r.mio||0,[u]:+r.suyo||0},avisado:v.avisado};
+        if(r.ini){ x.iniTs=new Date(r.ini).getTime(); x.finTs=new Date(r.fin).getTime(); x.ini=diaLocal(r.ini); x.fin=diaLocal(r.fin); }
+        if(v.estado==='enviado'&&x.estado==='activo') toast(Am.nombre(u)+' aceptó tu desafío rápido ⚡ ¡Corre la hora!');
+        if(!viejos[r.id]&&x.estado==='recibido') toast('⚡ '+Am.nombre(u)+' te desafía: «'+x.t+'»');
+        nuevos.push(x); });
+      d.desafios=nuevos.concat(d.desafios.filter(x=>!x.sb)); Am._save(); }catch(e){} finally{ this.cargando=null; } })();
+    return this.cargando; },
+  init(){ if(!this.on()||this.ch) return; this.cargar().then(()=>renderAmigos());
+    try{ this.ch=SB.channel('ds-rapidos').on('postgres_changes',{event:'*',schema:'public',table:'desafios_rapidos'},()=>this.cargar().then(()=>renderAmigos())).subscribe(); }catch(e){} } };
+/* La hora corre desde que el rival acepta */
+function dsArrancar(x){ const t=Date.now(); x.iniTs=t; x.finTs=t+(x.horas||1)*36e5; x.fin=diaLocal(new Date(x.finTs).toISOString()); }
+const dsQueda=x=>{ const ms=(x.finTs||0)-Date.now(); if(ms<=0) return 'terminó'; const m=Math.ceil(ms/6e4); return m>=60?'queda 1 hora':m===1?'queda 1 min':'quedan '+m+' min'; };
+const dsDlX=x=>x.rapido?(x.finTs?'⚡ '+dsQueda(x):'⚡ 1 hora al aceptar'):dsDl(x.fin);
 const dsDl=f=>{ const n=Math.round((new Date(f)-new Date(hoyISO()))/864e5); return n<=0?'termina hoy':n===1?'queda 1 día':'quedan '+n+' días'; };
 function dsCard(d){
   const pend=d.desafios.filter(x=>x.estado==='recibido'), env=d.desafios.filter(x=>x.estado==='enviado'),
     act=d.desafios.filter(x=>x.estado==='activo'&&!Am.dsFin(x)), fin=d.desafios.filter(x=>x.estado==='activo'&&Am.dsFin(x)), apagado=d.priv.desafios===false;
   const tile=x=>{ const f=x.con[0], a=Am.dsVal(x,'yo'), b=Am.dsVal(x,f), l=dsCmp(x,a,b);
-    return '<button type="button" class="am-ds" data-dsver="'+x.id+'"><span class="am-ds-ic" aria-hidden="true">'+dsIc(x)+'</span><span class="t"><span class="am-ds-top"><b>'+x.t+'</b><span class="am-st'+(l>0?' w':l<0?' l':'')+'">'+(l>0?'Vas ganando':l<0?'Vas perdiendo':'Empate')+'</span></span><small>vs '+Am.nombre(f)+' · '+dsDl(x.fin)+'</small>'+
+    return '<button type="button" class="am-ds" data-dsver="'+x.id+'"><span class="am-ds-ic" aria-hidden="true">'+dsIc(x)+'</span><span class="t"><span class="am-ds-top"><b>'+x.t+'</b><span class="am-st'+(l>0?' w':l<0?' l':'')+'">'+(l>0?'Vas ganando':l<0?'Vas perdiendo':'Empate')+'</span></span><small>vs '+Am.nombre(f)+' · '+dsDlX(x)+'</small>'+
       '<span class="am-vs">'+amAv('yo')+'<b>'+dsFmt(x,a,1)+'</b><span class="am-split" aria-hidden="true"><i style="width:'+Math.round(dsShare(x,a,b)*100)+'%"></i></span><b>'+dsFmt(x,b,1)+'</b>'+amAv(f)+'</span></span></button>'; };
-  return '<div class="rw-card"><div class="am-hd"><h3>Desafíos <small>'+act.length+(act.length===1?' activo':' activos')+'</small></h3>'+(d.amigos.length?'<button type="button" class="am-chip" data-dsnew>+ Desafiar</button>':'')+'</div>'+
-    (!apagado?pend.map(x=>'<div class="am-inv">'+amAv(x.de)+'<div class="t"><b>'+Am.nombre(x.de)+' te desafía</b><small>'+dsIc(x)+' '+x.t+' · '+dsDesc(x)+'</small></div><div class="am-inv-b"><button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 14px;font-size:.85rem" data-dsacc="'+x.id+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-dsrej="'+x.id+'">Rechazar</button></div></div>').join(''):(pend.length?'<p class="sum-note">Tienes apagada la recepción de desafíos.</p>':''))+
+  return '<div class="rw-card"><div class="am-hd"><h3>Desafíos <small>'+act.length+(act.length===1?' activo':' activos')+'</small></h3>'+(d.amigos.length?'<span style="display:flex;gap:6px"><button type="button" class="am-chip" data-dsquick>⚡ Rápido</button><button type="button" class="am-chip" data-dsnew>+ Desafiar</button></span>':'')+'</div>'+
+    (!apagado?pend.map(x=>'<div class="am-inv">'+amAv(x.de)+'<div class="t"><b>'+Am.nombre(x.de)+' te desafía</b><small>'+dsIc(x)+' '+x.t+' · '+dsDesc(x)+(x.rapido?' · ⚡ 1 hora':'')+'</small></div><div class="am-inv-b"><button type="button" class="btn btn-primary" style="min-height:38px;padding:6px 14px;font-size:.85rem" data-dsacc="'+x.id+'">Aceptar</button><button type="button" class="reset" style="margin:0" data-dsrej="'+x.id+'">Rechazar</button></div></div>').join(''):(pend.length?'<p class="sum-note">Tienes apagada la recepción de desafíos.</p>':''))+
     act.map(tile).join('')+
     env.map(x=>'<p class="sum-note" style="margin:10px 4px 0">⏳ Esperando a '+Am.nombre(x.con[0])+' · '+x.t+'</p>').join('')+
     (!act.length&&!pend.length&&!env.length?'<p class="sum-note" style="margin-top:8px">'+(d.amigos.length?'No tienes desafíos activos. ¡Desafía a un amigo!':'Agrega amigos para desafiarlos.')+'</p>':'')+
@@ -3041,12 +3085,47 @@ function dsCard(d){
 }
 function amLista(name,multi,pre,sp){ const d=Am.d;
   if(!d.amigos.length) return '<p class="sum-note">Todavía no tienes amigos agregados.</p>';
-  const orden=d.amigos.slice().sort((a,b)=>amPractica(b,sp)-amPractica(a,sp)), nadie=sp&&!d.amigos.some(u=>amPractica(u,sp));
+  const enl=name==='dsCon'&&S.dsRapido, on=u=>enl&&amOnline(u).on?1:0, orden=d.amigos.slice().sort((a,b)=>(amPractica(b,sp)-amPractica(a,sp))||(on(b)-on(a))), nadie=sp&&!d.amigos.some(u=>amPractica(u,sp));
   return (nadie?'<p class="sum-note">Ninguno de tus amigos está en el deporte de '+SP_NOM[sp]+' todavía.</p>':'')+
     (d.amigos.length>4?'<input type="search" class="am-search" data-amfilter placeholder="Buscar amigo" aria-label="Buscar amigo">':'')+
     '<div class="am-list">'+orden.map(u=>{ const ok=amPractica(u,sp);
-      return '<label class="am-pick'+(ok?'':' am-off')+'" data-amname="'+(Am.nombre(u)+' '+u).toLowerCase()+'">'+amAv(u)+'<span class="t"><b>'+Am.nombre(u)+'</b><small>'+(ok?'@'+u+(name==='dsCon'&&amDeportes(u)?' · '+amDeportes(u).map(x=>SP_NOM[x]).join(', '):''):'⚠️ '+Am.nombre(u)+' no está en el deporte de '+SP_NOM[sp])+'</small></span><input type="'+(multi?'checkbox':'radio')+'" name="'+name+'" value="'+u+'"'+(ok&&pre&&pre.includes(u)?' checked':'')+(ok?'':' disabled')+'></label>'; }).join('')+'</div>'; }
+      return '<label class="am-pick'+(ok?'':' am-off')+'" data-amname="'+(Am.nombre(u)+' '+u).toLowerCase()+'">'+amAv(u)+'<span class="t"><b>'+Am.nombre(u)+'</b><small>'+(on(u)?'🟢 '+(amOnline(u).txt||'en línea')+' · ':'')+(ok?'@'+u+(name==='dsCon'&&amDeportes(u)?' · '+amDeportes(u).map(x=>SP_NOM[x]).join(', '):''):'⚠️ '+Am.nombre(u)+' no está en el deporte de '+SP_NOM[sp])+'</small></span><input type="'+(multi?'checkbox':'radio')+'" name="'+name+'" value="'+u+'"'+(ok&&pre&&pre.includes(u)?' checked':'')+(ok?'':' disabled')+'></label>'; }).join('')+'</div>'; }
 const amSel=name=>$$('#nwTecBody input[name="'+name+'"]:checked').map(i=>i.value);
+/* En modo rápido se muestra el desafío del día del deporte elegido, con "Buscar otro" */
+const dsRapList=sp=>{ const c=dsDelDia(sp,S.dsSalto||0); if(!c) return DS_CAT_VACIO;
+  return '<label class="am-pick ds-dia"><span class="am-ds-ic" aria-hidden="true">'+c.ic+'</span><span class="t"><b>'+c.t+'</b><small>'+(S.dsSalto?'Otro desafío rápido':'⚡ Desafío del día')+' · '+dsDescC(c)+' · 1 hora</small></span><input type="radio" name="dsTipo" value="'+c.k+'" checked></label>'+
+    (DS_RAP[sp].length>1?'<button type="button" class="am-chip" style="margin-top:8px" data-dsotro>🎲 Buscar otro</button>':'')+
+    '<p class="sum-note" style="margin-top:8px">La hora empieza a correr cuando tu amigo acepta. Gana quien tenga la mejor marca al terminar.</p>'; };
+/* Modo rápido: buscar un amigo que esté en línea ahora (y tenga el deporte elegido) */
+const DS_SALA_MS=10*6e4; // se queda buscando rival 10 minutos
+const dsBuscando=()=>!!S.dsBusca&&Date.now()-S.dsBusca<DS_SALA_MS;
+/* Entrar o salir de la sala de búsqueda de Newen (se avisa por presencia y en la base, para que solo te reten si buscas) */
+function dsSala(on){ S.dsBusca=on?Date.now():0; EnLinea.retrack();
+  if(SB&&Auth.user) SB.from('publico').update({busca_rapido:on?new Date().toISOString():null}).eq('user_id',Auth.user.id).then(()=>{}); }
+const DS_GENTE_DEMO=[{u:'sofi.runs',n:'Sofía',dep:['running','gym']},{u:'tomas_pdl',n:'Tomás',dep:['padel','tenis']},{u:'fer.fit',n:'Fernanda',dep:['gym','futbol']},{u:'nacho23',n:'Ignacio',dep:['basquet','gym','running']},{u:'cata.bike',n:'Catalina',dep:['ciclismo','running']}].map(g=>Object.assign(g,{busca:1}));
+/* Usuarios de Newen conectados ahora que no son tus amigos y aceptan desafíos rápidos */
+function dsGente(){ const d=Am.d, yo=d.usuario; d.nombres=d.nombres||{}; d.deportes=d.deportes||{};
+  const l=(SB?EnLinea.gente:DS_GENTE_DEMO).filter(g=>g.u&&g.u!==yo&&g.busca&&(!SB||Date.now()-g.busca<DS_SALA_MS)&&!d.amigos.includes(g.u));
+  const vistos={}; return l.filter(g=>!vistos[g.u]&&(vistos[g.u]=1)).map(g=>{ if(g.n) d.nombres[g.u]=g.n; if(g.dep) d.deportes[g.u]=g.dep; return g.u; }); }
+function dsGenteHtml(sel,sp){ if(!S.dsRapido||!dsBuscando()) return ''; const g=dsGente();
+  const top='<div class="am-inv" style="margin-top:12px"><span aria-hidden="true" style="font-size:1.3rem">🌎</span><div class="t"><b>Buscando rival en Newen…</b><small>Te pueden retar quienes también están buscando. Quedan '+Math.max(1,Math.ceil((DS_SALA_MS-(Date.now()-S.dsBusca))/6e4))+' min.</small></div><button type="button" class="reset" style="margin:0" data-dssalir>Dejar de buscar</button></div>';
+  if(!g.length) return top+'<p class="sum-note">Por ahora nadie más está buscando. Espera un poco o reta a un amigo.</p>';
+  const orden=g.slice().sort((a,b)=>amPractica(b,sp)-amPractica(a,sp)).slice(0,12);
+  return top+'<p class="rw-label">También buscando en Newen <small>('+g.length+')</small></p><div class="am-list">'+orden.map(u=>{ const ok=amPractica(u,sp);
+    return '<label class="am-pick'+(ok?'':' am-off')+'">'+amAv(u)+'<span class="t"><b>'+Am.nombre(u)+'</b><small>🌎 buscando · @'+u+(amDeportes(u)?' · '+amDeportes(u).map(x=>SP_NOM[x]).join(', '):'')+'</small></span><input type="checkbox" name="dsCon" value="'+u+'"'+(ok&&sel&&sel.includes(u)?' checked':'')+(ok?'':' disabled')+'></label>'; }).join('')+'</div>'; }
+const dsBuscarBtn=()=>{ if(!S.dsRapido) return ''; const n=Am.d.amigos.filter(u=>amOnline(u).on).length;
+  return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px"><button type="button" class="btn btn-ghost" style="min-height:56px;padding:6px 8px;font-size:.88rem;flex-direction:column;gap:2px;line-height:1.15" data-dsbuscar="amigos"><span>👥 Buscar en amigos</span><small style="opacity:.8">'+n+' en línea</small></button>'+
+    '<button type="button" class="btn '+(dsBuscando()?'btn-primary':'btn-ghost')+'" style="min-height:56px;padding:6px 8px;font-size:.88rem;flex-direction:column;gap:2px;line-height:1.15" data-dsbuscar="newen"><span>🌎 Buscar en Newen</span><small style="opacity:.8">'+(dsBuscando()?'buscando…':'todos los usuarios')+'</small></button></div>'; };
+function dsBuscarRival(donde){ const sp=amSel('dsSport')[0], er=$('#amPickErr');
+  if(donde==='newen'&&!dsBuscando()){ dsSala(true); dsSalaPintar(); }
+  const c=(donde==='newen'?dsGente():Am.d.amigos.filter(u=>amOnline(u).on)).filter(u=>!sp||amPractica(u,sp));
+  if(!c.length){ if(er) er.textContent=donde==='newen'?'Quedaste buscando rival por 10 min. Cuando alguien más busque'+(sp?' '+SP_NOM[sp]:'')+', aparecerá aquí y te podrá retar.':(sp?'No hay amigos de '+SP_NOM[sp]+' en línea ahora.':'No hay amigos en línea ahora.')+' Igual puedes retar a uno: la hora parte cuando acepte.'; return; }
+  const u=c[Math.floor(Math.random()*c.length)];
+  $$('#nwTecBody input[name="dsCon"]').forEach(i=>{ i.checked=i.value===u; });
+  const i=$('#nwTecBody input[name="dsCon"][value="'+u+'"]'); if(i) i.dispatchEvent(new Event('change',{bubbles:true}));
+  if(er) er.textContent=''; toast('🟢 '+Am.nombre(u)+' está en línea · ¡rétalo!'); }
+function dsSalaPintar(){ const ge=$('#dsGente'), bb=$('#dsBuscar'); if(ge) ge.innerHTML=dsGenteHtml(amSel('dsCon'),amSel('dsSport')[0]); if(bb) bb.innerHTML=dsBuscarBtn(); }
+const dsLista=sp=>S.dsRapido?dsRapList(sp):dsCatList(sp);
 const dsCatList=sp=>DS_CAT[sp].map((c,i)=>'<label class="am-pick"><span class="am-ds-ic" aria-hidden="true">'+c.ic+'</span><span class="t"><b>'+c.t+'</b><small>'+dsDescC(c)+' · '+c.dias+' días</small></span><input type="radio" name="dsTipo" value="'+c.k+'"'+(i?'':' checked')+'></label>').join('');
 /* Deportes del desafío: solo quedan activos los que tienen todos los amigos elegidos */
 const DS_CAT_VACIO='<p class="sum-note">Elige un deporte para ver los retos.</p>';
@@ -3062,9 +3141,10 @@ document.addEventListener('change',e=>{ if(e.target.name!=='dsCon') return;
   box.innerHTML=dsSpPills(sel,sigue?cur:null);
   if(cur&&!sigue){ const l=$('#dsCatList'); if(l) l.innerHTML=DS_CAT_VACIO; toast(DS_SP[cur].replace(/^\S+\s/,'')+' no está disponible con ese amigo'); }
   const er=$('#amPickErr'); if(er) er.textContent=''; });
-function openDesafiar(pre){ S.amSheet='ds';
-  openSheet('<h3 class="sim-h" id="nwTecTitle">🔥 Nuevo desafío</h3><p class="sim-sub">Todos los desafíos son 1 vs 1. Si eliges a varios amigos, cada uno recibe su propio desafío.</p>'+
-   '<p class="rw-label">Rival</p><div id="dsFriends">'+amLista('dsCon',true,pre||[],null)+'</div>'+
+function openDesafiar(pre,rapido){ S.amSheet='ds'; S.dsRapido=!!rapido; S.dsSalto=0;
+  openSheet('<h3 class="sim-h" id="nwTecTitle">'+(rapido?'⚡ Desafío rápido':'🔥 Nuevo desafío')+'</h3><p class="sim-sub">Todos los desafíos son 1 vs 1. Si eliges a varios amigos, cada uno recibe su propio desafío.</p>'+
+   '<div class="pills" role="group" aria-label="Duración del desafío" style="margin-bottom:6px">'+[['1','⚡ Rápido · 1 hora'],['','📅 Normal · días']].map(([v,l])=>'<button type="button" class="am-cu-btn" data-dsrap="'+v+'" aria-pressed="'+(!!v===!!rapido)+'">'+l+'</button>').join('')+'</div>'+
+   '<p class="rw-label">Rival</p><div id="dsBuscar">'+dsBuscarBtn()+'</div><div id="dsGente">'+dsGenteHtml(pre||[],null)+'</div><div id="dsFriends">'+amLista('dsCon',true,pre||[],null)+'</div>'+
    '<p class="rw-label">Deporte</p><div id="dsSports">'+dsSpPills(pre||[],null)+'</div>'+
    '<p class="rw-label">Reto</p><div id="dsCatList">'+DS_CAT_VACIO+'</div>'+'<p class="form-error" id="amPickErr" style="min-height:0"></p><button type="button" class="btn btn-primary btn-block" style="margin-top:14px" id="dsSend">Enviar desafío</button>'); }
 function openAnimo(pre){ S.amSheet='an';
@@ -3082,11 +3162,11 @@ function openAgregar(){ S.amSheet='add'; const d=Am.d, sol=d.priv.solicitudes!==
 function openDsVer(id){ const x=Am.d.desafios.find(y=>y.id===id); if(!x) return; S.amSheet='ver'; const m=Am.dsModo(x), f=x.con[0], a=Am.dsVal(x,'yo'), b=Am.dsVal(x,f), l=dsCmp(x,a,b), termino=Am.dsFin(x);
   const fila=(u,n,w)=>'<div class="am-pick" style="cursor:default">'+amAv(u)+'<span class="t"><b>'+Am.nombre(u)+(w?' 👑':'')+'</b></span><b style="font-family:Oswald,sans-serif;font-size:1.3rem">'+dsFmt(x,n)+'</b></div>';
   const lab=m==='min'?'Tu tiempo (mm:ss.ms)':m==='max'?(x.unit==='kg'?'¿Cuántos kg le subiste a tu récord?':'Tu mejor marca ('+x.unit+')'):'Suma tu avance ('+x.unit+')';
-  openSheet('<h3 class="sim-h" id="nwTecTitle">'+dsIc(x)+' '+x.t+'</h3><p class="sim-sub">'+dsDesc(x)+' · '+(termino?'terminado':dsDl(x.fin))+'</p>'+
+  openSheet('<h3 class="sim-h" id="nwTecTitle">'+dsIc(x)+' '+x.t+'</h3><p class="sim-sub">'+dsDesc(x)+' · '+(termino?'terminado':dsDlX(x))+'</p>'+
    '<div class="am-vs" style="margin:6px 0 4px">'+amAv('yo')+'<span class="am-split" style="height:12px" aria-hidden="true"><i style="width:'+Math.round(dsShare(x,a,b)*100)+'%"></i></span>'+amAv(f)+'</div>'+
    dsVisual(x)+fila('yo',a,l>0)+fila(f,b,l<0)+
    (m==='rango'?'<p class="sum-note" style="margin-top:12px">'+(termino?'Desafío terminado.':'Se cuenta solo con tus series, tus marcas y los pesos de tu perfil.')+'</p>'+(termino?'':'<button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" data-rkmk>➕ Anotar nueva marca</button>')+rkHow():termino?'':(m==='dias'||m==='metaDias')?'<p class="sum-note" style="margin-top:12px">Este desafío se cuenta solo cada vez que guardas tus series.</p>':
-     '<p class="rw-label">Anotar avance</p>'+(x.sp==='gym'?'<p class="rw-label" style="margin-top:4px">¿De qué parte del cuerpo es?</p>'+radios('dsParte',RK_PARTE_LBL,DS_PARTE[x.k]||'')+'<div style="height:8px"></div>':'')+'<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><label class="sr-only" for="dsValIn">'+lab+'</label><input id="dsValIn" class="am-search" style="margin:0" '+(m==='min'?'data-tiempo inputmode="numeric" maxlength="10" autocomplete="off"':'inputmode="decimal"')+' placeholder="'+(m==='min'?'03:42':lab)+'"><button type="button" class="btn btn-primary" style="min-height:44px;padding:8px 16px" id="dsLogBtn" data-dsid="'+x.id+'">Anotar</button></div><p class="form-error" id="dsLogErr" style="min-height:0;margin-top:6px"></p>')+
+     '<p class="rw-label">Anotar avance</p>'+(x.sp==='gym'&&!x.rapido?'<p class="rw-label" style="margin-top:4px">¿De qué parte del cuerpo es?</p>'+radios('dsParte',RK_PARTE_LBL,DS_PARTE[x.k]||'')+'<div style="height:8px"></div>':'')+'<div style="display:grid;grid-template-columns:1fr auto;gap:8px"><label class="sr-only" for="dsValIn">'+lab+'</label><input id="dsValIn" class="am-search" style="margin:0" '+(m==='min'?'data-tiempo inputmode="numeric" maxlength="10" autocomplete="off"':'inputmode="decimal"')+' placeholder="'+(m==='min'?'03:42':lab)+'"><button type="button" class="btn btn-primary" style="min-height:44px;padding:8px 16px" id="dsLogBtn" data-dsid="'+x.id+'">Anotar</button></div><p class="form-error" id="dsLogErr" style="min-height:0;margin-top:6px"></p>')+
    '<button type="button" class="btn btn-ghost btn-block" style="margin-top:16px" id="dsAnimar" data-dsid="'+x.id+'">💬 Mandar ánimo a '+Am.nombre(f)+'</button>'); dsPlace(x.id); }
 /* ---------- Desafíos: ruta, cuerpo y días entrenados ---------- */
 const amCol=u=>['#A3E635','#38BDF8','#F472B6','#FBBF24','#A78BFA','#34D399'][[...String(u)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%6];
@@ -3196,8 +3276,8 @@ function dsStreak(x){
 }
 function dsVisual(x){ const m=Am.dsModo(x);
   if(m==='dias'||m==='metaDias') return dsStreak(x);
-  if(x.unit==='km'||x.unit==='m'||(m==='min'&&/^run/.test(x.k))) return dsRoute(x);
-  if(x.sp==='gym') return rkDuel(x);
+  if(x.unit==='km'||x.unit==='m'||(m==='min'&&/^q?run/.test(x.k))) return dsRoute(x);
+  if(x.sp==='gym'&&!x.rapido) return rkDuel(x);
   return ''; }
 /* ---------- Rangos por músculo: según los kilos que subes con cada parte del cuerpo ---------- */
 const RK=[['Hierro','#C9CED6','#7D8590','#3E444C'],['Bronce','#F2B58A','#B8693A','#5E2F14'],['Plata','#FFFFFF','#BFC9D4','#6F7C8A'],['Oro','#FFE89A','#E6B422','#8A5A00'],['Rubí','#FF9AA8','#E0243F','#6E0A1A'],['Esmeralda','#9BF2C2','#22B566','#0B5A30'],['Diamante','#E3F6FF','#6EC6FF','#2563B8'],['Campeón','#E2C9FF','#9B5CF6','#4B1D9E'],['Simétrico','#FFE89A','#4F8BFF','#1E3A8A']];
@@ -3405,25 +3485,33 @@ document.addEventListener('click',async e=>{
     let v=Am.dsModo(x)==='min'?leerTiempo(raw):parseFloat(raw);
     if(v===-1){ $('#dsLogErr').textContent='Los segundos van de 00 a 59.'; return; }
     if(!(v>0)){ $('#dsLogErr').textContent=Am.dsModo(x)==='min'?'Escribe tu tiempo, por ejemplo 27:30 o 03:42.15.':'Escribe un número mayor a 0.'; return; }
-    const parte=x.sp==='gym'?amSel('dsParte')[0]:null; if(x.sp==='gym'&&!parte){ $('#dsLogErr').textContent='Elige de qué parte del cuerpo es.'; return; }
+    const parte=x.sp==='gym'&&!x.rapido?amSel('dsParte')[0]:null; if(x.sp==='gym'&&!x.rapido&&!parte){ $('#dsLogErr').textContent='Elige de qué parte del cuerpo es.'; return; }
     const antes=Am.dsFin(x); Am.dsAnotar(id,v,parte); renderAmigos(); openDsVer(id);
     if(!antes&&Am.dsFin(x)) toast(dsLider(x)>0?'¡Ganaste el desafío! 🏆':'Desafío terminado 🏁'); else toast('Avance anotado ✓'); return; }
   if(t.closest('#dsSend')){ const con=amSel('dsCon'), tp=amSel('dsTipo')[0]; if(!con.length){ $('#amPickErr').textContent='Elige al menos un amigo.'; return; }
     if(!tp){ $('#amPickErr').textContent='Elige un deporte y un reto.'; return; }
-    Am.dsCrear(con,tp); closeTec(); renderAmigos(); toast((con.length>1?con.length+' desafíos 1 vs 1 enviados':'Desafío enviado a '+Am.nombre(con[0]))+' 🔥'); return; }
+    const bt=t.closest('#dsSend'); bt.disabled=true; try{ await Am.dsCrear(con,tp); }catch(er){ bt.disabled=false; $('#amPickErr').textContent=String(er); renderAmigos(); return; } closeTec(); renderAmigos(); toast((con.length>1?con.length+' desafíos 1 vs 1 enviados':'Desafío enviado a '+Am.nombre(con[0]))+' 🔥'); return; }
   if(t.closest('#anSend')){ const con=amSel('anCon'), m=AN_MSG[+amSel('anMsg')[0]||0]; if(!con.length){ $('#amPickErr').textContent='Elige al menos un amigo.'; return; }
     con.forEach(u=>Am.animo(u,m)); closeTec(); renderAmigos(); toast('Ánimo enviado a '+con.map(u=>Am.nombre(u)).join(', ')+' 💬'); return; }
   const sg=t.closest('[data-amsug]'); if(sg){ try{ await Am.solicitar(sg.dataset.amsug); toast('Solicitud enviada a '+Am.nombre(sg.dataset.amsug)+' ✓'); renderAmigos(); openAgregar(); }catch(x){ $('#amSheetErr').textContent=String(x); } return; }
   if(t.closest('#amSheetSend')){ const i=$('#amSheetUser'); try{ await Am.solicitar(i.value); toast('Solicitud enviada ✓'); renderAmigos(); openAgregar(); }catch(x){ $('#amSheetErr').textContent=String(x); } return; }
-  const da=t.closest('[data-dsacc]'); if(da){ Am.dsResp(da.dataset.dsacc,true); renderAmigos(); toast('Desafío aceptado 🔥'); return; }
-  const dr=t.closest('[data-dsrej]'); if(dr){ Am.dsResp(dr.dataset.dsrej,false); renderAmigos(); return; }
+  const da=t.closest('[data-dsacc]'); if(da){ await Am.dsResp(da.dataset.dsacc,true); renderAmigos(); toast('Desafío aceptado 🔥'); return; }
+  const dr=t.closest('[data-dsrej]'); if(dr){ await Am.dsResp(dr.dataset.dsrej,false); renderAmigos(); return; }
   if(t.closest('[data-dsnew]')){ openDesafiar(); return; }
+  if(t.closest('[data-dsquick]')){ openDesafiar(null,true); return; }
+  const rp=t.closest('[data-dsrap]'); if(rp){ S.dsRapido=!!rp.dataset.dsrap; $$('[data-dsrap]').forEach(b=>b.setAttribute('aria-pressed',String(b===rp)));
+    const h=$('#nwTecTitle'); if(h) h.textContent=S.dsRapido?'⚡ Desafío rápido':'🔥 Nuevo desafío';
+    const sp=amSel('dsSport')[0], l=$('#dsCatList'); S.dsSalto=0; if(l) l.innerHTML=sp?dsLista(sp):DS_CAT_VACIO;
+    const fr=$('#dsFriends'), bb=$('#dsBuscar'), ge=$('#dsGente'), sl=amSel('dsCon'); if(fr) fr.innerHTML=amLista('dsCon',true,sl,null); if(ge) ge.innerHTML=dsGenteHtml(sl,sp); if(bb) bb.innerHTML=dsBuscarBtn(); return; }
+  const bz=t.closest('[data-dsbuscar]'); if(bz){ dsBuscarRival(bz.dataset.dsbuscar); return; }
+  if(t.closest('[data-dssalir]')){ dsSala(false); dsSalaPintar(); const er=$('#amPickErr'); if(er) er.textContent=''; return; }
+  if(t.closest('[data-dsotro]')){ const sp=amSel('dsSport')[0], l=$('#dsCatList'); if(!sp||!l) return; S.dsSalto=(S.dsSalto||0)+1; l.innerHTML=dsRapList(sp); return; }
   if(t.closest('#amInv,[data-aminv]')){ openInvitar(); return; }
   const iv=t.closest('[data-inv]'); if(iv){ await invitarPor(iv.dataset.inv); return; }
 });
 document.addEventListener('input',e=>{ const f=e.target.closest('[data-amfilter]'); if(!f) return; const q=f.value.trim().toLowerCase(); $$('#nwTecBody [data-amname]').forEach(l=>{ l.hidden=!!q&&l.dataset.amname.indexOf(q)<0; }); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='amSheetUser'){ e.preventDefault(); $('#amSheetSend').click(); } });
-document.addEventListener('change',e=>{ if(e.target.name==='dsSport'){ const l=$('#dsCatList'); if(l) l.innerHTML=dsCatList(e.target.value); const fr=$('#dsFriends'); if(fr){ const sel=amSel('dsCon'); fr.innerHTML=amLista('dsCon',true,sel,null); const er=$('#amPickErr'); if(er) er.textContent=''; } } });
+document.addEventListener('change',e=>{ if(e.target.name==='dsSport'){ S.dsSalto=0; const l=$('#dsCatList'); if(l) l.innerHTML=dsLista(e.target.value); const fr=$('#dsFriends'); if(fr){ const sel=amSel('dsCon'); fr.innerHTML=amLista('dsCon',true,sel,null); const ge=$('#dsGente'); if(ge) ge.innerHTML=dsGenteHtml(sel,e.target.value); const er=$('#amPickErr'); if(er) er.textContent=''; } } });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='dsValIn'){ e.preventDefault(); $('#dsLogBtn').click(); } });
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-amcuerpo]'); if(!b) return; if(Am.d){ Am.d.priv.cuerpo=b.dataset.amcuerpo; Am._save(); } else S.cuerpoPrev=b.dataset.amcuerpo; S.amConf=true; renderAmigos(); toast('Tus amigos verán un cuerpo de '+(b.dataset.amcuerpo==='m'?'mujer':'hombre')+' ✓'); });
 document.addEventListener('change',e=>{ const p=e.target.closest('[data-ampriv]'); if(p){ Am.d.priv[p.dataset.ampriv]=p.checked; Am._save(); S.amConf=true; renderAmigos(); } });
@@ -3450,9 +3538,14 @@ function renderHomeAmigos(){
     '<p class="hm-st">'+txt+'</p>'+
     (pend.length?'<button type="button" class="hm-ds" data-homeam style="border-color:var(--accent)" aria-label="'+Am.nombre(pend[0].de)+' te desafía"><span aria-hidden="true">⚔️</span><span class="t">'+Am.nombre(pend[0].de).split(' ')[0]+'</span><span class="am-st w">Te reta</span></button>':'')+
     (act.length?'<div class="hm-dsh"><span>⚔️ '+act.length+(act.length===1?' desafío':' desafíos')+'</span></div>'+act.slice(0,pend.length?1:2).map(row).join(''):
-      d.amigos.length?'<button type="button" class="hm-ds" data-dsnew><span aria-hidden="true">⚔️</span><span class="t">Desafiar a un amigo</span></button>':'<button type="button" class="hm-ds" data-amadd><span aria-hidden="true">➕</span><span class="t">Agregar amigos</span></button>')+
+      d.amigos.length?'<button type="button" class="hm-ds" data-dsnew><span aria-hidden="true">⚔️</span><span class="t">Desafiar a un amigo</span></button><button type="button" class="hm-ds" data-dsquick><span aria-hidden="true">⚡</span><span class="t">Desafío rápido · 1 hora</span></button>':'<button type="button" class="hm-ds" data-amadd><span aria-hidden="true">➕</span><span class="t">Agregar amigos</span></button>')+
     '<button type="button" class="hm-go" data-homeam>Ver amigos ›</button>';
 }
+/* Los desafíos rápidos se actualizan cada 30 s (minutos que quedan y aviso al terminar) */
+setInterval(async()=>{ if(document.hidden||!Am.d||!Am.d.desafios) return; if(DsR.on()) await DsR.cargar(); const r=Am.d.desafios.filter(x=>x.rapido&&x.estado==='activo'&&x.finTs);
+  if(!r.length&&!DsR.on()) return; let fin=false; r.forEach(x=>{ if(!x.avisado&&Am.dsFin(x)){ x.avisado=true; fin=true; toast((dsLider(x)>0?'🏆 ¡Ganaste el desafío rápido! ':'🏁 Terminó el desafío rápido ')+'«'+x.t+'»'); } });
+  if(fin) Am._save(); if(S.dsBusca&&!dsBuscando()){ dsSala(false); } if(S.amSheet==='ds'&&$('#dsGente')) dsSalaPintar(); renderAmigos(); },30000);
+setInterval(()=>{ if(S.amSheet==='ds'&&dsBuscando()&&$('#dsGente')) dsSalaPintar(); },8000);
 const _renderAmigos=renderAmigos;
 renderAmigos=function(){ _renderAmigos(); renderHomeAmigos(); };
 document.addEventListener('click',e=>{ if(e.target.closest('[data-homeam]')){ go('tu','amigos'); renderAmigos(); } });
