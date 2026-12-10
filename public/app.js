@@ -306,8 +306,11 @@ const PRO_BETA_GRATIS=false;
 const PAGOS_MP=false; /* Pagos apagados por ahora: el botón dice "Pago disponible pronto". Cambiar a true para activarlos. */
 /* En los links de prueba de Netlify (deploy-preview-N--newenb...) la Beta Pro se apaga para poder probar el pago */
 const PRUEBA_PAGO=/--newenb\.netlify\.app$/.test(location.hostname);
-/* Funciones con IA: aparecen como "Próximamente" hasta que se conecte la API. */
-const ESCANER_LISTO=false, IA_LISTA=false;
+/* Funciones con IA: aparecen como "Próximamente" hasta que se conecte la API.
+   Modo prueba: abre la app con ?iaprueba=1 (y ?iaprueba=0 para apagarlo). Solo cambia lo que ve ESTE teléfono;
+   el servidor igual deja usar la IA solo a la cuenta admin mientras en Netlify no exista IA_ABIERTA=true. */
+const IA_PRUEBA=(()=>{ try{ const q=new URLSearchParams(location.search).get('iaprueba'); if(q==='1') localStorage.setItem('newen.iaPrueba','1'); if(q==='0') localStorage.removeItem('newen.iaPrueba'); return localStorage.getItem('newen.iaPrueba')==='1'; }catch(e){ return false; } })();
+const ESCANER_LISTO=IA_PRUEBA, IA_LISTA=IA_PRUEBA;
 function betaPro(){
   const hoy=new Date(); hoy.setHours(0,0,0,0); let fin;
   if(MODO_PREVIEW){ const s=S.betaSim||'7'; if(s==='fin') return {on:false,quedan:0,termino:true,finTxt:''}; fin=new Date(hoy); fin.setDate(fin.getDate()+(+s)); }
