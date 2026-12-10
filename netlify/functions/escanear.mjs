@@ -2,7 +2,7 @@
 // Foto de un plato → lista de alimentos con porción, calorías y macros estimados por la IA.
 import { json, sameOrigin, readJson } from '../lib/push.mjs';
 import { supaReady, userFromReq } from '../lib/supa.mjs';
-import { iaReady, puedeUsarIA, hayCupo, sumarCupo, claude } from '../lib/ia.mjs';
+import { iaReady, puedeUsarIA, hayCupo, sumarCupo, claude, LIMITES } from '../lib/ia.mjs';
 
 const TIPOS = ['image/jpeg', 'image/png', 'image/webp'];
 const num = (v, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n * 10) / 10)) : 0; };
@@ -53,7 +53,7 @@ export default async (req) => {
   const imagen = b && typeof b.imagen === 'string' ? b.imagen : '';
   const tipo = TIPOS.includes(b && b.tipo) ? b.tipo : 'image/jpeg';
   if (!imagen || !/^[A-Za-z0-9+/=]+$/.test(imagen.slice(0, 200))) return json(400, { error: 'imagen' });
-  if (!(await hayCupo(user.id, 'escanear'))) return json(429, { error: 'limite_diario' });
+  if (!(await hayCupo(user.id, 'escanear'))) return json(429, { error: 'limite_diario', usadas: LIMITES.escanear, limite: LIMITES.escanear });
 
   let r;
   try {
@@ -73,7 +73,7 @@ export default async (req) => {
     kcal: num(a.kcal, 3000), proteina: num(a.proteina, 300), carbohidratos: num(a.carbohidratos, 500), grasas: num(a.grasas, 300),
   }));
   if (!alimentos.length) return json(200, { error: 'sin_alimentos', alimentos: [] });
-  await sumarCupo(user.id, 'escanear');
-  return json(200, { plato: txt(r.plato, 80), nota: txt(r.nota, 200), alimentos });
+  const usadas = await sumarCupo(user.id, 'escanear');
+  return json(200, { plato: txt(r.plato, 80), nota: txt(r.nota, 200), alimentos, usadas, limite: LIMITES.escanear });
 };
 export const config = { path: '/api/escanear' };

@@ -29,7 +29,7 @@ const cupoKey = (userId, tipo) => userId + ':' + tipo + ':' + new Date().toLocal
 const usoStore = () => getStore({ name: 'ia-uso', consistency: 'strong' });
 async function usados(key) { return Number(await usoStore().get(key).catch(() => 0)) || 0; }
 export async function hayCupo(userId, tipo) { return (await usados(cupoKey(userId, tipo))) < (LIMITES[tipo] || 0); }
-export async function sumarCupo(userId, tipo) { const k = cupoKey(userId, tipo); await usoStore().set(k, String((await usados(k)) + 1)); }
+export async function sumarCupo(userId, tipo) { const k = cupoKey(userId, tipo), n = (await usados(k)) + 1; await usoStore().set(k, String(n)); return n; }
 
 // Llama a Claude obligándolo a responder con la herramienta indicada (así la respuesta siempre es un JSON con la forma pedida)
 export async function claude({ sistema, contenido, herramienta, maxTokens = 1200 }) {

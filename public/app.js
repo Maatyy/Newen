@@ -1007,7 +1007,9 @@ function renderCal(){
   const stp=$('#scanTabPro'); if(stp){ stp.hidden=scanOn; stp.textContent=ESCANER_LISTO?'Pro':'Pronto'; } $('#nwBar').style.width=pct+'%'; $('#nwBarWrap').setAttribute('aria-valuenow',pct);
   const b=$('#nwCalBody'), cal=$('#nwCal'), menu=$('#menuCard');
   $('#nwKcal').hidden=!scanOn; $('#nwBarWrap').hidden=!scanOn;
-  const tag=cal&&cal.querySelector('.nw-head span'); if(tag){ tag.className=scanOn?'nw-new':'nw-pro'; tag.textContent=scanOn?'Nuevo':ESCANER_LISTO?'Pro':'Próximamente'; }
+  const tag=cal&&cal.querySelector('.nw-head span'), quedan=Math.max(0,FOTOS_DIA-S.scans);
+  if(tag){ tag.className=scanOn?'nw-new nw-fotos'+(quedan?'':' cero'):'nw-pro'; tag.textContent=scanOn?'📸 '+quedan+'/'+FOTOS_DIA:ESCANER_LISTO?'Pro':'Próximamente';
+    if(scanOn){ tag.setAttribute('aria-label','Te quedan '+quedan+' de '+FOTOS_DIA+' fotos hoy'); tag.title='Fotos que te quedan hoy'; } else { tag.removeAttribute('aria-label'); tag.removeAttribute('title'); } }
   if(!scanOn){ b.innerHTML='<p class="nw-free" style="margin-top:8px">Saca una foto a tu plato y Newen calcula las calorías y proteínas por ti.</p>'+
     '<div class="nw-scan" aria-hidden="true"><div class="nw-scan-plate"><span>🍚</span><span>🍗</span><span>🥗</span></div><i class="nw-scan-line"></i>'+
     '<b class="nw-scan-tag t1">Arroz · 205 kcal</b><b class="nw-scan-tag t2">Pollo · 248 kcal</b><b class="nw-scan-tag t3">Ensalada · 45 kcal</b></div>'+
@@ -1015,8 +1017,8 @@ function renderCal(){
     (ESCANER_LISTO?'<button type="button" class="btn btn-pro btn-block" style="margin-top:12px" id="nwGoPro">Desbloquear con Newen Pro</button>':'<p class="nw-note" style="margin-top:12px"><b>Próximamente</b> en Newen Pro. Lo estamos terminando de afinar.</p>')+
     '<p class="nw-note">Mientras tanto, en Menú y consejos tienes tu menú de hoy y cómo armar tu plato con tu mano.</p>';
     const gp=$('#nwGoPro'); if(gp) gp.onclick=()=>openPro(); return; }
-  if(S.cal==='camera'){ b.innerHTML='<label class="nw-cam" for="nwPhoto" tabindex="0">'+(S.img?'<img src="'+S.img+'" alt="">':'')+'<span class="nw-over"><i aria-hidden="true">📷</i>'+(S.img?'Foto lista':'Toca para subir la foto de tu plato')+'</span></label><button type="button" class="btn btn-primary btn-block" style="margin-top:12px" id="nwSnap">✨ Analizar con IA</button><p class="nw-note">Te quedan '+Math.max(0,FOTOS_DIA-S.scans)+' de '+FOTOS_DIA+' fotos hoy</p>';
-    $('#nwSnap').onclick=analizar; return; }
+  if(S.cal==='camera'){ b.innerHTML='<label class="nw-cam" for="nwPhoto" tabindex="0">'+(S.img?'<img src="'+S.img+'" alt="">':'')+'<span class="nw-over"><i aria-hidden="true">📷</i>'+(S.img?'Foto lista':'Toca para subir la foto de tu plato')+'</span></label>'+(quedan?'<button type="button" class="btn btn-primary btn-block" style="margin-top:12px" id="nwSnap">✨ Analizar con IA</button>':'<button type="button" class="btn btn-primary btn-block" style="margin-top:12px" disabled>Sin fotos por hoy</button>')+'<p class="nw-note">'+(quedan?'Te quedan <b>'+quedan+' de '+FOTOS_DIA+'</b> fotos hoy':'Usaste tus '+FOTOS_DIA+' fotos de hoy. Mañana se renuevan.')+'</p>';
+    if(quedan) $('#nwSnap').onclick=analizar; return; }
   if(S.cal==='analyzing'){ b.innerHTML='<div class="nw-cam" style="cursor:default;border-style:solid">'+(S.img?'<img src="'+S.img+'" alt="" style="opacity:.3">':'')+'<span class="nw-over"><span class="nw-spin"></span>Analizando tu plato…</span></div>'; return; }
   if(S.cal==='saved'){ b.innerHTML='<div class="nw-total" style="margin-top:16px"><div><span>✅ Guardado en '+(S.lastMeal||'tus comidas')+'</span><span style="color:var(--accent-ink)">+5 XP</span></div></div><button type="button" class="btn btn-ghost btn-block" style="margin-top:12px" id="nwAgain">Registrar otra comida</button>';
     $('#nwAgain').onclick=()=>{S.cal='camera';renderCal();}; return; }
@@ -2145,8 +2147,8 @@ async function analizar(){
   let res=null;
   try{ const img=await comprimir(S.img), ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),30000);
     const r=await fetch(ESCANER_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify({imagen:img.split(',')[1],tipo:'image/jpeg'}),signal:ctl.signal});
-    clearTimeout(to); const j=await r.json().catch(()=>null); if(r.ok&&j&&Array.isArray(j.alimentos)&&j.alimentos.length) res=j; else S.scanErr=(j&&j.error)||('HTTP '+r.status); }catch(e){ S.scanErr=e&&e.name==='AbortError'?'sin respuesta':'sin conexión'; }
-  if(res){ S.scans++; stSave(); S.scan={src:'ia',plato:res.plato||'',nota:res.nota||'',items:res.alimentos.map(a=>[a.nombre,a.porcion||'1 porción',+a.kcal||0,+a.proteina||0,+a.carbohidratos||0,+a.grasas||0])}; }
+    clearTimeout(to); const j=await r.json().catch(()=>null); if(j&&Number.isInteger(j.usadas)) S.scans=Math.min(FOTOS_DIA,Math.max(0,j.usadas)); if(r.ok&&j&&Array.isArray(j.alimentos)&&j.alimentos.length) res=j; else { S.scanErr=(j&&j.error)||('HTTP '+r.status); if(r.status===429){ S.scans=FOTOS_DIA; stSave(); } } }catch(e){ S.scanErr=e&&e.name==='AbortError'?'sin respuesta':'sin conexión'; }
+  if(res){ if(!Number.isInteger(res.usadas)) S.scans++; stSave(); S.scan={src:'ia',plato:res.plato||'',nota:res.nota||'',items:res.alimentos.map(a=>[a.nombre,a.porcion||'1 porción',+a.kcal||0,+a.proteina||0,+a.carbohidratos||0,+a.grasas||0])}; }
   else S.scan={src:'ejemplo',plato:'Arroz con pollo y ensalada',nota:'',items:[['Arroz blanco','1 taza',205,4,45,.4],['Pechuga de pollo','150 g',248,46,0,5],['Ensalada chilena','1 porción',45,2,7,1]]};
   S.por=S.scan.items.map(()=>1); S.cal='result'; renderCal();
 }
