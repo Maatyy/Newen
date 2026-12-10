@@ -2141,11 +2141,11 @@ function comprimir(dataUrl){ return new Promise(res=>{ const im=new Image(); im.
 async function analizar(){
   if(!S.img){ toast('Primero sube o toma la foto de tu plato'); return; }
   if(S.scans>=FOTOS_DIA){ toast('Llegaste a las '+FOTOS_DIA+' fotos de hoy. Mañana se renuevan.'); return; }
-  S.cal='analyzing'; S.por=null; S.edit=false; renderCal();
+  S.cal='analyzing'; S.por=null; S.edit=false; S.scanErr=''; renderCal();
   let res=null;
   try{ const img=await comprimir(S.img), ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),30000);
     const r=await fetch(ESCANER_URL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify({imagen:img.split(',')[1],tipo:'image/jpeg'}),signal:ctl.signal});
-    clearTimeout(to); if(r.ok){ const j=await r.json(); if(j&&Array.isArray(j.alimentos)&&j.alimentos.length) res=j; else if(j&&j.error) S.scanErr=j.error; } }catch(e){}
+    clearTimeout(to); const j=await r.json().catch(()=>null); if(r.ok&&j&&Array.isArray(j.alimentos)&&j.alimentos.length) res=j; else S.scanErr=(j&&j.error)||('HTTP '+r.status); }catch(e){ S.scanErr=e&&e.name==='AbortError'?'sin respuesta':'sin conexión'; }
   if(res){ S.scans++; stSave(); S.scan={src:'ia',plato:res.plato||'',nota:res.nota||'',items:res.alimentos.map(a=>[a.nombre,a.porcion||'1 porción',+a.kcal||0,+a.proteina||0,+a.carbohidratos||0,+a.grasas||0])}; }
   else S.scan={src:'ejemplo',plato:'Arroz con pollo y ensalada',nota:'',items:[['Arroz blanco','1 taza',205,4,45,.4],['Pechuga de pollo','150 g',248,46,0,5],['Ensalada chilena','1 porción',45,2,7,1]]};
   S.por=S.scan.items.map(()=>1); S.cal='result'; renderCal();
@@ -2155,7 +2155,7 @@ function renderScanResult(b){
   let k=0,Pr=0,C=0,G=0; const sc=S.scan;
   const rows=sc.items.map((f,i)=>{ const x=S.por[i], kc=Math.round(f[2]*x); k+=kc; Pr+=f[3]*x; C+=f[4]*x; G+=f[5]*x;
     return '<div class="nw-food"><div class="t"><b>'+f[0]+'</b><small>'+f[1]+(x!==1?' × '+fmt(x):'')+'</small></div>'+(S.edit?'<button type="button" class="nw-step" data-nwp="'+i+'" data-d="-0.5" aria-label="Menos '+f[0]+'">−</button><button type="button" class="nw-step" data-nwp="'+i+'" data-d="0.5" aria-label="Más '+f[0]+'">+</button>':'')+'<span class="k">'+clp(kc)+' kcal</span></div>'; }).join('');
-  b.innerHTML=(sc.src==='ia'?'<p class="nw-ia">✨ '+(sc.plato?sc.plato+' · ':'')+'la IA encontró '+sc.items.length+' alimento'+(sc.items.length>1?'s':'')+'</p>':'<p class="nw-fb warn" style="margin-top:14px">No pudimos conectar con la IA'+(S.scanErr?' ('+S.scanErr+')':'')+'. Te mostramos un <b>ejemplo</b> de cómo se verá.</p>')+rows+
+  b.innerHTML=(sc.src==='ia'?'<p class="nw-ia">✨ '+(sc.plato?sc.plato+' · ':'')+'la IA encontró '+sc.items.length+' alimento'+(sc.items.length>1?'s':'')+'</p>':'<p class="nw-fb warn" style="margin-top:14px">No pudimos conectar con la IA'+(S.scanErr?' ('+esc(S.scanErr)+')':'')+'. Te mostramos un <b>ejemplo</b> de cómo se verá.</p>')+rows+
     '<div class="nw-total"><div><span>Total</span><span>'+clp(k)+' kcal</span></div><small>Proteínas '+Math.round(Pr)+' g · Carbohidratos '+Math.round(C)+' g · Grasas '+Math.round(G)+' g</small></div>'+
     '<p class="nw-note" style="text-align:left">'+(sc.nota?sc.nota+' ':'')+'Las porciones son una estimación: revísalas antes de guardar.</p><div class="nw-row"><button type="button" class="btn btn-ghost" id="nwEdit">'+(S.edit?'Listo':'✏️ Corregir')+'</button>'+(sc.src==='ia'||MODO_PREVIEW?'<button type="button" class="btn btn-primary" id="nwSave">Guardar</button>':'<button type="button" class="btn btn-primary" id="nwRetry">Intentar de nuevo</button>')+'</div>'+
     (sc.src==='ia'||MODO_PREVIEW?'<button type="button" class="btn btn-ghost btn-block" style="margin-top:10px" id="nwSaveMenu">⭐ Guardar como menú</button>':'');
@@ -2863,12 +2863,12 @@ async function correrAdj(){
   if((S.adjN||0)>=AJUSTES_DIA){ toast('Ya usaste los '+AJUSTES_DIA+' ajustes de hoy'); return; }
   const d=curDays()[S.day], base=(P[S.sport].modes?P[S.sport].modes[S.mode]:P[S.sport].days)[S.day], txt=($('#adjTxt').value||'').trim(), out=$('#adjOut');
   out.innerHTML='<div class="nw-cam" style="height:110px;cursor:default;border-style:solid"><span class="nw-over"><span class="nw-spin"></span>Ajustando tu rutina…</span></div>';
-  let res=ajustarLocal(adapt(S.sport,[base])[0].ex,S.adjOpt), fuente='reglas';
+  let res=ajustarLocal(adapt(S.sport,[base])[0].ex,S.adjOpt), fuente='reglas', iaErr='';
   if(txt){ try{ const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),25000);
       const r=await fetch(RUTINA_IA_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify({dia:d.t,ejercicios:res.ex,texto:txt,opciones:S.adjOpt,catalogo:Object.values(CATALOGO).map(x=>x[0])})});
-      clearTimeout(to); if(r.ok){ const j=await r.json(); if(validarIA(j.ejercicios)){ res={ex:j.ejercicios.map(x=>[x[0],x[1],CATALOGO[x[0]][2],x[3]||CATALOGO[x[0]][3]]),cambios:(j.cambios||[]).slice(0,6).map(String)}; fuente='ia'; } } }catch(e){} }
+      clearTimeout(to); const j=await r.json().catch(()=>null); if(r.ok&&j&&validarIA(j.ejercicios)){ res={ex:j.ejercicios.map(x=>[x[0],x[1],CATALOGO[x[0]][2],x[3]||CATALOGO[x[0]][3]]),cambios:(j.cambios||[]).slice(0,6).map(String)}; fuente='ia'; } else iaErr=(j&&j.error)||('HTTP '+r.status); }catch(e){ iaErr=e&&e.name==='AbortError'?'sin respuesta':'sin conexión'; } }
   S.adjN=(S.adjN||0)+1; S.adjRes=res;
-  out.innerHTML=(txt&&fuente!=='ia'?'<p class="nw-fb warn">No pudimos conectar con la IA: ajustamos con tus opciones de arriba.</p>':'')+
+  out.innerHTML=(txt&&fuente!=='ia'?'<p class="nw-fb warn">No pudimos conectar con la IA'+(iaErr?' ('+esc(iaErr)+')':'')+': ajustamos con tus opciones de arriba.</p>':'')+
     '<p class="sh-lbl">'+(res.cambios.length?'Qué cambió':'Tu rutina ya calza con lo que elegiste')+'</p>'+(res.cambios.length?'<ul class="trend-list">'+res.cambios.map(c=>'<li>'+c+'</li>').join('')+'</ul>':'')+
     '<div style="margin-top:8px">'+res.ex.map(x=>'<div class="nw-food"><div class="t"><b>'+x[0]+'</b><small>'+x[2]+'</small></div><span class="k">'+x[1]+'</span></div>').join('')+'</div>'+
     '<button type="button" class="btn btn-primary btn-block" style="margin-top:12px" id="adjUse">Usar esta versión hoy</button>';
