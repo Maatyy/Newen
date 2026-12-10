@@ -300,12 +300,14 @@ const MODO_PREVIEW=false;
    EL DÍA DEL LANZAMIENTO escribe aquí la fecha en formato 'AAAA-MM-DD'. Termina a las 23:59 del día 7.
    Al terminar, lo Pro se bloquea y se muestra el plan Pro con su precio. */
 const BETA_PRO_INICIO='2026-12-01'; const BETA_PRO_DIAS=31; /* Beta Pro: todo diciembre 2026 */
-/* Sin medio de pago todavía: después de la Beta Pro el botón dice "Pago disponible pronto". */
 const PRO_BETA_GRATIS=false;
-/* Pagos con Mercado Pago (suscripción mensual o anual). Se activan solos cuando la app usa Supabase. */
-const PAGOS_MP=false; /* Pagos apagados por ahora: el botón dice "Pago disponible pronto". Cambiar a true para activarlos. */
 /* En los links de prueba de Netlify (deploy-preview-N--newenb...) la Beta Pro se apaga para poder probar el pago */
 const PRUEBA_PAGO=/--newenb\.netlify\.app$/.test(location.hostname);
+/* Pagos con Mercado Pago (suscripción mensual o anual).
+   PAGOS_SITIO=false: en newenb.netlify.app el botón dice "Pago disponible pronto"; en los links de prueba sí se puede pagar.
+   Cambiar a true cuando en Netlify estén el Access Token y el webhook de PRODUCCIÓN. */
+const PAGOS_SITIO=false;
+const PAGOS_MP=PAGOS_SITIO||PRUEBA_PAGO;
 /* Funciones con IA: aparecen como "Próximamente" hasta que se conecte la API. */
 const ESCANER_LISTO=false, IA_LISTA=false;
 function betaPro(){
@@ -1063,7 +1065,7 @@ function renderPro(){
   renderBeta(); const BP=betaPro(), enBeta=BP.on&&!(Auth.user&&(Auth.plan==='pro'));
   if(S.pro&&enBeta){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⏳ <b>Beta Pro</b> · <span class="nw-bq">'+quedanTxt(BP)+'</span></span><button type="button" class="nw-link" data-betaver>Ver qué incluye</button></div>'; return; }
   const pagado=!!(Auth.user&&Auth.plan==='pro'), hastaTxt=Auth.proHasta?new Date(Auth.proHasta).toLocaleDateString('es-CL',{day:'numeric',month:'long'}):'';
-  if(S.pro&&pagado){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⭐ <b>Newen Pro</b> '+(hastaTxt?'hasta el '+hastaTxt:'activo')+'</span><button type="button" class="nw-link" data-nwprover aria-expanded="'+!!S.proVer+'">'+(S.proVer?'Ocultar':'Gestionar')+'</button></div>'+(S.proVer?(hastaTxt?'<p class="nw-note" style="text-align:left">Cancelaste tu suscripción: no se te cobrará de nuevo y mantienes Pro hasta el '+hastaTxt+'.</p>':'<p class="nw-note" style="text-align:left">Tu suscripción se renueva sola en Mercado Pago.</p><button type="button" class="reset" id="nwCancelPro">Cancelar suscripción</button>'):'');
+  if(S.pro&&pagado){ c.classList.add('nw-procard-min'); c.innerHTML='<div class="nw-promini"><span>⭐ <b>Newen Pro</b> '+(hastaTxt?'hasta el '+hastaTxt:'activo')+'</span><button type="button" class="nw-link" data-nwprover aria-expanded="'+!!S.proVer+'">'+(S.proVer?'Ocultar':'Gestionar')+'</button></div>'+(S.proVer?(hastaTxt?'<p class="nw-note" style="text-align:left">'+(Auth.mpId?'Cancelaste tu suscripción: no se te cobrará de nuevo y mantienes':'Tienes')+' Pro hasta el '+hastaTxt+'.</p>':Auth.mpId?'<p class="nw-note" style="text-align:left">Tu suscripción se renueva sola en Mercado Pago.</p><button type="button" class="reset" id="nwCancelPro">Cancelar suscripción</button>':'<p class="nw-note" style="text-align:left">🎁 Te regalaron Newen Pro: no tiene cobros.</p>'):'');
     const cb=$('#nwCancelPro'); if(cb) cb.onclick=async()=>{ if(cb.dataset.ok!=='1'){ cb.dataset.ok='1'; cb.textContent='Toca de nuevo para confirmar la cancelación'; return; }
       cb.disabled=true; cb.textContent='Cancelando…';
       try{ const r=await fetch('/api/cancelar-pro',{method:'POST',headers:{Authorization:'Bearer '+await Auth.token()}}); if(!r.ok) throw 0; await Auth.leerPlan(); setPro(esPro()); toast('Suscripción cancelada. No se te cobrará de nuevo.'); }
@@ -2200,7 +2202,7 @@ const Auth={
     await this.leerPlan(); setTimeout(()=>{ try{ Adm.revisar(); EnLinea.retrack(); revisarAmigoLink(); DsR.init(); RkG.vivo(); dsLatido(); Push.luego(); }catch(e){} },0); },
   async leerPlan(){ if(!SB||!this.user) return;
     try{ const {data}=await SB.from('perfiles').select('*').eq('user_id',this.user.id).maybeSingle();
-      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.xpExtra=(data&&+data.xp_extra)||0; this.xpExtraMes=(data&&data.xp_extra_mes_mes===hoyISO().slice(0,7)&&+data.xp_extra_mes)||0;
+      this.plan=(data&&data.plan)||'gratis'; this.proHasta=(data&&data.pro_hasta)||null; this.mpId=(data&&data.mp_id)||null; this.xpExtra=(data&&+data.xp_extra)||0; this.xpExtraMes=(data&&data.xp_extra_mes_mes===hoyISO().slice(0,7)&&+data.xp_extra_mes)||0;
       if(data&&data.baneado){ await this.signOut(); try{ abrirAuth('🚫 Esta cuenta fue suspendida. Si crees que es un error, escríbenos.'); }catch(_){} return; }
       if(this.plan==='pro'&&this.proHasta&&new Date(this.proHasta)<new Date()) this.plan='gratis'; }catch(e){ this.plan='gratis'; } },
   _accs(){ try{ return JSON.parse(localStorage.getItem(LOCAL_ACC))||{}; }catch(e){ return {}; } },
@@ -2629,7 +2631,7 @@ function renderOpNudge(){ const el=$('#opNudge'); if(!el) return; const o=opEsta
 /* ---------- Bienvenida Pro: la primera vez que la cuenta pasa a Pro (Beta Pro, pago o regalo del admin), al abrir la app
    le decimos «¡Ahora eres PRO!» y le dejamos una lista de lo que conviene actualizar. Se muestra una vez por cada tipo de Pro ---------- */
 const PRO_VISTO='newen.v3.proVisto';
-function tipoPro(){ if(Auth.user&&Auth.plan==='pro') return Auth.proHasta?'pago':'regalo'; return betaPro().on?'beta':'pro'; }
+function tipoPro(){ if(Auth.user&&Auth.plan==='pro') return Auth.mpId?'pago':'regalo'; return betaPro().on?'beta':'pro'; }
 function revisarBienvenidaPro(){ let v=null; try{ v=localStorage.getItem(PRO_VISTO); }catch(e){}
   if(!S.pro){ if(v){ try{ localStorage.removeItem(PRO_VISTO); }catch(e){} } return; }
   const t=tipoPro(); if(v===t||!S.user) return;
