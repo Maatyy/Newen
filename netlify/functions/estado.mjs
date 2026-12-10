@@ -20,6 +20,8 @@ export default async () => {
   supabase_url_ok: /^https:\/\/[a-z0-9]+\.supabase\.co\/?(rest\/v1\/?)?$/.test((process.env.SUPABASE_URL || '').trim()),
   mp_access_token: !!process.env.MP_ACCESS_TOKEN,
   mp_webhook_secret: !!process.env.MP_WEBHOOK_SECRET,
+  anthropic_api_key: !!process.env.ANTHROPIC_API_KEY,
+  ia_abierta_a_pro: process.env.IA_ABIERTA === 'true',
   pro_beta_gratis: process.env.PRO_BETA_GRATIS === 'true',
   contexto: process.env.CONTEXT || null,
   });

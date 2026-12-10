@@ -36,6 +36,16 @@ No se usa base de datos externa: las suscripciones se guardan en **Netlify Blobs
 - Comidas: menú del día por etapa (déficit, mantener, volumen, recomposición) con porciones medidas con la mano, horarios, reemplazos equivalentes y lista de compras semanal.
 - Consejos básicos, consejos pro (déficit, volumen, electrolitos, sueño, suplementos, mitos) y una sección de dolor, molestias y técnica.
 
+## IA (escáner de comida y ajuste de rutina)
+
+Las funciones `/api/escanear` y `/api/rutina-ia` usan la Claude API (modelo `claude-haiku-5-5`).
+
+- En Netlify → *Environment variables*: `ANTHROPIC_API_KEY` = la key del workspace "Pruebas" de la Claude Console.
+- Mientras **no** exista `IA_ABIERTA=true`, solo la cuenta admin puede usar la IA (modo prueba). Con `IA_ABIERTA=true` la usan también las cuentas Pro.
+- En la app, la IA aparece como "Próximamente" salvo en un teléfono donde se abrió `?iaprueba=1` (se apaga con `?iaprueba=0`).
+- Límites por cuenta y por día (hora de Chile): 10 fotos y 3 ajustes. Solo se descuentan si la IA respondió bien.
+- `/api/estado` muestra si la key está cargada (sí/no, nunca el valor).
+
 ## Ahorrar créditos de Netlify
 
 Cada publicación en producción cuesta 15 créditos (plan gratis: 300 al mes, compartidos entre todos tus sitios). Junta varios cambios y súbelos en un solo commit. Si los créditos llegan a 0, los sitios se pausan hasta el siguiente ciclo.
