@@ -1106,7 +1106,7 @@ function abrirPago(){
     try{ const r=await fetch('/api/suscribir',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await Auth.token()},body:JSON.stringify({plan:a?'a':'m',email})});
       const d=await r.json().catch(()=>({}));
       if(r.ok&&d.url&&/^https:\/\/([a-z0-9-]+\.)*mercadopago\.(cl|com)(\/|$)/i.test(d.url)){ try{ localStorage.setItem('newen.v3.pagoPend',String(Date.now())); }catch(_){} location.href=d.url; return; }
-      err.textContent=r.status===503?'Los pagos todavía no están disponibles. Intenta más tarde.':'No pudimos abrir Mercado Pago. Revisa el correo e intenta de nuevo.';
+      err.textContent=r.status===503?'Los pagos todavía no están disponibles. Intenta más tarde.':'No pudimos abrir Mercado Pago. Revisa el correo e intenta de nuevo.'+(PRUEBA_PAGO?' ('+r.status+(d.detalle?': '+String(d.detalle).slice(0,160):d.error?': '+d.error:'')+')':'');
     }catch(e){ err.textContent='Sin conexión. Intenta de nuevo.'; }
     b.disabled=false; b.textContent='Ir a pagar a Mercado Pago'; };
 }
