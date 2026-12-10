@@ -55,7 +55,10 @@ export default async (req) => {
     if (!id || !UUID.test(id)) return json(400, { error: 'id' });
     if (accion === 'amigos') return json(200, await rpc('admin_amigos', { uid: id }));
     if (accion === 'pro') {
-      await guardarPerfil(id, b.on ? { plan: 'pro', pro_hasta: null } : { plan: 'gratis', pro_hasta: null });
+      // Si paga con Mercado Pago no se toca desde aquí (seguiría cobrándose): la suscripción se cancela desde su app
+      const p = await perfil(id);
+      if (p && p.plan === 'pro' && p.mp_id && !p.pro_hasta) return json(409, { error: 'suscrito', detalle: 'paga Pro con Mercado Pago; la suscripción se cancela desde su app' });
+      await guardarPerfil(id, b.on ? { plan: 'pro', pro_hasta: null, mp_id: null } : { plan: 'gratis', pro_hasta: null });
       return json(200, { ok: true });
     }
     if (accion === 'xp') {
