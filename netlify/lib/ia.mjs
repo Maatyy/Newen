@@ -5,8 +5,10 @@
 import { getStore } from '@netlify/blobs';
 import { admin } from './supa.mjs';
 
-export const MODELO = 'claude-haiku-5-5'; // el más barato; lee fotos
-export const LIMITES = { escanear: 10, rutina: 3 }; // por día, igual que en la app (FOTOS_DIA y AJUSTES_DIA)
+export const MODELO = 'claude-haiku-5-5'; // el más barato: ajuste de rutina
+export const MODELO_PRO = 'claude-sonnet-5-5'; // más preciso: fotos de comida y plan semanal (solo Pro)
+export const LIMITES = { escanear: 10, rutina: 3, plan: 2 }; // igual que en la app (FOTOS_DIA, AJUSTES_DIA y FD_PLAN_SEM)
+const SEMANALES = ['plan']; // estos se cuentan por semana (lunes a domingo); el resto, por día
 const ADMINS = ['mm.vira37@gmail.com'];
 
 export const iaReady = () => !!process.env.ANTHROPIC_API_KEY;
@@ -25,14 +27,16 @@ export async function puedeUsarIA(user) {
 }
 
 // Cupo diario por cuenta (hora de Chile). Se revisa antes de llamar a la IA y se descuenta solo si respondió bien.
-const cupoKey = (userId, tipo) => userId + ':' + tipo + ':' + new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+const hoyChile = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Santiago' });
+const lunesDe = (iso) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
+const cupoKey = (userId, tipo) => userId + ':' + tipo + ':' + (SEMANALES.includes(tipo) ? 'sem' + lunesDe(hoyChile()) : hoyChile());
 const usoStore = () => getStore({ name: 'ia-uso', consistency: 'strong' });
 async function usados(key) { return Number(await usoStore().get(key).catch(() => 0)) || 0; }
 export async function hayCupo(userId, tipo) { return (await usados(cupoKey(userId, tipo))) < (LIMITES[tipo] || 0); }
 export async function sumarCupo(userId, tipo) { const k = cupoKey(userId, tipo), n = (await usados(k)) + 1; await usoStore().set(k, String(n)); return n; }
 
 // Llama a Claude obligándolo a responder con la herramienta indicada (así la respuesta siempre es un JSON con la forma pedida)
-export async function claude({ sistema, contenido, herramienta, maxTokens = 1200 }) {
+export async function claude({ sistema, contenido, herramienta, maxTokens = 1200, modelo = MODELO }) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: {
@@ -41,7 +45,7 @@ export async function claude({ sistema, contenido, herramienta, maxTokens = 1200
       'content-type': 'application/json',
     },
     body: JSON.stringify({
-      model: MODELO,
+      model: modelo,
       max_tokens: maxTokens,
       system: sistema,
       tools: [herramienta],

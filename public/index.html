@@ -1665,6 +1665,112 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
 #chEx2 button small{font-size:.7rem}
 .nw-sel select option{color:#14171A}
 
+/* ---------- Comidas 3.2: diario, agua, plan semanal y estadísticas ---------- */
+.fd-card{margin-top:16px;background:var(--surface);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:18px;border:1px solid color-mix(in srgb,var(--gold) 35%,transparent)}
+.fd-card h3{font-size:1.08rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fd-k{font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);font-weight:700;margin:14px 0 6px}
+.fd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fd-ring{display:flex;gap:16px;align-items:center;margin-top:12px}
+.fd-ring svg{flex:none}
+.fd-ring .bar{stroke:url(#fdGrad);stroke-linecap:round;transition:stroke-dasharray .5s cubic-bezier(.3,.7,.3,1)}
+.fd-big{font-family:"Oswald","Arial Narrow",sans-serif;font-size:1.9rem;line-height:1;text-transform:uppercase}
+.fd-big small{font-size:.9rem;color:var(--ink-soft);font-family:"Outfit",sans-serif;text-transform:none}
+.fd-falta{margin-top:6px;color:var(--accent-ink,var(--accent));font-weight:600}
+.fd-mac{margin-top:4px}
+.fd-mac-r{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}
+.fd-mac-r small{color:var(--ink-soft)}
+.fd-mac-r b{font-weight:700}
+.fd-tk{height:10px;border-radius:10px;background:var(--petal);overflow:hidden;margin:5px 0 11px}
+.fd-tk i{display:block;height:100%;border-radius:10px;transition:width .5s}
+.fd-pill{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--ink-soft);border:1px solid var(--line,var(--petal))}
+.fd-pill.ok{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fd-pill.dep{background:color-mix(in srgb,#60A5FA 18%,transparent);color:#93C5FD;border-color:color-mix(in srgb,#60A5FA 40%,transparent)}
+.fd-pill.pro{background:var(--gold-grad);color:#14171A;border:0}
+.fd-sc{display:inline-flex;align-items:center;justify-content:center;min-width:42px;font-weight:800;font-size:.8rem;padding:3px 8px;border-radius:999px}
+.fd-sc.a{background:var(--accent);color:var(--on-accent)}.fd-sc.b{background:#FACC15;color:#3A2C00}.fd-sc.c{background:#FB923C;color:#3A1600}
+.fd-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fd-acts .btn{min-height:48px;padding:12px 14px;justify-content:center}
+.fd-toggle{background:none;border:1px solid var(--line,var(--petal));color:var(--ink-soft);border-radius:999px;padding:6px 12px;font:500 .8rem "Outfit",sans-serif;cursor:pointer}
+.fd-meal{padding:12px 0;border-top:1px solid var(--line,var(--petal))}
+.fd-meal:first-of-type{border-top:0}
+.fd-meal-h{display:flex;align-items:center;gap:10px}
+.fd-meal-h .t{flex:1;min-width:0}
+.fd-meal-h .t b{display:block}
+.fd-meal-h .t small{color:var(--ink-soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-meal-h .k{font-family:"Oswald",sans-serif;font-size:1.1rem;white-space:nowrap}
+.fd-ic{font-size:1.4rem;width:34px;text-align:center;flex:none}
+.fd-frases{margin:6px 0 0 44px;font-size:.84rem;color:var(--ink-soft)}
+.fd-mini{display:flex;gap:6px;margin:8px 0 0 44px;flex-wrap:wrap}
+.fd-mini button{background:var(--surface-2);border:1px solid var(--line,var(--petal));color:var(--ink);border-radius:999px;padding:6px 12px;font:500 .8rem "Outfit",sans-serif;cursor:pointer;min-height:34px}
+.fd-vasos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fd-vaso{width:34px;height:42px;border-radius:6px 6px 10px 10px;border:2px solid color-mix(in srgb,#60A5FA 60%,transparent);background:transparent;position:relative;overflow:hidden;cursor:pointer;padding:0}
+.fd-vaso.on{background:linear-gradient(to top,#60A5FA 0 78%,transparent 78%)}
+.fd-agua-b{display:flex;gap:8px;margin-top:12px}
+.fd-agua-b button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid #60A5FA;background:transparent;color:#BFDBFE;font:600 .9rem "Outfit",sans-serif;cursor:pointer}
+.fd-tip{margin-top:10px;padding:12px;border-radius:var(--radius-md);font-size:.9rem;line-height:1.45}
+.fd-tip.az{background:color-mix(in srgb,#60A5FA 12%,transparent);border:1px solid color-mix(in srgb,#60A5FA 35%,transparent)}
+.fd-tip.li{background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.fd-tip.am{background:color-mix(in srgb,#FACC15 10%,transparent);border:1px solid color-mix(in srgb,#FACC15 35%,transparent)}
+.fd-lock{position:relative}
+.fd-lock .fd-blur{filter:blur(3px);opacity:.55;pointer-events:none;user-select:none}
+.rut-dia{margin-top:14px;padding:14px;border-radius:var(--radius-md);background:var(--surface-2);border:1px solid var(--line,var(--petal))}
+.rut-dh{display:flex;align-items:center;gap:8px}.rut-dh b{white-space:nowrap;font-family:"Oswald",sans-serif;text-transform:uppercase}
+.rut-ex{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line,var(--petal))}
+.rut-er{display:flex;gap:6px;align-items:center}
+.rut-g{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:6px;margin-top:6px}
+.rut-g small{display:block;font-size:.7rem;color:var(--ink-soft);margin-bottom:2px}
+.rut-g input,.rut-g select{width:100%;font:500 15px "Outfit",sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line,var(--petal));border-radius:10px;padding:9px 8px;min-height:42px}
+.rut-hint{margin-top:8px;font-size:.84rem;color:var(--ink-soft)}
+#rutEditBtn{margin-top:10px}
+.fd-nt{margin-top:8px;font-size:.84rem;color:var(--ink-soft);line-height:1.4}
+.fd-aviso{margin:18px 4px 8px;font-size:.78rem;color:var(--ink-soft);line-height:1.45}
+.fd-slots .pill span{padding:8px 13px;min-height:38px;font-size:.88rem}
+.fd-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.fd-chips::-webkit-scrollbar{display:none}
+.fd-chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line,var(--petal));color:var(--ink);font:500 .85rem "Outfit",sans-serif;cursor:pointer;white-space:nowrap}
+.fd-res{max-height:290px;overflow-y:auto;margin-top:8px;border-radius:var(--radius-md);background:var(--surface-2)}
+.fd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line,var(--petal))}
+.fd-row:last-child{border-bottom:0}
+.fd-row .t{flex:1;min-width:0}.fd-row .t b{display:block;font-size:.95rem}.fd-row .t small{color:var(--ink-soft)}
+.fd-add{width:38px;height:38px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:1.3rem;font-weight:700;cursor:pointer;flex:none}
+.fd-step{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line,var(--petal));background:var(--surface);color:var(--ink);font-size:1.1rem;cursor:pointer;flex:none}
+.fd-del{background:none;border:0;color:var(--ink-soft);font-size:1rem;cursor:pointer;padding:6px;flex:none}
+.fd-q{width:100%;font:400 16px "Outfit",sans-serif;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line,var(--petal));border-radius:var(--radius-sm);padding:12px 14px;min-height:48px}
+.fd-q:focus{outline:none;border-color:var(--accent)}
+.fd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fd-grid2 label span,.fd-lbl{display:block;font-size:.8rem;color:var(--ink-soft);margin:8px 0 4px}
+.fd-edit-it{padding:10px 0;border-bottom:1px solid var(--line,var(--petal))}
+.fd-edit-it .r{display:flex;align-items:center;gap:8px}
+.fd-edit-it .r b{flex:1;min-width:0}
+.fd-edit-it .fd-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.fd-edit-it .fd-grid4 input{width:100%;font:500 15px "Outfit",sans-serif;color:var(--ink);background:var(--surface);border:1px solid var(--line,var(--petal));border-radius:10px;padding:8px 6px;text-align:center}
+.fd-edit-it .fd-grid4 small{display:block;text-align:center;font-size:.68rem;color:var(--ink-soft);margin-bottom:2px}
+.fd-tot{position:sticky;bottom:0;background:var(--surface);padding:12px 0 2px;margin-top:10px;border-top:1px solid var(--line,var(--petal))}
+.fd-stat-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fd-stat{background:var(--surface-2);border-radius:var(--radius-md);padding:12px}
+.fd-stat b{display:block;font-family:"Oswald",sans-serif;font-size:1.5rem;line-height:1.1}
+.fd-stat small{color:var(--ink-soft);font-size:.8rem}
+.fd-bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:12px;padding-bottom:20px;position:relative}
+.fd-bars .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.fd-bars .c i{display:block;width:100%;max-width:30px;border-radius:8px 8px 4px 4px;background:var(--gold-grad);min-height:3px}
+.fd-bars .c i.over{background:#FB923C}.fd-bars .c i.zero{background:var(--petal)}
+.fd-bars .c small{position:absolute;bottom:-18px;font-size:.7rem;color:var(--ink-soft)}
+.fd-bars .meta{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink-soft);opacity:.6}
+.fd-days{display:flex;gap:6px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.fd-days button{flex:1;min-width:0;padding:8px 4px;border-radius:14px;border:1.5px solid var(--line,var(--petal));background:var(--surface-2);color:var(--ink);font:600 .8rem "Outfit",sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.fd-days button small{font-size:.65rem;color:var(--ink-soft);font-weight:500}
+.fd-days button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fd-days button[aria-pressed="true"] small{color:var(--on-accent)}
+.fd-pm{padding:12px 0;border-top:1px solid var(--line,var(--petal))}
+.fd-pm .r{display:flex;align-items:center;gap:10px}
+.fd-pm .r .t{flex:1;min-width:0}.fd-pm .r .t b{display:block}.fd-pm .r .t small{color:var(--ink-soft)}
+.fd-pm p{margin:6px 0 0 44px;font-size:.86rem;color:var(--ink-soft)}
+.fd-racha{display:flex;align-items:center;gap:14px}
+.fd-racha .n{font-family:"Oswald",sans-serif;font-size:2.4rem;line-height:1}
+.fd-wk{display:flex;gap:6px;margin-top:12px}
+.fd-wk span{flex:1;text-align:center;font-size:.7rem;color:var(--ink-soft)}
+.fd-wk span i{display:block;height:26px;border-radius:8px;background:var(--petal);margin-bottom:3px;font-style:normal;line-height:26px;font-size:.85rem}
+.fd-wk span i.on{background:var(--accent);color:var(--on-accent)}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1915,13 +2021,32 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
       <div class="gold-rule"></div>
       <p class="sub">Sin dietas estrictas: tu menú del día, medido con tu mano y con lo que te gusta.</p>
       <div class="seg" role="tablist" aria-label="Comidas">
-        <button type="button" role="tab" data-sub-go="menu" aria-selected="true">🍽️ Menú y consejos</button>
+        <button type="button" role="tab" data-sub-go="diario" aria-selected="true">📒 Diario</button>
         <button type="button" role="tab" data-sub-go="escaner" aria-selected="false">📸 Escáner <span class="nw-pro" id="scanTabPro">Pro</span></button>
+        <button type="button" role="tab" data-sub-go="plancom" aria-selected="false">🗓️ Plan <span class="nw-pro" id="planTabPro">Pro</span></button>
+        <button type="button" role="tab" data-sub-go="menu" aria-selected="false">🍽️ Consejos</button>
       </div>
     </div>
   </section>
 
-  <section class="block rec-sub" id="comida" aria-label="Menú y consejos" data-sec="comidas" data-sub="menu">
+  <section class="block rec-sub" id="diario" aria-label="Diario de comidas" data-sec="comidas" data-sub="diario">
+    <div class="wrap">
+      <div id="fdHoy"></div>
+      <div id="fdAgua"></div>
+      <div id="fdLista"></div>
+      <div id="fdEntreno"></div>
+      <div id="fdFrec"></div>
+      <div id="fdRacha"></div>
+      <div id="fdStats"></div>
+      <p class="fd-aviso">Las calorías y los macros son estimaciones de tablas nutricionales: sirven de guía, no son exactos. Si tienes una condición de salud o un trastorno alimentario, consulta con un profesional antes de contar calorías.</p>
+    </div>
+  </section>
+
+  <section class="block rec-sub sub-off" id="plancom" aria-label="Plan semanal de comidas" data-sec="comidas" data-sub="plancom">
+    <div class="wrap"><div id="fdPlan"></div></div>
+  </section>
+
+  <section class="block rec-sub sub-off" id="comida" aria-label="Menú y consejos" data-sec="comidas" data-sub="menu">
     <div class="wrap">
 
       <div class="food-sum">
@@ -1930,7 +2055,7 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
       </div>
       <div class="tile wide" id="foodMsgs" style="margin-top:14px;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line)">
         <div class="nw-head"><span class="tk a">Avisos de comida</span><span class="nw-new">Nuevo</span></div>
-        <p class="nw-msg">📸 Ahora puedes registrar tus comidas con una foto (Newen Pro). <button type="button" class="nw-link" style="margin:0;padding:0" data-sub-go="escaner">Ir al escáner ›</button></p>
+        <p class="nw-msg">📒 Nuevo: anota lo que comes y tu agua en el Diario, gratis. <button type="button" class="nw-link" style="margin:0;padding:0" data-sub-go="diario">Ir al Diario ›</button></p>
         <p class="nw-msg">💧 Toma entre 2,5 y 3 litros de agua al día, y más si sudas mucho.</p>
       </div>
       <div class="food-alert" id="slotNote" hidden></div>
@@ -2579,6 +2704,17 @@ html:not(.nw-short) .day-head p.nw-txt{display:block}
             <label class="pill"><input type="radio" name="exp" value="si"><span>Sí, entreno ahora</span></label>
           </div>
         </fieldset>
+          <div class="cond" id="rutBox" hidden>
+            <fieldset class="field-group">
+              <legend>¿Tienes tu propia rutina?<small class="legend-hint">Si ya tienes una que te gusta, escríbela y Newen la usa: anotas tus series, te dice cuándo subir peso y sumas XP igual.</small></legend>
+              <div class="pills">
+                <label class="pill"><input type="radio" name="rutOwn" value="nw" checked><span>✨ Que Newen me arme una</span></label>
+                <label class="pill"><input type="radio" name="rutOwn" value="propia"><span>📝 Tengo mi rutina</span></label>
+              </div>
+            </fieldset>
+            <button type="button" class="btn btn-ghost btn-block" id="rutEditBtn" hidden>📝 Escribir mi rutina</button>
+            <p class="rut-hint" id="rutHint" hidden>Hasta que la escribas, usamos la rutina que arma Newen con tu perfil.</p>
+          </div>
           <div class="cond" id="histBox" hidden>
             <fieldset class="field-group">
               <legend>¿Qué has entrenado? <span class="hist-pro">⭐ Pro</span><small class="legend-hint">Marca todo lo que hayas practicado. Con esto partimos cada rutina desde donde vas.</small></legend>
