@@ -33,8 +33,19 @@ No se usa base de datos externa: las suscripciones se guardan en **Netlify Blobs
 - Rutina de 12 semanas para principiantes; para quien ya entrena: varias opciones de rutina para elegir, o su propia rutina editable.
 - Registro serie por serie, récords con gráfico, calentamiento sugerido, discos por lado y cronómetro de descanso.
 - Hábitos, niveles, chapitas, resumen semanal y avisos al teléfono (push).
+- Comidas · Diario (gratis): registro de comidas con base de alimentos chilenos, escrito a mano o desde tus frecuentes; anillo de calorías y barras de proteína, carbohidratos, grasas y fibra con lo que falta; agua por vasos; puntaje de 1 a 10 por comida; racha, XP, chapitas y desafíos de comida con amigos; opción de ocultar los números. Pro: meta que sube los días de entrenamiento, qué comer antes y después, plan semanal y estadísticas de la semana.
 - Comidas: menú del día por etapa (déficit, mantener, volumen, recomposición) con porciones medidas con la mano, horarios, reemplazos equivalentes y lista de compras semanal.
 - Consejos básicos, consejos pro (déficit, volumen, electrolitos, sueño, suplementos, mitos) y una sección de dolor, molestias y técnica.
+
+## IA (escáner de comida y ajuste de rutina)
+
+Las funciones usan la Claude API: `/api/rutina-ia` con `claude-haiku-5-5` (el más barato), y `/api/escanear` (fotos de comida) y `/api/plan-comidas` (plan semanal) con `claude-sonnet-5-5`, que es más preciso. Las tres son solo Pro.
+
+- En Netlify → *Environment variables*: `ANTHROPIC_API_KEY` = la key del workspace "Pruebas" de la Claude Console.
+- Mientras **no** exista `IA_ABIERTA=true`, solo la cuenta admin puede usar la IA (modo prueba). Con `IA_ABIERTA=true` la usan también las cuentas Pro.
+- En la app, la IA aparece como "Próximamente" salvo en un teléfono donde se abrió `?iaprueba=1` (se apaga con `?iaprueba=0`).
+- Límites por cuenta (hora de Chile): 10 fotos y 3 ajustes al día, y 2 planes semanales por semana (de lunes a domingo). Solo se descuentan si la IA respondió bien.
+- `/api/estado` muestra si la key está cargada (sí/no, nunca el valor).
 
 ## Ahorrar créditos de Netlify
 
